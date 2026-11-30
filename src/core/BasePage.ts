@@ -1,4 +1,4 @@
-import { Page, Locator, expect } from "@playwright/test";
+import { Page, Locator, Request, expect } from "@playwright/test";
 import {
   clickRowByColumnValue,
   selectCheckboxesByColumnValues,
@@ -10,6 +10,7 @@ import {
   LIST_ACTIVE_COLUMN,
   LIST_BOOLEAN_ICON,
   LOAD_FAILED_MESSAGE,
+  PROCESSING_WAIT,
   TABLE_EMPTY_TEXT,
   TABLE_NO_RESULT_TEXT,
   escapeRegExp,
@@ -555,10 +556,57 @@ export abstract class BasePage {
     return this.page.getByRole("dialog");
   }
 
+  /**
+   * Click a button that makes the app process data (a confirmation button), then wait until
+   * the app is done: every API request (fetch / XHR) started since the click has finished and
+   * none has been open for PROCESSING_WAIT.quietMs. This covers the save / delete request and
+   * the reload the page sends after it. Waits only as long as needed (no fixed sleep).
+   * Page loads (documents) are not counted. Requests failed on purpose by failApi() also end.
+   * After PROCESSING_WAIT.maxMs the test goes on with a console warning: the next assertion
+   * decides pass or fail, so a slow app shows as a failed assertion, not as a hang.
+   */
+  protected async clickAndWaitForProcessing(button: Locator) {
+    const open = new Set<Request>();
+    const isApi = (r: Request) => ["fetch", "xhr"].includes(r.resourceType());
+    const onStart = (r: Request) => {
+      if (isApi(r)) open.add(r);
+    };
+    const onEnd = (r: Request) => {
+      open.delete(r);
+    };
+    this.page.on("request", onStart);
+    this.page.on("requestfinished", onEnd);
+    this.page.on("requestfailed", onEnd);
+    try {
+      await button.click();
+      const { quietMs, maxMs } = PROCESSING_WAIT;
+      const start = Date.now();
+      let quietSince = Date.now();
+      while (Date.now() - start < maxMs) {
+        if (open.size > 0) quietSince = Date.now();
+        else if (Date.now() - quietSince >= quietMs) return;
+        await this.page.waitForTimeout(100);
+      }
+      console.warn(
+        `clickAndWaitForProcessing: ${open.size} request(s) still open after ${maxMs} ms: ` +
+          [...open].map((r) => `${r.method()} ${r.url()}`).join(", "),
+      );
+    } finally {
+      this.page.off("request", onStart);
+      this.page.off("requestfinished", onEnd);
+      this.page.off("requestfailed", onEnd);
+    }
+  }
+
+  /**
+   * Click a button in the open dialog (Save, Delete, Deactivate, Activate, Cancel, Reload, ...),
+   * wait until the dialog closes, then wait until the app has processed the action
+   * (clickAndWaitForProcessing). The next step starts only after the data is saved and reloaded.
+   */
   async confirmDialog(buttonName = "Save") {
     const dialog = this.dialog();
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: buttonName, exact: true }).click();
+    await this.clickAndWaitForProcessing(dialog.getByRole("button", { name: buttonName, exact: true }));
     await expect(dialog).toBeHidden();
   }
 
@@ -589,7 +637,8 @@ export abstract class BasePage {
       .then(() => true, () => false);
     if (!shown) return;
     const save = dialog.getByRole("button", { name: "Save", exact: true });
-    if ((await save.count()) > 0) await save.click();
+    // Wait for the server answer (refusal message, modal or toast) before the test checks it.
+    if ((await save.count()) > 0) await this.clickAndWaitForProcessing(save);
   }
 
   /** No dialog with this title is shown (e.g. "Duplicate Record"). */

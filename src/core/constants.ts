@@ -28,7 +28,7 @@ export const CF_INACTIVE_ONLY = { field: "Active", operator: "=", value: "FALSE"
 
 /** The Active column shows a badge with text instead of an icon. */
 export const LIST_ACTIVE_COLUMN = "Active";
-export const LIST_ACTIVE_BADGE = { true: "Active", false: "Non Active" } as const; // TODO: Harus Di update lagi jadi Inactive
+export const LIST_ACTIVE_BADGE = { true: "Active", false: "Inactive" } as const;
 
 /**
  * MOM-0029 standard messages, used for generic checks instead of the feature
@@ -137,3 +137,14 @@ export const STD_DIALOGS = {
     text: ["This record was deleted by another user after you opened it. Your changes have not been saved."],
   },
 } as const;
+
+/**
+ * Waiting after a confirmation button (Save, Delete, Deactivate, ...) is clicked
+ * (BasePage.clickAndWaitForProcessing, AUTOMATION_RULES Section 7.1):
+ * - quietMs: the app counts as done when no API request (fetch / XHR) has been open for this long.
+ *   It also covers the follow-up requests the page sends after the save (reload of the record or list).
+ * - maxMs:   the longest wait. When requests are still open after it, the test goes on and the
+ *   next assertion decides (a warning is written to the console); the wait itself never fails.
+ * Raise quietMs (not a fixed sleep) when the app needs longer between two requests.
+ */
+export const PROCESSING_WAIT = { quietMs: 700, maxMs: 20_000 } as const;
