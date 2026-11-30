@@ -126,7 +126,7 @@ export const PLM_MAX_LENGTH = {
  */
 export const PLM_MESSAGES = {
   /** FR-90, inline under Repair Storage Location. */
-  repairSameAsStorage: "Repair storage location must be different from the storage location", //TODO: Developer Fix
+  repairSameAsStorage: "Repair storage location must be different from the storage location.", //TODO: Developer Fix
   saveFailed:
     "The change could not be saved. Please try again or contact IT support.",
 } as const;
