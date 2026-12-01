@@ -2,7 +2,7 @@ import { Page, Locator, expect } from "@playwright/test";
 import {
   clickRowByColumnValue,
   selectCheckboxesByColumnValues,
-} from "@utils/table-helper";
+} from "@core/table-helper";
 
 /** Detail view shows an empty field as "-". */
 export const DETAIL_EMPTY_DISPLAY = "-";
@@ -25,11 +25,18 @@ export const LIST_BOOLEAN_ICON = { true: "check", false: "minus" } as const;
  * Custom Filter (MOM-0029 FR-60) condition that lists inactive records only
  * (the default list shows Active = Yes). Option texts as shown in the UI.
  */
-export const CF_INACTIVE_ONLY = { field: "Active", operator: "=", value: "FALSE" } as const;
+export const CF_INACTIVE_ONLY = {
+  field: "Active",
+  operator: "=",
+  value: "FALSE",
+} as const;
 
 /** The Active column shows a badge with text instead of an icon. */
 export const LIST_ACTIVE_COLUMN = "Active";
-export const LIST_ACTIVE_BADGE = { true: "Active", false: "Non Active" } as const;
+export const LIST_ACTIVE_BADGE = {
+  true: "Active",
+  false: "Non Active",
+} as const;
 
 /**
  * MOM-0029 standard messages, used for generic checks instead of the feature
@@ -56,7 +63,8 @@ export function deleteConfirmMessage(count: number): string {
   return count === 1 ? "Delete 1 Record?" : `Delete ${count} Records?`;
 }
 
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * Toast. Duplicate unique value(s) (MOM-0029 FR-480 text; shown as a toast in the UI,
@@ -68,10 +76,14 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&
  * Returns an exact (anchored) pattern.
  */
 export function duplicateRecordMessage(
-  fields: ReadonlyArray<readonly [field: string, value: string | readonly string[]]>,
+  fields: ReadonlyArray<
+    readonly [field: string, value: string | readonly string[]]
+  >,
 ): RegExp {
   const pairs = fields.map(([field, value]) => {
-    const values = (typeof value === "string" ? [value] : value).map((v) => escapeRegExp(v.trim()));
+    const values = (typeof value === "string" ? [value] : value).map((v) =>
+      escapeRegExp(v.trim()),
+    );
     return `${escapeRegExp(field)}: (?:${values.join("|")})`;
   });
   return new RegExp(
@@ -93,7 +105,9 @@ export const STD_DIALOGS = {
   /** FR-500. */
   deleted: {
     title: "Record Deleted",
-    text: ["This record was deleted by another user after you opened it. Your changes have not been saved."],
+    text: [
+      "This record was deleted by another user after you opened it. Your changes have not been saved.",
+    ],
   },
 } as const;
 
@@ -244,7 +258,10 @@ export abstract class BasePage {
     if (key) {
       // <td data-col-key> has no id; the key is the most stable hook (AUTOMATION_RULES 8.4).
       const cell = row.locator(`td[data-col-key="${key}"]`);
-      await expect(cell, `No cell with data-col-key="${key}" for column "${column}"`).toHaveCount(1);
+      await expect(
+        cell,
+        `No cell with data-col-key="${key}" for column "${column}"`,
+      ).toHaveCount(1);
       return cell;
     }
     const index = await this.listColumnIndex(column);
@@ -300,7 +317,8 @@ export abstract class BasePage {
             .slice(0, 600),
         )
         .catch(() => "(cell not readable)");
-      if (e instanceof Error) e.message += `\nCell HTML (styles removed): ${html}`;
+      if (e instanceof Error)
+        e.message += `\nCell HTML (styles removed): ${html}`;
       throw e;
     }
   }
@@ -315,11 +333,16 @@ export abstract class BasePage {
    * Several cells of one row. string = text; boolean = Active badge for the Active
    * column, Yes/No icon for every other column. undefined = not checked.
    */
-  async expectListValues(rowKey: string, values: Record<string, string | boolean | undefined>) {
+  async expectListValues(
+    rowKey: string,
+    values: Record<string, string | boolean | undefined>,
+  ) {
     for (const [column, value] of Object.entries(values)) {
       if (value === undefined) continue;
-      if (typeof value === "string") await this.expectListCell(rowKey, column, value);
-      else if (column === LIST_ACTIVE_COLUMN) await this.expectListActive(rowKey, value);
+      if (typeof value === "string")
+        await this.expectListCell(rowKey, column, value);
+      else if (column === LIST_ACTIVE_COLUMN)
+        await this.expectListActive(rowKey, value);
       else await this.expectListBoolean(rowKey, column, value);
     }
   }
@@ -482,7 +505,9 @@ export abstract class BasePage {
    * cf-row-14-..., ...): only their prefix "cf-row-" and their suffix are stable.
    */
   protected customFilterPanel(): Locator {
-    return this.page.locator("form").filter({ has: this.page.getByTestId("cf-apply") });
+    return this.page
+      .locator("form")
+      .filter({ has: this.page.getByTestId("cf-apply") });
   }
 
   /**
@@ -543,7 +568,10 @@ export abstract class BasePage {
     const option = this.listOption(name);
     const shown = await option
       .waitFor({ state: "visible", timeout: 2000 })
-      .then(() => true, () => false);
+      .then(
+        () => true,
+        () => false,
+      );
     if (!shown) {
       const typeable = await control.evaluate(
         (el) => el instanceof HTMLInputElement && !el.readOnly && !el.disabled,
@@ -660,7 +688,10 @@ export abstract class BasePage {
     const shown = await dialog
       .first()
       .waitFor({ state: "visible", timeout: 3000 })
-      .then(() => true, () => false);
+      .then(
+        () => true,
+        () => false,
+      );
     if (!shown) return;
     const save = dialog.getByRole("button", { name: "Save", exact: true });
     if ((await save.count()) > 0) await save.click();
@@ -742,7 +773,9 @@ export abstract class BasePage {
       const value = expected[key];
       if (value === undefined) continue;
       if (typeof value !== "string") {
-        throw new Error(`Detail field "${String(key)}" is not text; check it separately.`);
+        throw new Error(
+          `Detail field "${String(key)}" is not text; check it separately.`,
+        );
       }
       if (key === map.titleField) {
         await this.expectDetailOpened(value);
@@ -750,7 +783,9 @@ export abstract class BasePage {
       }
       const label = map.labels[key];
       if (!label) {
-        throw new Error(`No detail label for field "${String(key)}". Add it to DETAIL_LABELS.`);
+        throw new Error(
+          `No detail label for field "${String(key)}". Add it to DETAIL_LABELS.`,
+        );
       }
       await this.expectDetailValue(label, value); // text or hyperlink, see detailValue()
     }
@@ -778,7 +813,9 @@ export abstract class BasePage {
    * Use it when the FSD does not say where the message shows.
    */
   async expectMessage(message: string) {
-    await expect(this.page.getByText(message, { exact: true }).first()).toBeVisible();
+    await expect(
+      this.page.getByText(message, { exact: true }).first(),
+    ).toBeVisible();
   }
 
   /**

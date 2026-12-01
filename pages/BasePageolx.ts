@@ -2,7 +2,7 @@ import { Page, Locator, expect } from "@playwright/test";
 import {
   clickRowByColumnValue,
   selectCheckboxesByColumnValues,
-} from "@utils/table-helper";
+} from "@core/table-helper";
 
 /** Detail view shows an empty field as "-". */
 export const DETAIL_EMPTY_DISPLAY = "-";

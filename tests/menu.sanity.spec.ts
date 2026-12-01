@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { SessionPage } from "@pages/SessionPage";
+import { SessionPage } from "@core/SessionPage";
 import { MenuPage } from "@pages/MenuPage";
 import { modules } from "@data/modules";
 import { clickRandomRow } from "@core/table-helper";

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { SessionPage } from "@pages/SessionPage";
 import { MenuPage } from "@pages/MenuPage";
 import { modules } from "@data/modules";
-import { clickRandomRow } from "@utils/table-helper";
+import { clickRandomRow } from "@core/table-helper";
 
 const server = process.env.SERVER_NAME ?? "dev1";
 
