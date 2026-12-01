@@ -24,7 +24,13 @@ import type {
 } from "@playwright/test/reporter";
 import { SETUP_ERROR_MARK } from "./errors";
 
-type TcmsResult = "pass" | "fail" | "blocked" | "skipped" | "prepared" | "setup_failed";
+type TcmsResult =
+  | "pass"
+  | "fail"
+  | "blocked"
+  | "skipped"
+  | "prepared"
+  | "setup_failed";
 
 interface TcmsTestResult {
   testCase: string;
@@ -37,14 +43,26 @@ interface TcmsTestResult {
   note: string;
   dataSnapshot: unknown[];
   log: string;
-  evidence: { screenshot: string[]; trace: string | null; video: string | null };
+  evidence: {
+    screenshot: string[];
+    trace: string | null;
+    video: string | null;
+  };
   durationMs: number;
 }
 
 /** Error text without the SetupError name and mark. */
-const clean = (text: string) => text.replace(/^SetupError:\s*/, "").replace(SETUP_ERROR_MARK, "").trim();
+const clean = (text: string) =>
+  text
+    .replace(/^SetupError:\s*/, "")
+    .replace(SETUP_ERROR_MARK, "")
+    .trim();
 
-const firstLine = (text = "") => text.replace(/\u001b\[[0-9;]*m/g, "").split("\n")[0].trim();
+const firstLine = (text = "") =>
+  text
+    .replace(/\u001b\[[0-9;]*m/g, "")
+    .split("\n")[0]
+    .trim();
 
 function failedStep(steps: TestStep[]): string | null {
   for (const step of steps) {
@@ -61,16 +79,22 @@ export default class TcmsReporter implements Reporter {
   private rootDir = process.cwd();
 
   constructor(options: { outputFile?: string } = {}) {
-    this.outputFile = options.outputFile ?? process.env.TCMS_RESULTS_FILE ?? "results.json";
+    this.outputFile =
+      options.outputFile ?? process.env.TCMS_RESULTS_FILE ?? "results.json";
   }
 
   onBegin(config: FullConfig) {
-    this.rootDir = config.rootDir;
+    this.rootDir = config.configFile
+      ? path.dirname(config.configFile)
+      : process.cwd();
   }
 
   private evidence(filePath?: string): string | null {
     if (!filePath) return null;
-    const rel = path.relative(process.cwd(), filePath).split(path.sep).join("/");
+    const rel = path
+      .relative(process.cwd(), filePath)
+      .split(path.sep)
+      .join("/");
     const build = process.env.BUILD_URL;
     return build ? `${build.replace(/\/?$/, "/")}artifact/${rel}` : rel;
   }
@@ -95,25 +119,39 @@ export default class TcmsReporter implements Reporter {
   onTestEnd(test: TestCase, result: TestResult) {
     const tcId = test.tags.find((t) => /^@(TC|QA)-/.test(t))?.slice(1);
     if (!tcId) return;
-    const ann = (type: string) => test.annotations.find((a) => a.type === type)?.description;
+    const ann = (type: string) =>
+      test.annotations.find((a) => a.type === type)?.description;
     // Annotations pushed during the run are on result.annotations (Playwright >= 1.52) or test.annotations.
     const runAnn = (type: string) =>
-      ((result as unknown as { annotations?: { type: string; description?: string }[] }).annotations ?? [])
-        .find((a) => a.type === type)?.description ?? ann(type);
+      (
+        (
+          result as unknown as {
+            annotations?: { type: string; description?: string }[];
+          }
+        ).annotations ?? []
+      ).find((a) => a.type === type)?.description ?? ann(type);
 
     const setupAnn = runAnn("tcms-setup");
     const prepared = runAnn("tcms-prepared") === "ok";
     const notInRun = runAnn("tcms-not-in-run") !== undefined;
     const errorText = firstLine(result.error?.message);
     // A timed-out setup leaves no annotation: Playwright stops the fixture before its catch runs.
-    const setupTimeout = (result.errors ?? []).some((e) => /Fixture "data" timeout .* during setup/.test(e.message ?? ""));
+    const setupTimeout = (result.errors ?? []).some((e) =>
+      /Fixture "data" timeout .* during setup/.test(e.message ?? ""),
+    );
     const setupError =
-      setupTimeout || (result.errors ?? []).some((e) => e.message?.includes(SETUP_ERROR_MARK));
-    const setupFailed = setupAnn?.startsWith("failed") || (!setupAnn && setupError);
+      setupTimeout ||
+      (result.errors ?? []).some((e) => e.message?.includes(SETUP_ERROR_MARK));
+    const setupFailed =
+      setupAnn?.startsWith("failed") || (!setupAnn && setupError);
     const isPrepare = runAnn("tcms-data-mode") === "prepare";
 
-    const snapshotAtt = result.attachments.find((a) => a.name === "tcms-snapshot");
-    const snapshot = snapshotAtt?.body ? JSON.parse(snapshotAtt.body.toString("utf8")) : { cleanup: "none", rows: [] };
+    const snapshotAtt = result.attachments.find(
+      (a) => a.name === "tcms-snapshot",
+    );
+    const snapshot = snapshotAtt?.body
+      ? JSON.parse(snapshotAtt.body.toString("utf8"))
+      : { cleanup: "none", rows: [] };
     const logAtt = result.attachments.find((a) => a.name === "tcms-log");
 
     let res: TcmsResult;
@@ -125,28 +163,53 @@ export default class TcmsReporter implements Reporter {
     else res = setupError ? "blocked" : "fail";
 
     const step = failedStep(result.steps);
-    const setupNote = setupFailed ? (setupAnn?.replace(/^failed:\s*/, "") ?? clean(errorText)) : "";
+    const setupNote = setupFailed
+      ? (setupAnn?.replace(/^failed:\s*/, "") ?? clean(errorText))
+      : "";
     const testStatus: TcmsTestResult["test"]["status"] =
-      res === "pass" ? "passed" : res === "fail" || (res === "blocked" && !setupFailed) ? "failed" : "not_run";
+      res === "pass"
+        ? "passed"
+        : res === "fail" || (res === "blocked" && !setupFailed)
+          ? "failed"
+          : "not_run";
 
     this.results.push({
       testCase: tcId,
       title: test.title,
       version: ann("tc-version") ?? null,
       result: res,
-      setup: { status: setupFailed ? "failed" : setupAnn === "ok" ? "ok" : "none", note: setupNote },
+      setup: {
+        status: setupFailed ? "failed" : setupAnn === "ok" ? "ok" : "none",
+        note: setupNote,
+      },
       test: {
         status: testStatus,
-        note: res === "fail" ? (step ? `Failed at step "${step}": ${errorText}` : errorText) : "",
+        note:
+          res === "fail"
+            ? step
+              ? `Failed at step "${step}": ${errorText}`
+              : errorText
+            : "",
       },
       cleanup: snapshot.cleanup,
-      note: res === "blocked" || res === "setup_failed" ? setupNote || clean(errorText) : res === "fail" ? errorText : "",
+      note:
+        res === "blocked" || res === "setup_failed"
+          ? setupNote || clean(errorText)
+          : res === "fail"
+            ? errorText
+            : "",
       dataSnapshot: snapshot.rows,
-      log: [logAtt?.body?.toString("utf8") ?? "", ...result.stdout.map(String)].filter(Boolean).join("\n"),
+      log: [logAtt?.body?.toString("utf8") ?? "", ...result.stdout.map(String)]
+        .filter(Boolean)
+        .join("\n"),
       evidence: {
         screenshot: this.screenshots(tcId, result),
-        trace: this.evidence(result.attachments.find((a) => a.name === "trace")?.path),
-        video: this.evidence(result.attachments.find((a) => a.name === "video")?.path),
+        trace: this.evidence(
+          result.attachments.find((a) => a.name === "trace")?.path,
+        ),
+        video: this.evidence(
+          result.attachments.find((a) => a.name === "video")?.path,
+        ),
       },
       durationMs: result.duration,
     });
@@ -158,7 +221,10 @@ export default class TcmsReporter implements Reporter {
       generatedAt: new Date().toISOString(),
       tests: this.results,
     };
-    writeFileSync(path.resolve(this.rootDir, this.outputFile), JSON.stringify(body, null, 2));
+    writeFileSync(
+      path.resolve(this.rootDir, this.outputFile),
+      JSON.stringify(body, null, 2),
+    );
   }
 
   printsToStdio() {

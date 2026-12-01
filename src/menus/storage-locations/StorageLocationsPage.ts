@@ -30,7 +30,7 @@ export class StorageLocationsPage extends BasePage {
   // Test ids follow the Production Line toggle seen in the UI:
   // {prefix}-{field name in the data model, kebab-case}-input. Prefix "sl" is assumed.
   // Active is read only: no input locator.
-  private inputArea = () => this.page.getByTestId("sl-area-master-input");
+  private inputArea = () => this.page.getByTestId("sl-area-master-id-input");
   private inputName = () => this.page.getByTestId("sl-name-input");
   private inputSapReference = () =>
     this.page.getByTestId("sl-sap-reference-input");
@@ -74,6 +74,15 @@ export class StorageLocationsPage extends BasePage {
   }
 
   // ---------- Assertions ----------
+
+  /**
+   * On the open New / Edit form, typing `area` in Area offers it (offered) or not
+   * (inactive areas are not offered, MOM-98 FR-70 / MOM-113 FR-50).
+   */
+  async expectAreaOffered(area: string, offered: boolean) {
+    if (offered) await this.expectOption(this.inputArea, area);
+    else await this.expectNoOption(this.inputArea, area);
+  }
 
   /** Field undefined = not checked, "" = empty (UI "-"). Name is checked on the H6 title. */
   async expectDetail(expected: Partial<Pick<StorageLocation, TextField>>) {

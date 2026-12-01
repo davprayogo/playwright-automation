@@ -5,6 +5,9 @@ import type { AreaMaster } from "./area-master.data";
 
 type AreaField = keyof AreaMaster;
 
+/** List column used to pick rows: Name, or Factory when the same name is in several factories. */
+export type AreaRowKey = "Name" | "Factory";
+
 /** Field shown as the detail view H6 title — it has no label/value row. */
 const DETAIL_TITLE_FIELD = "name" as const;
 
@@ -38,6 +41,7 @@ const DETAIL_FIELDS: DetailFieldMap<AreaMaster> = {
  * (LOAD_FAILED_TEXT, BasePage.expectLoadFailed — replaces the FR-10 / FR-20 texts).
  */
 export const AM_MESSAGES = {
+  /** FR-80, Section 8.3 check 6 (MOM-98 still has its own text, not the Record Deleted modal). */
   saveFailed:
     "The change could not be saved. Please try again or contact IT support.",
   areasNoLongerExist: (names: string[]) =>
@@ -67,6 +71,9 @@ export class AreaMastersPage extends BasePage {
   private inputDescription = () => this.input("description");
   private inputRemark = () => this.input("remark");
 
+  /** <td data-col-key> of the list columns checked by cell (AUTOMATION_RULES 8.4). Assumed from the field name. */
+  protected override readonly listColumnKeys = { Active: "isActive" };
+
   // ---------- Navigation ----------
 
   async open() {
@@ -89,10 +96,26 @@ export class AreaMastersPage extends BasePage {
     await this.expectDetailOpened(data.name);
   }
 
-  /** Open New and fill the form, without saving. */
-  async startCreate(data: Partial<AreaMaster>) {
+  /**
+   * Open New and fill the form, without saving.
+   * typeText: type key by key, as a user does, so the input's max length applies.
+   */
+  async startCreate(data: Partial<AreaMaster>, opts: { typeText?: boolean } = {}) {
     await this.openCreatePage();
+    await this.fillForm(data, opts);
+  }
+
+  /** Fill the form that is already open (New, or Edit after startEdit / clickEdit), without saving. */
+  async fill(data: Partial<AreaMaster>) {
     await this.fillForm(data);
+  }
+
+  /** Save the open form (New or Edit) and confirm; the area page of `name` opens. */
+  async save(name: string) {
+    await this.clickSave();
+    await this.confirmDialog("Save");
+    await this.expectNoDialog("Duplicate Record");
+    await this.expectDetailOpened(name);
   }
 
   /**
@@ -133,25 +156,23 @@ export class AreaMastersPage extends BasePage {
   }
 
   /**
-   * Delete from the list. Rows must be selected first.
+   * Delete from the list: the rows must leave the list.
+   * by: the column the values belong to ("Factory" when the same name is in several factories).
    * Checks the standard confirmation "Delete 1 Record?" / "Delete {qty} Records?".
    */
-  async delete(names: string[]) {
-    await this.selectRowsByColumn("Name", names);
-    await this.clickDelete();
-    await this.expectDialogText(deleteConfirmMessage(names.length));
-    await this.confirmDialog("Delete");
-    for (const name of names) await this.expectNotInList(name);
+  async delete(values: string[], by: AreaRowKey = "Name") {
+    await this.tryDelete(values, by);
+    for (const value of values) await this.expectRowNotInList(value);
   }
 
   /**
-   * Delete from the list when the delete is expected to be refused (FR-80):
-   * select, Delete, confirm. No check that the rows are gone.
+   * Delete from the list when the result is checked by the caller (refused, failed):
+   * tick, More → Delete, check the confirmation, confirm. No check that the rows are gone.
    */
-  async tryDelete(names: string[]) {
-    await this.selectRowsByColumn("Name", names);
+  async tryDelete(values: string[], by: AreaRowKey = "Name") {
+    await this.selectRowsByColumn(by, values);
     await this.clickDelete();
-    await this.expectDialogText(deleteConfirmMessage(names.length));
+    await this.expectDialogText(deleteConfirmMessage(values.length));
     await this.confirmDialog("Delete");
   }
 
@@ -165,13 +186,13 @@ export class AreaMastersPage extends BasePage {
     await this.expectNotInList(name);
   }
 
-  /** Select rows, click Delete, check the confirmation, then cancel it. */
-  async cancelDelete(names: string[]) {
-    await this.selectRowsByColumn("Name", names);
+  /** Tick rows, click Delete, check the confirmation, then cancel it: the rows stay. */
+  async cancelDelete(values: string[], by: AreaRowKey = "Name") {
+    await this.selectRowsByColumn(by, values);
     await this.clickDelete();
-    await this.expectDialogText(deleteConfirmMessage(names.length));
+    await this.expectDialogText(deleteConfirmMessage(values.length));
     await this.confirmDialog("Cancel");
-    for (const name of names) await this.expectInList(name);
+    for (const value of values) await this.expectRowInList(value);
   }
 
   // ---------- Assertions (menu-specific wrappers over BasePage) ----------
@@ -214,6 +235,17 @@ export class AreaMastersPage extends BasePage {
     );
   }
 
+  /**
+   * The row of `name` (and `factory`, when the name is in several factories) shows these
+   * list values: text for text columns, a boolean for Active (badge).
+   */
+  async expectRow(
+    name: string,
+    values: Partial<Record<"Factory" | "Name" | "Floor" | "Division" | "Description" | "Remark", string> & { Active: boolean }>,
+  ) {
+    await this.expectListValues(name, values);
+  }
+
   /** Values on the open form (New or Edit). Field undefined = not checked. */
   async expectFormValues(expected: Partial<AreaMaster>) {
     for (const [input, value] of this.fieldMap(expected)) {
@@ -238,9 +270,15 @@ export class AreaMastersPage extends BasePage {
     ] as const;
   }
 
-  private async fillForm(data: Partial<AreaMaster>) {
+  private async fillForm(data: Partial<AreaMaster>, opts: { typeText?: boolean } = {}) {
     for (const [input, value] of this.fieldMap(data)) {
-      if (value !== undefined) await input().fill(value);
+      if (value === undefined) continue;
+      if (opts.typeText) {
+        await input().clear();
+        await input().pressSequentially(value);
+      } else {
+        await input().fill(value);
+      }
     }
   }
 }
