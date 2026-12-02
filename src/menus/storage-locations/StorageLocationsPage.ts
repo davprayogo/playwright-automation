@@ -30,7 +30,7 @@ export class StorageLocationsPage extends BasePage {
   // Test ids follow the Production Line toggle seen in the UI:
   // {prefix}-{field name in the data model, kebab-case}-input. Prefix "sl" is assumed.
   // Active is read only: no input locator.
-  private inputArea = () => this.page.getByTestId("sl-area-master-id-input");
+  private inputArea = () => this.page.getByTestId("sl-area-master-input");
   private inputName = () => this.page.getByTestId("sl-name-input");
   private inputSapReference = () =>
     this.page.getByTestId("sl-sap-reference-input");
