@@ -11,7 +11,10 @@ const DETAIL_TITLE_FIELD = "name" as const;
 type TextField = Exclude<keyof StorageLocation, "binManaged">;
 
 /** Detail view label/value rows — FSD MOM-113 Section 7.5.2, minus the title field and Bin Managed (Yes/No). */
-const DETAIL_LABELS: Record<Exclude<TextField, typeof DETAIL_TITLE_FIELD>, string> = {
+const DETAIL_LABELS: Record<
+  Exclude<TextField, typeof DETAIL_TITLE_FIELD>,
+  string
+> = {
   area: "Area",
   sapReference: "SAP Reference",
   sapStatus: "SAP Status",
@@ -30,7 +33,7 @@ export class StorageLocationsPage extends BasePage {
   // Test ids follow the Production Line toggle seen in the UI:
   // {prefix}-{field name in the data model, kebab-case}-input. Prefix "sl" is assumed.
   // Active is read only: no input locator.
-  private inputArea = () => this.page.getByTestId("sl-area-master-id-input");
+  private inputArea = () => this.page.getByTestId("sl-area-master-input");
   private inputName = () => this.page.getByTestId("sl-name-input");
   private inputSapReference = () =>
     this.page.getByTestId("sl-sap-reference-input");
@@ -116,7 +119,8 @@ export class StorageLocationsPage extends BasePage {
 
   /** Field undefined = not touched. */
   private async fillForm(data: Partial<StorageLocation>) {
-    if (data.area !== undefined) await this.selectOptions(this.inputArea, data.area);
+    if (data.area !== undefined)
+      await this.selectOptions(this.inputArea, data.area);
     const text = [
       [this.inputName, data.name],
       [this.inputSapReference, data.sapReference],
