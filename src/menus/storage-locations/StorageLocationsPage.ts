@@ -30,7 +30,7 @@ export class StorageLocationsPage extends BasePage {
   // Test ids follow the Production Line toggle seen in the UI:
   // {prefix}-{field name in the data model, kebab-case}-input. Prefix "sl" is assumed.
   // Active is read only: no input locator.
-  private inputArea = () => this.page.getByTestId("sl-area-master-input");
+  private inputArea = () => this.page.getByTestId("sl-area-master-id-input");
   private inputName = () => this.page.getByTestId("sl-name-input");
   private inputSapReference = () =>
     this.page.getByTestId("sl-sap-reference-input");
@@ -62,6 +62,21 @@ export class StorageLocationsPage extends BasePage {
     await this.clickSave();
     await this.confirmDialog("Save");
     await this.expectDetailOpened(data.name);
+  }
+
+  /**
+   * Update (MOM-113 FR-80). Field undefined = not touched. The list must be open (call open()).
+   * Added for MOM-95 TC-006 (change the area of a storage location).
+   */
+  async update(name: string, data: Partial<StorageLocation>) {
+    await this.openDetailByColumn("Name", name);
+    await this.expectDetailOpened(name);
+    await this.clickEdit();
+    await this.fillForm(data);
+    await this.clickSave();
+    await this.confirmDialog("Save");
+    await this.expectNoDialog("Duplicate Record");
+    await this.expectDetailOpened(data.name ?? name);
   }
 
   /** Delete from the list (FR-110). Rows must be selected first. Names must be unique in the list. */
