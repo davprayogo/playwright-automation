@@ -1,0 +1,378 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\qa\\playwright-automation\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--grep",
+      "@TC-MOM95-001"
+    ],
+    "configFile": "D:\\qa\\playwright-automation\\playwright.config.ts",
+    "rootDir": "D:/qa/playwright-automation/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/qa/playwright-automation/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "setup",
+        "name": "setup",
+        "testDir": "D:/qa/playwright-automation/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.setup\\.ts/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "D:/qa/playwright-automation/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "D:/qa/playwright-automation/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\qa\\playwright-automation\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "setup",
+        "testDir": "D:\\qa\\playwright-automation\\tests",
+        "snapshotDir": "D:\\qa\\playwright-automation\\tests",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 60000,
+        "use": {
+          "baseURL": "https://lumina.dev.ops.satnusa.com",
+          "channel": "chrome",
+          "headless": true,
+          "screenshot": "only-on-failure",
+          "video": "off",
+          "trace": "retain-on-failure",
+          "actionTimeout": 15000,
+          "navigationTimeout": 30000,
+          "testIdAttribute": "id",
+          "ignoreHTTPSErrors": true
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "setup"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\qa\\playwright-automation\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "D:\\qa\\playwright-automation\\tests",
+        "snapshotDir": "D:\\qa\\playwright-automation\\tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "https://lumina.dev.ops.satnusa.com",
+          "channel": "chrome",
+          "headless": true,
+          "screenshot": "only-on-failure",
+          "video": "off",
+          "trace": "retain-on-failure",
+          "actionTimeout": 15000,
+          "navigationTimeout": 30000,
+          "testIdAttribute": "id",
+          "ignoreHTTPSErrors": true,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "storageState": ".auth/user.json"
+        },
+        "dependencies": [
+          "setup"
+        ],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "open": "never",
+          "outputFolder": "playwright-report"
+        }
+      ],
+      [
+        "D:\\qa\\playwright-automation\\node_modules\\allure-playwright\\dist\\cjs\\index.js",
+        {
+          "resultsDir": "allure-results"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "playwright-results.json"
+        }
+      ],
+      [
+        "D:\\qa\\playwright-automation\\src\\tcms\\reporter.ts",
+        null
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.0",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "auth.setup.ts",
+      "file": "auth.setup.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "login",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "setup",
+              "projectName": "setup",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11620,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T07:34:40.514Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "17e3fe6f4d9d8bd79c6b-b8cd8a0591fe74d63840",
+          "file": "auth.setup.ts",
+          "line": 10,
+          "column": 6
+        }
+      ]
+    },
+    {
+      "title": "rack-masters.spec.ts",
+      "file": "rack-masters.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "MOM-95 Rack Masters",
+          "file": "rack-masters.spec.ts",
+          "line": 69,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-MOM95-001 The list shows active racks with the default columns",
+              "ok": false,
+              "tags": [
+                "positive",
+                "TC-MOM95-001"
+              ],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "tc-version",
+                      "description": "1",
+                      "location": {
+                        "file": "D:\\qa\\playwright-automation\\tests\\rack-masters.spec.ts",
+                        "line": 127,
+                        "column": 7
+                      }
+                    },
+                    {
+                      "type": "tcms-data-mode",
+                      "description": "delete"
+                    },
+                    {
+                      "type": "tcms-setup",
+                      "description": "failed: DS-MOM95-08: Rack Masters create failed. locator.click: Timeout 15000ms exceeded."
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 19884,
+                      "error": {
+                        "message": "SetupError: [TCMS setup] DS-MOM95-08: Rack Masters create failed. locator.click: Timeout 15000ms exceeded.",
+                        "stack": "SetupError: [TCMS setup] DS-MOM95-08: Rack Masters create failed. locator.click: Timeout 15000ms exceeded.\n    at DataProvider.createSetup (D:\\qa\\playwright-automation\\src\\tcms\\dataProvider.ts:191:13)\n    at DataProvider.runSetup (D:\\qa\\playwright-automation\\src\\tcms\\dataProvider.ts:145:9)\n    at Object.exports.test._test.test.extend.data.timeout (D:\\qa\\playwright-automation\\src\\tcms\\fixtures.ts:116:9)",
+                        "location": {
+                          "file": "D:\\qa\\playwright-automation\\src\\tcms\\dataProvider.ts",
+                          "column": 13,
+                          "line": 191
+                        },
+                        "snippet": "\u001b[90m   at \u001b[39m..\\src\\tcms\\dataProvider.ts:191\n\n\u001b[0m \u001b[90m 189 |\u001b[39m         rec\u001b[33m.\u001b[39mnote \u001b[33m=\u001b[39m \u001b[32m`Create failed; if the record was saved anyway, delete ${adapter.menu} ${JSON.stringify(values)} by hand.`\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 190 |\u001b[39m       }\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 191 |\u001b[39m       \u001b[36mthrow\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mSetupError\u001b[39m(\u001b[32m`${ds}: ${adapter.menu} create failed. ${(e as Error).message.split(\"\\n\")[0]}`\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 192 |\u001b[39m     }\n \u001b[90m 193 |\u001b[39m     \u001b[36mthis\u001b[39m\u001b[33m.\u001b[39msay(\u001b[32m`setup: ${ds} created as record ${rec.recordNo}`\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 194 |\u001b[39m   }\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\qa\\playwright-automation\\src\\tcms\\dataProvider.ts",
+                            "column": 13,
+                            "line": 191
+                          },
+                          "message": "SetupError: [TCMS setup] DS-MOM95-08: Rack Masters create failed. locator.click: Timeout 15000ms exceeded.\n\n\u001b[90m   at \u001b[39m..\\src\\tcms\\dataProvider.ts:191\n\n\u001b[0m \u001b[90m 189 |\u001b[39m         rec\u001b[33m.\u001b[39mnote \u001b[33m=\u001b[39m \u001b[32m`Create failed; if the record was saved anyway, delete ${adapter.menu} ${JSON.stringify(values)} by hand.`\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 190 |\u001b[39m       }\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 191 |\u001b[39m       \u001b[36mthrow\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mSetupError\u001b[39m(\u001b[32m`${ds}: ${adapter.menu} create failed. ${(e as Error).message.split(\"\\n\")[0]}`\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 192 |\u001b[39m     }\n \u001b[90m 193 |\u001b[39m     \u001b[36mthis\u001b[39m\u001b[33m.\u001b[39msay(\u001b[32m`setup: ${ds} created as record ${rec.recordNo}`\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 194 |\u001b[39m   }\u001b[0m\n\u001b[2m    at DataProvider.createSetup (D:\\qa\\playwright-automation\\src\\tcms\\dataProvider.ts:191:13)\u001b[22m\n\u001b[2m    at DataProvider.runSetup (D:\\qa\\playwright-automation\\src\\tcms\\dataProvider.ts:145:9)\u001b[22m\n\u001b[2m    at Object.exports.test._test.test.extend.data.timeout (D:\\qa\\playwright-automation\\src\\tcms\\fixtures.ts:116:9)\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [
+                        {
+                          "text": "TC-MOM95-001: script built from version 1, run setup sends version undefined.\n"
+                        }
+                      ],
+                      "retry": 0,
+                      "startTime": "2026-12-02T07:34:55.827Z",
+                      "annotations": [
+                        {
+                          "type": "tc-version",
+                          "description": "1",
+                          "location": {
+                            "file": "D:\\qa\\playwright-automation\\tests\\rack-masters.spec.ts",
+                            "line": 127,
+                            "column": 7
+                          }
+                        },
+                        {
+                          "type": "tcms-data-mode",
+                          "description": "delete"
+                        },
+                        {
+                          "type": "tcms-setup",
+                          "description": "failed: DS-MOM95-08: Rack Masters create failed. locator.click: Timeout 15000ms exceeded."
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\qa\\playwright-automation\\test-results\\rack-masters-MOM-95-Rack-M-101eb-ks-with-the-default-columns-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "tcms-snapshot",
+                          "contentType": "application/json",
+                          "body": "ewogICJjbGVhbnVwIjogImRvbmUiLAogICJyb3dzIjogWwogICAgewogICAgICAiZGF0YVNldCI6ICJEUy1NT005NS0wMSIsCiAgICAgICJtZW51IjogIkFyZWEgTWFzdGVycyIsCiAgICAgICJzb3VyY2UiOiAiZHVtbXkiLAogICAgICAidmFsdWVzU2VudCI6IHsKICAgICAgICAiRmFjdG9yeSI6ICJGVTJSTjg2IiwKICAgICAgICAiTmFtZSI6ICJNQUlOIFNUT1JFIFUyUk44NiIsCiAgICAgICAgIkZsb29yIjogIjEiLAogICAgICAgICJEaXZpc2lvbiI6ICJXSCIKICAgICAgfSwKICAgICAgInJlY29yZCI6IG51bGwsCiAgICAgICJsdW1pbmFSZWNvcmRObyI6ICIyNjAyIiwKICAgICAgInN0YXRlIjogImFjdGl2ZSIsCiAgICAgICJjbGVhbnVwIjogImRlbGV0ZWQiCiAgICB9LAogICAgewogICAgICAiZGF0YVNldCI6ICJEUy1NT005NS0wMyIsCiAgICAgICJtZW51IjogIlN0b3JhZ2UgTG9jYXRpb25zIiwKICAgICAgInNvdXJjZSI6ICJkdW1teSIsCiAgICAgICJ2YWx1ZXNTZW50IjogewogICAgICAgICJBcmVhIjogIk1BSU4gU1RPUkUgVTJSTjg2IiwKICAgICAgICAiTmFtZSI6ICJSQVcgTUFUIFUyUk44NiIKICAgICAgfSwKICAgICAgInJlY29yZCI6IG51bGwsCiAgICAgICJsdW1pbmFSZWNvcmRObyI6ICIyNTc1IiwKICAgICAgInN0YXRlIjogImFjdGl2ZSIsCiAgICAgICJjbGVhbnVwIjogImRlbGV0ZWQiCiAgICB9LAogICAgewogICAgICAiZGF0YVNldCI6ICJEUy1NT005NS0wOCIsCiAgICAgICJtZW51IjogIlJhY2sgTWFzdGVycyIsCiAgICAgICJzb3VyY2UiOiAiZHVtbXkiLAogICAgICAidmFsdWVzU2VudCI6IHsKICAgICAgICAiU3RvcmFnZSBMb2NhdGlvbiI6ICJSQVcgTUFUIFUyUk44NiIsCiAgICAgICAgIk5hbWUiOiAiUkFDSyBBIFUyUk44NiIsCiAgICAgICAgIkRlc2NyaXB0aW9uIjogIlN0ZWVsIHJhY2siLAogICAgICAgICJSZW1hcmsiOiAiUm93IDEiCiAgICAgIH0sCiAgICAgICJyZWNvcmQiOiBudWxsLAogICAgICAibHVtaW5hUmVjb3JkTm8iOiBudWxsLAogICAgICAic3RhdGUiOiBudWxsLAogICAgICAiY2xlYW51cCI6ICJub25lIiwKICAgICAgIm5vdGUiOiAiQ3JlYXRlIGZhaWxlZDsgaWYgdGhlIHJlY29yZCB3YXMgc2F2ZWQgYW55d2F5LCBkZWxldGUgUmFjayBNYXN0ZXJzIHtcIlN0b3JhZ2UgTG9jYXRpb25cIjpcIlJBVyBNQVQgVTJSTjg2XCIsXCJOYW1lXCI6XCJSQUNLIEEgVTJSTjg2XCIsXCJEZXNjcmlwdGlvblwiOlwiU3RlZWwgcmFja1wiLFwiUmVtYXJrXCI6XCJSb3cgMVwifSBieSBoYW5kLiIKICAgIH0sCiAgICB7CiAgICAgICJkYXRhU2V0IjogIkRTLU1PTTk1LTA5IiwKICAgICAgIm1lbnUiOiAiUmFjayBNYXN0ZXJzIiwKICAgICAgInNvdXJjZSI6ICJkdW1teSIsCiAgICAgICJ2YWx1ZXNTZW50IjogewogICAgICAgICJTdG9yYWdlIExvY2F0aW9uIjogIlJBVyBNQVQgVTJSTjg2IiwKICAgICAgICAiTmFtZSI6ICJPTEQgUkFDSyBVMlJOODYiCiAgICAgIH0sCiAgICAgICJyZWNvcmQiOiBudWxsLAogICAgICAibHVtaW5hUmVjb3JkTm8iOiBudWxsLAogICAgICAic3RhdGUiOiBudWxsLAogICAgICAiY2xlYW51cCI6ICJub25lIgogICAgfQogIF0KfQ=="
+                        },
+                        {
+                          "name": "tcms-log",
+                          "contentType": "text/plain",
+                          "body": "MjAyNi0xMi0wMlQwNzozNDo1Ny41NzVaIHNldHVwOiBjcmVhdGUgRFMtTU9NOTUtMDEgaW4gQXJlYSBNYXN0ZXJzIHsiRmFjdG9yeSI6IkZVMlJOODYiLCJOYW1lIjoiTUFJTiBTVE9SRSBVMlJOODYiLCJGbG9vciI6IjEiLCJEaXZpc2lvbiI6IldIIn0KMjAyNi0xMi0wMlQwNzozNTowNi44MzhaIHNldHVwOiBEUy1NT005NS0wMSBjcmVhdGVkIGFzIHJlY29yZCAyNjAyCjIwMjYtMTItMDJUMDc6MzU6MDYuODM4WiBzZXR1cDogY3JlYXRlIERTLU1PTTk1LTAzIGluIFN0b3JhZ2UgTG9jYXRpb25zIHsiQXJlYSI6Ik1BSU4gU1RPUkUgVTJSTjg2IiwiTmFtZSI6IlJBVyBNQVQgVTJSTjg2In0KMjAyNi0xMi0wMlQwNzozNToxMC4yMDRaIHNldHVwOiBEUy1NT005NS0wMyBjcmVhdGVkIGFzIHJlY29yZCAyNTc1CjIwMjYtMTItMDJUMDc6MzU6MTAuMjA0WiBzZXR1cDogY3JlYXRlIERTLU1PTTk1LTA4IGluIFJhY2sgTWFzdGVycyB7IlN0b3JhZ2UgTG9jYXRpb24iOiJSQVcgTUFUIFUyUk44NiIsIk5hbWUiOiJSQUNLIEEgVTJSTjg2IiwiRGVzY3JpcHRpb24iOiJTdGVlbCByYWNrIiwiUmVtYXJrIjoiUm93IDEifQoyMDI2LTEyLTAyVDA3OjM1OjM3LjE4NVogY2xlYW51cDogRFMtTU9NOTUtMDMgcmVjb3JkIDI1NzUgZGVsZXRlZAoyMDI2LTEyLTAyVDA3OjM1OjQwLjM3OVogY2xlYW51cDogRFMtTU9NOTUtMDEgcmVjb3JkIDI2MDIgZGVsZXRlZA=="
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\qa\\playwright-automation\\test-results\\rack-masters-MOM-95-Rack-M-101eb-ks-with-the-default-columns-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\qa\\playwright-automation\\test-results\\rack-masters-MOM-95-Rack-M-101eb-ks-with-the-default-columns-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\qa\\playwright-automation\\src\\tcms\\dataProvider.ts",
+                        "column": 13,
+                        "line": 191
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f9bd9f8d87f142e70edf-c1335930e1ff02011be8",
+              "file": "rack-masters.spec.ts",
+              "line": 127,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-02T07:34:37.980Z",
+    "duration": 84857.31199999999,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}
