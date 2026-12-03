@@ -123,61 +123,73 @@ test.describe("MOM-98 Area Masters", () => {
   test("TC-MOM98-001 The list shows active areas only", { tag: ["@positive", "@TC-MOM98-001"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     const value = area(data, "DS-MOM98-01");
 
-    await areaPage.open(); // no filter action by the tester
-    await areaPage.expectListColumns(LIST_COLUMNS);
-    await areaPage.expectRow(value.name, {
-      Factory: value.factory,
-      Floor: value.floor,
-      Division: value.division,
-      Description: value.description,
-      Remark: value.remark,
-      Active: true,
-    });
-    await areaPage.expectNotInList(area(data, "DS-MOM98-02").name); // inactive: hidden by default
+    await test.step("Step 1", async () => {
+      await areaPage.open(); // no filter action by the tester
+      await areaPage.expectListColumns(LIST_COLUMNS);
+      await areaPage.expectRow(value.name, {
+        Factory: value.factory,
+        Floor: value.floor,
+        Division: value.division,
+        Description: value.description,
+        Remark: value.remark,
+        Active: true,
+      });
+      await areaPage.expectNotInList(area(data, "DS-MOM98-02").name); // inactive: hidden by default
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-001 List view"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-001 List view"));
+    });
   });
 
   test("TC-MOM98-002 Custom Filter Active = No shows inactive areas", { tag: ["@positive", "@TC-MOM98-002"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     const active = area(data, "DS-MOM98-01").name;
     const inactive = area(data, "DS-MOM98-02").name;
 
-    await areaPage.open();
-    await areaPage.showInactiveOnly(); // Active = FALSE, as the UI names "No"
-    await areaPage.expectRow(inactive, { Active: false });
-    await areaPage.expectNotInList(active);
+    await test.step("Step 1", async () => {
+      await areaPage.open();
+    });
+    await test.step("Step 2", async () => {
+      await areaPage.showInactiveOnly(); // Active = FALSE, as the UI names "No"
+      await areaPage.expectRow(inactive, { Active: false });
+      await areaPage.expectNotInList(active);
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-002 Step 2 List view"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-002 Step 2 List view"));
+    });
   });
 
   test("TC-MOM98-004 The list fails to load", { tag: ["@negative", "@TC-MOM98-004"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
     await failApi(page, AM_API, ["GET"]);
 
-    await areaPage.goto(areaPage.path);
-    await areaPage.expectLoadFailed(); // standard text (rules 10.3), not the FSD FR-10 text
+    await test.step("Step 1", async () => {
+      await areaPage.goto(areaPage.path);
+      await areaPage.expectLoadFailed(); // standard text (rules 10.3), not the FSD FR-10 text
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-004 List view"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-004 List view"));
+    });
   });
 
   test("TC-MOM98-005 Open an area", { tag: ["@positive", "@TC-MOM98-005"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     partial("Active Yes on the area page is not checked: Active has no detail label locator yet.");
     const value = area(data, "DS-MOM98-01");
 
-    await areaPage.openDetail(value.name); // H6 title = Name
-    await areaPage.expectDetail(value);
+    await test.step("Step 1-2", async () => {
+      await areaPage.openDetail(value.name); // H6 title = Name
+      await areaPage.expectDetail(value);
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-005 Step 2 Detail view"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-005 Step 2 Detail view"));
+    });
   });
 
   test("TC-MOM98-007 The area page fails to load", { tag: ["@negative", "@TC-MOM98-007"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     const { name } = area(data, "DS-MOM98-01");
 
-    await areaPage.open();
-    await failApi(page, AM_API, ["GET"]);
-    await areaPage.openDetailByColumn("Name", name);
-    await areaPage.expectLoadFailed(); // standard text (rules 10.3), not the FSD FR-20 text
+    await test.step("Step 1", async () => {
+      await areaPage.open();
+      await failApi(page, AM_API, ["GET"]);
+      await areaPage.openDetailByColumn("Name", name);
+      await areaPage.expectLoadFailed(); // standard text (rules 10.3), not the FSD FR-20 text
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-007 Detail view"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-007 Detail view"));
+    });
   });
 
   // ---------- 9.2.2 Create ----------
@@ -185,30 +197,38 @@ test.describe("MOM-98 Area Masters", () => {
   test("TC-MOM98-008 Create an area with all fields", { tag: ["@positive", "@TC-MOM98-008"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     const value = area(data, "DS-MOM98-15");
 
-    await createArea(data, "DS-MOM98-15", value); // asserts H6 title = Name
-    await areaPage.expectDetail(value); // Floor 16#5 accepted as entered
+    await test.step("Step 1-3", async () => {
+      await createArea(data, "DS-MOM98-15", value); // asserts H6 title = Name
+      await areaPage.expectDetail(value); // Floor 16#5 accepted as entered
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-008 Step 3 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-008 Step 3 Detail view setelah Create"));
+    });
   });
 
   test("TC-MOM98-009 Create an area with mandatory fields only", { tag: ["@positive", "@TC-MOM98-009"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     const { factory, name } = area(data, "DS-MOM98-15");
 
-    await createArea(data, "DS-MOM98-15", { factory, name });
-    await areaPage.expectDetail({ factory, name, floor: "", division: "", description: "", remark: "" });
+    await test.step("Step 1-3", async () => {
+      await createArea(data, "DS-MOM98-15", { factory, name });
+      await areaPage.expectDetail({ factory, name, floor: "", division: "", description: "", remark: "" });
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-009 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-009 Detail view setelah Create"));
+    });
   });
 
   test("TC-MOM98-010 Factory and Name with only spaces are refused", { tag: ["@negative", "@TC-MOM98-010"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
-    await areaPage.open();
-    await areaPage.startCreate({ factory: "  ", name: "   " }); // spaces only: from the FSD step
-    await areaPage.trySave();
+    await test.step("Step 1-2", async () => {
+      await areaPage.open();
+      await areaPage.startCreate({ factory: "  ", name: "   " }); // spaces only: from the FSD step
+    });
+    await test.step("Step 3", async () => {
+      await areaPage.trySave();
 
-    await areaPage.expectFieldErrors(["factory", "name"], STD_MESSAGES.required);
-    await areaPage.expectFormStillOpen(); // nothing is saved
+      await areaPage.expectFieldErrors(["factory", "name"], STD_MESSAGES.required);
+      await areaPage.expectFormStillOpen(); // nothing is saved
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-010 Detail view setelah Create ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-010 Detail view setelah Create ditolak"));
+    });
   });
 
   // Additional QA Recommendation: FSD Section 9 has no case for mandatory fields left
@@ -255,26 +275,32 @@ test.describe("MOM-98 Area Masters", () => {
       (Object.keys(MAX_LENGTH) as (keyof AreaMaster)[]).map((f) => [f, (typed[f] ?? "").slice(0, MAX_LENGTH[f])]),
     ) as unknown as AreaMaster;
 
-    await areaPage.open();
-    await areaPage.startCreate(typed, { typeText: true }); // step 2: typed key by key
-    await areaPage.expectFormValues(kept);
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-011 Step 2 Detail view"));
+    await test.step("Step 1-2", async () => {
+      await areaPage.open();
+      await areaPage.startCreate(typed, { typeText: true }); // step 2: typed key by key
+      await areaPage.expectFormValues(kept);
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-011 Step 2 Detail view"));
+    });
 
-    await areaPage.save(kept.name); // step 3
-    await data.created("DS-MOM98-16");
-    await areaPage.expectDetail(kept);
+    await test.step("Step 3", async () => {
+      await areaPage.save(kept.name); // step 3
+      await data.created("DS-MOM98-16");
+      await areaPage.expectDetail(kept);
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-011 Step 3 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-011 Step 3 Detail view setelah Create"));
+    });
   });
 
   test("TC-MOM98-013 Factory and Name are saved trimmed", { tag: ["@positive", "@TC-MOM98-013"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     variation("Factory and Name of DS-MOM98-15 typed with one space before and after.");
     const value = area(data, "DS-MOM98-15");
 
-    await createArea(data, "DS-MOM98-15", { factory: ` ${value.factory} `, name: ` ${value.name} ` }); // H6 = trimmed Name
-    await areaPage.expectDetail({ factory: value.factory, name: value.name });
+    await test.step("Step 1-2", async () => {
+      await createArea(data, "DS-MOM98-15", { factory: ` ${value.factory} `, name: ` ${value.name} ` }); // H6 = trimmed Name
+      await areaPage.expectDetail({ factory: value.factory, name: value.name });
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-013 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-013 Detail view setelah Create"));
+    });
   });
 
   test("TC-MOM98-014 Factory is saved with the existing spelling on create", { tag: ["@positive", "@TC-MOM98-014"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
@@ -282,10 +308,12 @@ test.describe("MOM-98 Area Masters", () => {
     const existing = area(data, "DS-MOM98-01");
     const { name } = area(data, "DS-MOM98-15");
 
-    await createArea(data, "DS-MOM98-15", { factory: existing.factory.toLowerCase(), name });
-    await areaPage.expectDetail({ factory: existing.factory }); // existing spelling
+    await test.step("Step 1-2", async () => {
+      await createArea(data, "DS-MOM98-15", { factory: existing.factory.toLowerCase(), name });
+      await areaPage.expectDetail({ factory: existing.factory }); // existing spelling
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-014 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-014 Detail view setelah Create"));
+    });
   });
 
   test("TC-MOM98-015 A new factory is saved as entered", { tag: ["@positive", "@TC-MOM98-015"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
@@ -293,10 +321,12 @@ test.describe("MOM-98 Area Masters", () => {
     const value = area(data, "DS-MOM98-15");
     const lower = value.factory.toLowerCase();
 
-    await createArea(data, "DS-MOM98-15", { ...value, factory: lower });
-    await areaPage.expectDetail({ factory: lower }); // no other area uses it: saved as entered
+    await test.step("Step 1-2", async () => {
+      await createArea(data, "DS-MOM98-15", { ...value, factory: lower });
+      await areaPage.expectDetail({ factory: lower }); // no other area uses it: saved as entered
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-015 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-015 Detail view setelah Create"));
+    });
   });
 
   test("TC-MOM98-016 Duplicate name in the same factory, different case and spaces", { tag: ["@negative", "@TC-MOM98-016"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
@@ -305,28 +335,36 @@ test.describe("MOM-98 Area Masters", () => {
     const lowerFactory = existing.factory.toLowerCase();
     const lowerName = existing.name.toLowerCase();
 
-    await areaPage.open();
-    await areaPage.startCreate({ factory: ` ${lowerFactory} `, name: ` ${lowerName} ` });
-    await areaPage.trySave();
-    // Toast. FSD shows the existing spelling; the typed spelling is also accepted until confirmed.
-    await areaPage.expectDuplicateToast([lowerFactory, existing.factory], [lowerName, existing.name]);
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-016 Detail view setelah Create ditolak")); // right after the toast
+    await test.step("Step 1", async () => {
+      await areaPage.open();
+      await areaPage.startCreate({ factory: ` ${lowerFactory} `, name: ` ${lowerName} ` });
+    });
+    await test.step("Step 2", async () => {
+      await areaPage.trySave();
+      // Toast. FSD shows the existing spelling; the typed spelling is also accepted until confirmed.
+      await areaPage.expectDuplicateToast([lowerFactory, existing.factory], [lowerName, existing.name]);
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-016 Detail view setelah Create ditolak")); // right after the toast
 
-    await areaPage.open();
-    await areaPage.expectInList(existing.name, existing.factory);
-    await areaPage.expectNotInList(lowerName); // nothing is saved
+      await areaPage.open();
+      await areaPage.expectInList(existing.name, existing.factory);
+      await areaPage.expectNotInList(lowerName); // nothing is saved
+    });
   });
 
   test("TC-MOM98-017 Duplicate of an inactive area is refused", { tag: ["@negative", "@TC-MOM98-017"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     const inactive = area(data, "DS-MOM98-02");
 
-    await areaPage.open();
-    await areaPage.startCreate({ factory: inactive.factory, name: inactive.name });
-    await areaPage.trySave();
-    await areaPage.expectDuplicateToast(inactive.factory, inactive.name);
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-017 Detail view setelah Create ditolak")); // right after the toast
+    await test.step("Step 1", async () => {
+      await areaPage.open();
+      await areaPage.startCreate({ factory: inactive.factory, name: inactive.name });
+    });
+    await test.step("Step 2", async () => {
+      await areaPage.trySave();
+      await areaPage.expectDuplicateToast(inactive.factory, inactive.name);
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-017 Detail view setelah Create ditolak")); // right after the toast
 
-    await areaPage.expectFormStillOpen(); // nothing is saved
+      await areaPage.expectFormStillOpen(); // nothing is saved
+    });
   });
 
   test("TC-MOM98-018 Same name in another factory is allowed", { tag: ["@positive", "@TC-MOM98-018"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
@@ -334,28 +372,36 @@ test.describe("MOM-98 Area Masters", () => {
     const first = area(data, "DS-MOM98-01");
     const { factory } = area(data, "DS-MOM98-15");
 
-    await createArea(data, "DS-MOM98-15", { factory, name: first.name }); // step 2
+    await test.step("Step 1-2", async () => {
+      await createArea(data, "DS-MOM98-15", { factory, name: first.name }); // step 2
+    });
 
-    await areaPage.open(); // step 3
-    await areaPage.expectInList(first.name, first.factory);
-    await areaPage.expectInList(first.name, factory);
+    await test.step("Step 3", async () => {
+      await areaPage.open(); // step 3
+      await areaPage.expectInList(first.name, first.factory);
+      await areaPage.expectInList(first.name, factory);
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-018 Step 3 List view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-018 Step 3 List view setelah Create"));
+    });
   });
 
   test("TC-MOM98-019 Saving fails", { tag: ["@negative", "@TC-MOM98-019"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     const value = area(data, "DS-MOM98-15");
-    await areaPage.open();
-    await areaPage.startCreate(value);
-    const stop = await failApi(page, AM_API, ["POST", "PUT"]);
+    await test.step("Step 1", async () => {
+      await areaPage.open();
+      await areaPage.startCreate(value);
+    });
+    await test.step("Step 2", async () => {
+      const stop = await failApi(page, AM_API, ["POST", "PUT"]);
 
-    await areaPage.trySave();
-    await areaPage.expectMessage(AM_MESSAGES.saveFailed);
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-019 Detail view setelah Create gagal"));
+      await areaPage.trySave();
+      await areaPage.expectMessage(AM_MESSAGES.saveFailed);
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-019 Detail view setelah Create gagal"));
 
-    await stop();
-    await areaPage.open();
-    await areaPage.expectNotInList(value.name); // nothing is saved
+      await stop();
+      await areaPage.open();
+      await areaPage.expectNotInList(value.name); // nothing is saved
+    });
   });
 
   // ---------- 9.2.3 Edit ----------
@@ -365,21 +411,25 @@ test.describe("MOM-98 Area Masters", () => {
     const value = area(data, "DS-MOM98-01");
     const changes = { name: `${value.name} X`, division: "QA" };
 
-    await areaPage.open();
-    await areaPage.update(value.name, changes); // asserts H6 title = new Name
-    await areaPage.expectDetail(changes);
+    await test.step("Step 1-3", async () => {
+      await areaPage.open();
+      await areaPage.update(value.name, changes); // asserts H6 title = new Name
+      await areaPage.expectDetail(changes);
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-020 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-020 Detail view setelah Update"));
+    });
   });
 
   test("TC-MOM98-021 Edit without changing the name is not a duplicate", { tag: ["@positive", "@TC-MOM98-021"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     const value = area(data, "DS-MOM98-01");
 
-    await areaPage.open();
-    await areaPage.update(value.name, { remark: "Updated" }); // asserts no Duplicate Record modal
-    await areaPage.expectDetail({ ...value, remark: "Updated" });
+    await test.step("Step 1-3", async () => {
+      await areaPage.open();
+      await areaPage.update(value.name, { remark: "Updated" }); // asserts no Duplicate Record modal
+      await areaPage.expectDetail({ ...value, remark: "Updated" });
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-021 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-021 Detail view setelah Update"));
+    });
   });
 
   test("TC-MOM98-022 Change only the case of the area's own name", { tag: ["@positive", "@TC-MOM98-022"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
@@ -387,10 +437,12 @@ test.describe("MOM-98 Area Masters", () => {
     const oldName = area(data, "DS-MOM98-01").name;
     const newName = oldName.toLowerCase();
 
-    await areaPage.open();
-    await areaPage.update(oldName, { name: newName }); // H6 title, exact case
+    await test.step("Step 1-3", async () => {
+      await areaPage.open();
+      await areaPage.update(oldName, { name: newName }); // H6 title, exact case
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-022 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-022 Detail view setelah Update"));
+    });
   });
 
   test("TC-MOM98-023 Move an area to a factory where the name exists", { tag: ["@negative", "@TC-MOM98-023"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
@@ -399,17 +451,21 @@ test.describe("MOM-98 Area Masters", () => {
     const other = area(data, "DS-MOM98-03"); // same Name, another factory
     const typed = other.factory.toLowerCase();
 
-    await areaPage.open();
-    // The same name is in both factories: open the row by its factory.
-    await areaPage.startEdit(moved.name, { factory: typed }, { byFactory: moved.factory });
-    await areaPage.trySave();
-    // Toast. FSD shows the existing spelling; the typed spelling is also accepted until confirmed.
-    await areaPage.expectDuplicateToast([typed, other.factory], other.name);
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-023 Detail view setelah Update ditolak")); // right after the toast
+    await test.step("Step 1-2", async () => {
+      await areaPage.open();
+      // The same name is in both factories: open the row by its factory.
+      await areaPage.startEdit(moved.name, { factory: typed }, { byFactory: moved.factory });
+    });
+    await test.step("Step 3", async () => {
+      await areaPage.trySave();
+      // Toast. FSD shows the existing spelling; the typed spelling is also accepted until confirmed.
+      await areaPage.expectDuplicateToast([typed, other.factory], other.name);
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-023 Detail view setelah Update ditolak")); // right after the toast
 
-    await areaPage.open();
-    await areaPage.expectInList(moved.name, moved.factory); // the area stays in its factory
-    await areaPage.expectInList(other.name, other.factory);
+      await areaPage.open();
+      await areaPage.expectInList(moved.name, moved.factory); // the area stays in its factory
+      await areaPage.expectInList(other.name, other.factory);
+    });
   });
 
   test("TC-MOM98-024 Factory is saved with the existing spelling on edit", { tag: ["@positive", "@TC-MOM98-024"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
@@ -417,11 +473,13 @@ test.describe("MOM-98 Area Masters", () => {
     const value = area(data, "DS-MOM98-01");
     const target = area(data, "DS-MOM98-04");
 
-    await areaPage.open();
-    await areaPage.update(value.name, { factory: target.factory.toLowerCase() });
-    await areaPage.expectDetail({ factory: target.factory }); // existing spelling
+    await test.step("Step 1-3", async () => {
+      await areaPage.open();
+      await areaPage.update(value.name, { factory: target.factory.toLowerCase() });
+      await areaPage.expectDetail({ factory: target.factory }); // existing spelling
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-024 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-024 Detail view setelah Update"));
+    });
   });
 
   test("TC-MOM98-025 On edit, the area itself is not used for the factory spelling", { tag: ["@positive", "@TC-MOM98-025"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
@@ -429,54 +487,70 @@ test.describe("MOM-98 Area Masters", () => {
     const value = area(data, "DS-MOM98-03"); // same Name as DS-MOM98-01, its own factory
     const lower = value.factory.toLowerCase();
 
-    await areaPage.open();
-    await areaPage.startEdit(value.name, { factory: lower }, { byFactory: value.factory });
-    await areaPage.save(value.name);
-    await areaPage.expectDetail({ factory: lower }); // saved as entered
+    await test.step("Step 1-2", async () => {
+      await areaPage.open();
+      await areaPage.startEdit(value.name, { factory: lower }, { byFactory: value.factory });
+    });
+    await test.step("Step 3", async () => {
+      await areaPage.save(value.name);
+      await areaPage.expectDetail({ factory: lower }); // saved as entered
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-025 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-025 Detail view setelah Update"));
+    });
   });
 
   test("TC-MOM98-026 Edit an area that another user deleted", { tag: ["@negative", "@TC-MOM98-026"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     const { name } = area(data, "DS-MOM98-01");
 
-    await areaPage.open();
-    await areaPage.startEdit(name, {});
-    await data.remove("DS-MOM98-01", await anotherUser(page)); // another user, by record number
+    await test.step("Precondition", async () => {
+      await areaPage.open();
+      await areaPage.startEdit(name, {});
+      await data.remove("DS-MOM98-01", await anotherUser(page)); // another user, by record number
+    });
 
-    await areaPage.fill({ remark: "X" }); // step 1
-    await areaPage.trySave();
-    await areaPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-026 Step 1 Detail view setelah Update ditolak"));
+    await test.step("Step 1", async () => {
+      await areaPage.fill({ remark: "X" }); // step 1
+      await areaPage.trySave();
+      await areaPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-026 Step 1 Detail view setelah Update ditolak"));
+    });
 
-    await areaPage.confirmDialog("Back to List"); // step 2
-    await areaPage.expectTableLoaded();
-    await areaPage.expectNotInList(name);
+    await test.step("Step 2", async () => {
+      await areaPage.confirmDialog("Back to List"); // step 2
+      await areaPage.expectTableLoaded();
+      await areaPage.expectNotInList(name);
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-026 Step 2 List view"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-026 Step 2 List view"));
+    });
   });
 
   test("TC-MOM98-027 Edit an area that another user changed", { tag: ["@negative", "@TC-MOM98-027"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     partial("\"No overwrite option is offered\" is not checked: no BasePage function to check a dialog has no such button.");
     const value = area(data, "DS-MOM98-01");
 
-    await areaPage.open();
-    await areaPage.startEdit(value.name, {});
+    await test.step("Precondition", async () => {
+      await areaPage.open();
+      await areaPage.startEdit(value.name, {});
 
-    const other = new AreaMastersPage(await anotherUser(page)); // another user changes Division
-    await other.open();
-    await other.update(value.name, { division: "QA" });
+      const other = new AreaMastersPage(await anotherUser(page)); // another user changes Division
+      await other.open();
+      await other.update(value.name, { division: "QA" });
+    });
 
-    await areaPage.fill({ remark: "Tester" }); // step 1
-    await areaPage.trySave();
-    await areaPage.expectDialogWithTitle(STD_DIALOGS.outdated.title, STD_DIALOGS.outdated.text);
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-027 Step 1 Detail view setelah Update ditolak"));
+    await test.step("Step 1", async () => {
+      await areaPage.fill({ remark: "Tester" }); // step 1
+      await areaPage.trySave();
+      await areaPage.expectDialogWithTitle(STD_DIALOGS.outdated.title, STD_DIALOGS.outdated.text);
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-027 Step 1 Detail view setelah Update ditolak"));
+    });
 
-    await areaPage.confirmDialog("Reload"); // step 2
-    await areaPage.expectFormStillOpen(); // stays in edit mode
-    await areaPage.expectFormValues({ division: "QA", remark: value.remark ?? "" }); // Remark "Tester" not kept
+    await test.step("Step 2", async () => {
+      await areaPage.confirmDialog("Reload"); // step 2
+      await areaPage.expectFormStillOpen(); // stays in edit mode
+      await areaPage.expectFormValues({ division: "QA", remark: value.remark ?? "" }); // Remark "Tester" not kept
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-027 Step 2 Detail view"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-027 Step 2 Detail view"));
+    });
   });
 
   // ---------- 9.2.4 Active and Child Records ----------
@@ -484,20 +558,26 @@ test.describe("MOM-98 Area Masters", () => {
   test("TC-MOM98-031 A reactivated area can be selected again", { tag: ["@positive", "@TC-MOM98-031"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     const { name } = area(data, "DS-MOM98-02");
 
-    await areaPage.open(); // step 1: general Lumina activate, from the inactive-only list
-    await areaPage.showInactiveOnly();
-    await areaPage.activate("Name", [name]);
+    await test.step("Step 1", async () => {
+      await areaPage.open(); // step 1: general Lumina activate, from the inactive-only list
+      await areaPage.showInactiveOnly();
+      await areaPage.activate("Name", [name]);
+    });
 
-    await areaPage.open(); // step 2
-    await areaPage.expectInList(name);
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-031 Step 2 List view setelah Activate"));
+    await test.step("Step 2", async () => {
+      await areaPage.open(); // step 2
+      await areaPage.expectInList(name);
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-031 Step 2 List view setelah Activate"));
+    });
 
-    const slPage = new StorageLocationsPage(page); // step 3
-    await slPage.open();
-    await slPage.openCreatePage();
-    await slPage.expectAreaOffered(name, true);
+    await test.step("Step 3", async () => {
+      const slPage = new StorageLocationsPage(page); // step 3
+      await slPage.open();
+      await slPage.openCreatePage();
+      await slPage.expectAreaOffered(name, true);
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-031 Step 3 Storage Locations New"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-031 Step 3 Storage Locations New"));
+    });
   });
 
   // ---------- 9.2.5 Delete ----------
@@ -507,84 +587,102 @@ test.describe("MOM-98 Area Masters", () => {
     const factories = sets.map((ds) => area(data, ds).factory);
     const { name } = area(data, "DS-MOM98-01");
 
-    await areaPage.open();
-    await areaPage.delete(factories, "Factory"); // checks "Delete 2 Records?"
-    for (const ds of sets) data.removedByTest(ds);
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-032 Step 3 List view setelah Delete"));
+    await test.step("Step 1-3", async () => {
+      await areaPage.open();
+      await areaPage.delete(factories, "Factory"); // checks "Delete 2 Records?"
+      for (const ds of sets) data.removedByTest(ds);
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-032 Step 3 List view setelah Delete"));
+    });
 
-    await areaPage.showInactiveOnly(); // step 4: deleted, not set to inactive
-    await areaPage.expectNotInList(name);
+    await test.step("Step 4", async () => {
+      await areaPage.showInactiveOnly(); // step 4: deleted, not set to inactive
+      await areaPage.expectNotInList(name);
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-032 Step 4 List view"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-032 Step 4 List view"));
+    });
   });
 
   test("TC-MOM98-033 Delete an unused area from the detail page", { tag: ["@positive", "@TC-MOM98-033"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
-    await areaPage.deleteFromDetail(area(data, "DS-MOM98-01").name); // checks "Delete 1 Record?"
-    data.removedByTest("DS-MOM98-01");
+    await test.step("Step 1-3", async () => {
+      await areaPage.deleteFromDetail(area(data, "DS-MOM98-01").name); // checks "Delete 1 Record?"
+      data.removedByTest("DS-MOM98-01");
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-033 Step 3 List view setelah Delete"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-033 Step 3 List view setelah Delete"));
+    });
   });
 
   test("TC-MOM98-034 Cancel the delete confirmation", { tag: ["@positive", "@TC-MOM98-034"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
-    await areaPage.open();
-    await areaPage.cancelDelete([area(data, "DS-MOM98-01").name]); // checks "Delete 1 Record?"
+    await test.step("Step 1-2", async () => {
+      await areaPage.open();
+      await areaPage.cancelDelete([area(data, "DS-MOM98-01").name]); // checks "Delete 1 Record?"
 
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-034 List view setelah Cancel Delete"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-034 List view setelah Cancel Delete"));
+    });
   });
 
   test("TC-MOM98-035 Delete is all-or-none when some areas are in use", { tag: ["@negative", "@TC-MOM98-035"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     // Setup needs DS-MOM98-12 (Digi Tag Masters): Blocked until that adapter exists.
     const names = ["DS-MOM98-01", "DS-MOM98-05", "DS-MOM98-06"].map((ds) => area(data, ds).name);
 
-    await areaPage.open();
-    await areaPage.tryDelete(names);
-    await areaPage.expectToast(STD_MESSAGES.deleteInUse);
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-035 List view setelah Delete ditolak")); // right after the toast
+    await test.step("Step 1-2", async () => {
+      await areaPage.open();
+      await areaPage.tryDelete(names);
+      await areaPage.expectToast(STD_MESSAGES.deleteInUse);
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-035 List view setelah Delete ditolak")); // right after the toast
 
-    await areaPage.open(); // the toast names no area: the list proves all stayed
-    for (const name of names) await areaPage.expectInList(name);
+      await areaPage.open(); // the toast names no area: the list proves all stayed
+      for (const name of names) await areaPage.expectInList(name);
+    });
   });
 
   test("TC-MOM98-036 Inactive child records also block the delete", { tag: ["@negative", "@TC-MOM98-036"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     // Setup needs DS-MOM98-14 (Digi Tag Masters): Blocked until that adapter exists.
     const names = ["DS-MOM98-07", "DS-MOM98-08"].map((ds) => area(data, ds).name);
 
-    await areaPage.open();
-    await areaPage.tryDelete(names);
-    await areaPage.expectToast(STD_MESSAGES.deleteInUse);
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-036 List view setelah Delete ditolak")); // right after the toast
+    await test.step("Step 1-2", async () => {
+      await areaPage.open();
+      await areaPage.tryDelete(names);
+      await areaPage.expectToast(STD_MESSAGES.deleteInUse);
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-036 List view setelah Delete ditolak")); // right after the toast
 
-    await areaPage.open();
-    for (const name of names) await areaPage.expectInList(name);
+      await areaPage.open();
+      for (const name of names) await areaPage.expectInList(name);
+    });
   });
 
   test("TC-MOM98-037 Delete an area that another user deleted", { tag: ["@negative", "@TC-MOM98-037"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     const gone = area(data, "DS-MOM98-01");
     const kept = area(data, "DS-MOM98-03"); // same Name: picked by Factory
 
-    await areaPage.open(); // the tester loads the list first
-    await data.remove("DS-MOM98-01", await anotherUser(page)); // another user, by record number
+    await test.step("Precondition", async () => {
+      await areaPage.open(); // the tester loads the list first
+      await data.remove("DS-MOM98-01", await anotherUser(page)); // another user, by record number
+    });
 
-    await areaPage.tryDelete([gone.factory, kept.factory], "Factory");
-    await areaPage.expectMessage(AM_MESSAGES.areasNoLongerExist([gone.name]));
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-037 List view setelah Delete ditolak"));
+    await test.step("Step 1-2", async () => {
+      await areaPage.tryDelete([gone.factory, kept.factory], "Factory");
+      await areaPage.expectMessage(AM_MESSAGES.areasNoLongerExist([gone.name]));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-037 List view setelah Delete ditolak"));
 
-    await areaPage.open();
-    await areaPage.expectInList(kept.name, kept.factory); // not deleted
+      await areaPage.open();
+      await areaPage.expectInList(kept.name, kept.factory); // not deleted
+    });
   });
 
   test("TC-MOM98-038 Delete fails", { tag: ["@negative", "@TC-MOM98-038"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
     const values = ["DS-MOM98-01", "DS-MOM98-03"].map((ds) => area(data, ds)); // same Name: by Factory
 
-    await areaPage.open();
-    // Delete may be sent as DELETE or as POST (several ids): fail both.
-    const stop = await failApi(page, AM_API, ["DELETE", "POST"]);
-    await areaPage.tryDelete(values.map((v) => v.factory), "Factory");
-    await areaPage.expectMessage(AM_MESSAGES.saveFailed);
-    await attachScreenshot(page, testInfo, shot("TC-MOM98-038 List view setelah Delete gagal"));
+    await test.step("Step 1-2", async () => {
+      await areaPage.open();
+      // Delete may be sent as DELETE or as POST (several ids): fail both.
+      const stop = await failApi(page, AM_API, ["DELETE", "POST"]);
+      await areaPage.tryDelete(values.map((v) => v.factory), "Factory");
+      await areaPage.expectMessage(AM_MESSAGES.saveFailed);
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-038 List view setelah Delete gagal"));
 
-    await stop();
-    await areaPage.open();
-    for (const v of values) await areaPage.expectInList(v.name, v.factory); // nothing is deleted
+      await stop();
+      await areaPage.open();
+      for (const v of values) await areaPage.expectInList(v.name, v.factory); // nothing is deleted
+    });
   });
 });

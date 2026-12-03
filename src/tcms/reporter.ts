@@ -15,7 +15,8 @@
  *
  * FSD steps (pilot, docs/FSD_STEP_MAPPING.md): groups written as
  *   await test.step("Step 2", async () => { ... })   or   test.step("Step 1-2", ...)
- * are sent as `steps`, so TCMS can show which FSD step failed. "partial" and "variation"
+ * are sent as `steps`, so TCMS can show which FSD step failed. test.step("Precondition", ...) is sent
+ * as step 0 (FSD Preconditions the script performs, e.g. another user deletes the record). "partial" and "variation"
  * annotations are sent as `annotations`.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -90,7 +91,14 @@ const STEP_LABEL = /^steps?\s+(\d+)(?:\s*(?:-|–|to|and|,)\s*(\d+))?\b/i;
 /** The "Step n" groups of the test body, in the order they ran. Groups inside a group are not counted twice. */
 function fsdSteps(steps: TestStep[], out: TcmsStep[] = []): TcmsStep[] {
   for (const step of steps) {
-    const m = step.category === "test.step" ? step.title.trim().match(STEP_LABEL) : null;
+    const title = step.title.trim();
+    const pre = step.category === "test.step" && /^precondition\b/i.test(title);
+    const m = step.category === "test.step" && !pre ? title.match(STEP_LABEL) : null;
+    if (pre) {
+      // FSD Preconditions done by the script (another user changes the record, ...): step 0.
+      out.push({ label: title, from: 0, to: 0, status: step.error ? "failed" : "passed", durationMs: step.duration, ...(step.error ? { error: shortError(step.error.message) } : {}) });
+      continue;
+    }
     if (!m) {
       fsdSteps(step.steps, out);
       continue;
