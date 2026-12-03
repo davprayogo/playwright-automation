@@ -201,7 +201,7 @@ test.describe("MOM-98 Area Masters", () => {
       await createArea(data, "DS-MOM98-15", value); // asserts H6 title = Name
       await areaPage.expectDetail(value); // Floor 16#5 accepted as entered
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-008 Step 3 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-008 Step 3 Detail view after Create"));
     });
   });
 
@@ -212,7 +212,7 @@ test.describe("MOM-98 Area Masters", () => {
       await createArea(data, "DS-MOM98-15", { factory, name });
       await areaPage.expectDetail({ factory, name, floor: "", division: "", description: "", remark: "" });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-009 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-009 Detail view after Create"));
     });
   });
 
@@ -227,7 +227,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.expectFieldErrors(["factory", "name"], STD_MESSAGES.required);
       await areaPage.expectFormStillOpen(); // nothing is saved
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-010 Detail view setelah Create ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-010 Detail view after Create refused"));
     });
   });
 
@@ -260,7 +260,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.expectFieldErrors(c.empty, STD_MESSAGES.required);
       await areaPage.expectFormStillOpen(); // nothing is saved
 
-      await attachScreenshot(page, testInfo, shot(`${c.id} Detail view setelah Create ditolak`));
+      await attachScreenshot(page, testInfo, shot(`${c.id} Detail view after Create refused`));
     });
   }
 
@@ -287,7 +287,7 @@ test.describe("MOM-98 Area Masters", () => {
       await data.created("DS-MOM98-16");
       await areaPage.expectDetail(kept);
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-011 Step 3 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-011 Step 3 Detail view after Create"));
     });
   });
 
@@ -299,7 +299,7 @@ test.describe("MOM-98 Area Masters", () => {
       await createArea(data, "DS-MOM98-15", { factory: ` ${value.factory} `, name: ` ${value.name} ` }); // H6 = trimmed Name
       await areaPage.expectDetail({ factory: value.factory, name: value.name });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-013 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-013 Detail view after Create"));
     });
   });
 
@@ -312,7 +312,7 @@ test.describe("MOM-98 Area Masters", () => {
       await createArea(data, "DS-MOM98-15", { factory: existing.factory.toLowerCase(), name });
       await areaPage.expectDetail({ factory: existing.factory }); // existing spelling
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-014 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-014 Detail view after Create"));
     });
   });
 
@@ -325,7 +325,7 @@ test.describe("MOM-98 Area Masters", () => {
       await createArea(data, "DS-MOM98-15", { ...value, factory: lower });
       await areaPage.expectDetail({ factory: lower }); // no other area uses it: saved as entered
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-015 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-015 Detail view after Create"));
     });
   });
 
@@ -343,7 +343,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.trySave();
       // Toast. FSD shows the existing spelling; the typed spelling is also accepted until confirmed.
       await areaPage.expectDuplicateToast([lowerFactory, existing.factory], [lowerName, existing.name]);
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-016 Detail view setelah Create ditolak")); // right after the toast
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-016 Detail view after Create refused")); // right after the toast
 
       await areaPage.open();
       await areaPage.expectInList(existing.name, existing.factory);
@@ -361,7 +361,7 @@ test.describe("MOM-98 Area Masters", () => {
     await test.step("Step 2", async () => {
       await areaPage.trySave();
       await areaPage.expectDuplicateToast(inactive.factory, inactive.name);
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-017 Detail view setelah Create ditolak")); // right after the toast
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-017 Detail view after Create refused")); // right after the toast
 
       await areaPage.expectFormStillOpen(); // nothing is saved
     });
@@ -381,7 +381,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.expectInList(first.name, first.factory);
       await areaPage.expectInList(first.name, factory);
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-018 Step 3 List view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-018 Step 3 List view after Create"));
     });
   });
 
@@ -396,7 +396,7 @@ test.describe("MOM-98 Area Masters", () => {
 
       await areaPage.trySave();
       await areaPage.expectMessage(AM_MESSAGES.saveFailed);
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-019 Detail view setelah Create gagal"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-019 Detail view after Create failed"));
 
       await stop();
       await areaPage.open();
@@ -416,7 +416,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.update(value.name, changes); // asserts H6 title = new Name
       await areaPage.expectDetail(changes);
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-020 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-020 Detail view after Update"));
     });
   });
 
@@ -428,7 +428,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.update(value.name, { remark: "Updated" }); // asserts no Duplicate Record modal
       await areaPage.expectDetail({ ...value, remark: "Updated" });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-021 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-021 Detail view after Update"));
     });
   });
 
@@ -441,7 +441,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.open();
       await areaPage.update(oldName, { name: newName }); // H6 title, exact case
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-022 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-022 Detail view after Update"));
     });
   });
 
@@ -460,7 +460,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.trySave();
       // Toast. FSD shows the existing spelling; the typed spelling is also accepted until confirmed.
       await areaPage.expectDuplicateToast([typed, other.factory], other.name);
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-023 Detail view setelah Update ditolak")); // right after the toast
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-023 Detail view after Update refused")); // right after the toast
 
       await areaPage.open();
       await areaPage.expectInList(moved.name, moved.factory); // the area stays in its factory
@@ -478,7 +478,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.update(value.name, { factory: target.factory.toLowerCase() });
       await areaPage.expectDetail({ factory: target.factory }); // existing spelling
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-024 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-024 Detail view after Update"));
     });
   });
 
@@ -495,7 +495,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.save(value.name);
       await areaPage.expectDetail({ factory: lower }); // saved as entered
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-025 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-025 Detail view after Update"));
     });
   });
 
@@ -512,7 +512,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.fill({ remark: "X" }); // step 1
       await areaPage.trySave();
       await areaPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-026 Step 1 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-026 Step 1 Detail view after Update refused"));
     });
 
     await test.step("Step 2", async () => {
@@ -541,7 +541,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.fill({ remark: "Tester" }); // step 1
       await areaPage.trySave();
       await areaPage.expectDialogWithTitle(STD_DIALOGS.outdated.title, STD_DIALOGS.outdated.text);
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-027 Step 1 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-027 Step 1 Detail view after Update refused"));
     });
 
     await test.step("Step 2", async () => {
@@ -567,7 +567,7 @@ test.describe("MOM-98 Area Masters", () => {
     await test.step("Step 2", async () => {
       await areaPage.open(); // step 2
       await areaPage.expectInList(name);
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-031 Step 2 List view setelah Activate"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-031 Step 2 List view after Activate"));
     });
 
     await test.step("Step 3", async () => {
@@ -591,7 +591,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.open();
       await areaPage.delete(factories, "Factory"); // checks "Delete 2 Records?"
       for (const ds of sets) data.removedByTest(ds);
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-032 Step 3 List view setelah Delete"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-032 Step 3 List view after Delete"));
     });
 
     await test.step("Step 4", async () => {
@@ -607,7 +607,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.deleteFromDetail(area(data, "DS-MOM98-01").name); // checks "Delete 1 Record?"
       data.removedByTest("DS-MOM98-01");
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-033 Step 3 List view setelah Delete"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-033 Step 3 List view after Delete"));
     });
   });
 
@@ -616,7 +616,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.open();
       await areaPage.cancelDelete([area(data, "DS-MOM98-01").name]); // checks "Delete 1 Record?"
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-034 List view setelah Cancel Delete"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-034 List view after Cancel Delete"));
     });
   });
 
@@ -628,7 +628,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.open();
       await areaPage.tryDelete(names);
       await areaPage.expectToast(STD_MESSAGES.deleteInUse);
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-035 List view setelah Delete ditolak")); // right after the toast
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-035 List view after Delete refused")); // right after the toast
 
       await areaPage.open(); // the toast names no area: the list proves all stayed
       for (const name of names) await areaPage.expectInList(name);
@@ -643,7 +643,7 @@ test.describe("MOM-98 Area Masters", () => {
       await areaPage.open();
       await areaPage.tryDelete(names);
       await areaPage.expectToast(STD_MESSAGES.deleteInUse);
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-036 List view setelah Delete ditolak")); // right after the toast
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-036 List view after Delete refused")); // right after the toast
 
       await areaPage.open();
       for (const name of names) await areaPage.expectInList(name);
@@ -662,7 +662,7 @@ test.describe("MOM-98 Area Masters", () => {
     await test.step("Step 1-2", async () => {
       await areaPage.tryDelete([gone.factory, kept.factory], "Factory");
       await areaPage.expectMessage(AM_MESSAGES.areasNoLongerExist([gone.name]));
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-037 List view setelah Delete ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-037 List view after Delete refused"));
 
       await areaPage.open();
       await areaPage.expectInList(kept.name, kept.factory); // not deleted
@@ -678,7 +678,7 @@ test.describe("MOM-98 Area Masters", () => {
       const stop = await failApi(page, AM_API, ["DELETE", "POST"]);
       await areaPage.tryDelete(values.map((v) => v.factory), "Factory");
       await areaPage.expectMessage(AM_MESSAGES.saveFailed);
-      await attachScreenshot(page, testInfo, shot("TC-MOM98-038 List view setelah Delete gagal"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM98-038 List view after Delete failed"));
 
       await stop();
       await areaPage.open();

@@ -236,7 +236,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     await test.step("Step 1-2", async () => {
       await createLine(data, "DS-MOM99-31", line); // toggles not touched; asserts H6 title = Code
       await plPage.expectDetail({ ...line, ...area });
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-007 Step 2 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-007 Step 2 Detail view after Create"));
     });
 
     await test.step("Step 3", async () => {
@@ -248,7 +248,7 @@ test.describe("MOM-99 Production Line Masters", () => {
         Active: true,
       });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-007 Step 3 List view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-007 Step 3 List view after Create"));
     });
   });
 
@@ -263,7 +263,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.expectFieldErrors(["code", "name", "lineNo", "processMaster", "storageLocation"], STD_MESSAGES.required);
       await plPage.expectFormStillOpen(); // nothing is saved
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-008 Detail view setelah Create ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-008 Detail view after Create refused"));
     });
   });
 
@@ -283,7 +283,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.openDetail(line.code); // H6 title = trimmed Code
       await plPage.expectDetail({ code: line.code, name: line.name, lineNo: line.lineNo });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-012 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-012 Detail view after Create"));
     });
   });
 
@@ -299,14 +299,14 @@ test.describe("MOM-99 Production Line Masters", () => {
       // Toast (confirmed UI; FSD says modal "Duplicate Record"). {Code}: typed value (FSD example)
       // or the saved spelling, not confirmed: both accepted.
       await plPage.expectToast(duplicateRecordMessage([["Code", [active.toLowerCase(), active]]]));
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-013 Step 1 Detail view setelah Create ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-013 Step 1 Detail view after Create refused"));
     });
 
     await test.step("Step 2", async () => {
       await plPage.fill({ code: inactive.toLowerCase() }); // step 2: same form
       await plPage.trySave();
       await plPage.expectToast(duplicateRecordMessage([["Code", [inactive.toLowerCase(), inactive]]]));
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-013 Step 2 Detail view setelah Create ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-013 Step 2 Detail view after Create refused"));
 
       await plPage.open();
       await plPage.expectNotInList(active.toLowerCase()); // nothing is saved (exact, case-sensitive match)
@@ -328,7 +328,7 @@ test.describe("MOM-99 Production Line Masters", () => {
         await plPage.expectLine(code, { Name: first.value("Name") });
       }
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-014 List view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-014 List view after Create"));
     });
   });
 
@@ -346,7 +346,7 @@ test.describe("MOM-99 Production Line Masters", () => {
         await plPage.expectLine(code, { "Line No": first.value("Line No") });
       }
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-015 List view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-015 List view after Create"));
     });
   });
 
@@ -357,7 +357,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     await test.step("Step 1", async () => {
       await createLine(data, "DS-MOM99-31", lineInput(data, "DS-MOM99-31", { externalCode: external }));
       await plPage.expectDetail({ externalCode: external });
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-025 Step 1 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-025 Step 1 Detail view after Create"));
     });
 
     await test.step("Step 2", async () => {
@@ -365,7 +365,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await createLine(data, "DS-MOM99-33", noExternal);
       await plPage.expectDetail({ externalCode: "" });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-025 Step 2 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-025 Step 2 Detail view after Create"));
     });
   });
 
@@ -379,7 +379,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.open();
       await plPage.expectLine(line.code, { "Production Line": false });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-026 List view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-026 List view after Create"));
     });
   });
 
@@ -394,7 +394,7 @@ test.describe("MOM-99 Production Line Masters", () => {
 
       await plPage.trySave();
       await plPage.expectMessage(PLM_MESSAGES.saveFailed);
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-039 Detail view setelah Create gagal"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-039 Detail view after Create failed"));
 
       await stop();
       await plPage.open();
@@ -428,7 +428,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       });
       await plPage.expectFormStillOpen(); // nothing is saved
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-047 Detail view setelah Create ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-047 Detail view after Create refused"));
     });
   });
 
@@ -442,7 +442,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     await test.step("Step 1", async () => {
       await createLine(data, "DS-MOM99-31", line); // step 1: Auto Transfer to Repair off
       await plPage.expectDetail({ repairStorageLocation: "" });
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-010 Step 1 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-010 Step 1 Detail view after Create"));
     });
 
     await test.step("Step 2", async () => {
@@ -451,7 +451,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.trySave();
       await plPage.expectFieldErrors(["repairStorageLocation"], STD_MESSAGES.required);
       await plPage.expectFormStillOpen();
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-010 Step 2 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-010 Step 2 Detail view after Update refused"));
     });
 
     await test.step("Step 3", async () => {
@@ -460,7 +460,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.expectDetail({ repairStorageLocation: repair });
       await plPage.expectSavedToggles(line.code, { autoTransferToRepair: true });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-010 Step 3 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-010 Step 3 Detail view after Update"));
     });
   });
 
@@ -494,7 +494,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.trySave();
       await plPage.expectFieldErrors(["processMaster"], STD_MESSAGES.inactiveRecord);
       await plPage.expectFormStillOpen();
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-017 Step 2 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-017 Step 2 Detail view after Update refused"));
     });
 
     await test.step("Step 3", async () => {
@@ -502,7 +502,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.saveNew(code);
       await plPage.expectDetail({ processMaster: newPm, externalCode: "EXT-NEW" });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-017 Step 3 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-017 Step 3 Detail view after Update"));
     });
   });
 
@@ -536,7 +536,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.trySave();
       await plPage.expectFieldErrors(["storageLocation"], STD_MESSAGES.inactiveRecord);
       await plPage.expectFormStillOpen();
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-019 Step 2 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-019 Step 2 Detail view after Update refused"));
     });
 
     await test.step("Step 3", async () => {
@@ -544,7 +544,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.saveNew(code);
       await plPage.expectDetail({ storageLocation: newSloc, area: data.get("DS-MOM99-01").value("Name") });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-019 Step 3 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-019 Step 3 Detail view after Update"));
     });
   });
 
@@ -560,7 +560,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     await test.step("Step 2", async () => {
       await plPage.open(); // step 2
       for (const code of [inUse, line.code]) await plPage.expectLine(code, { "Storage Location": sloc });
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-020 Step 2 List view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-020 Step 2 List view after Create"));
     });
 
     await test.step("Step 3", async () => {
@@ -568,7 +568,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.update(inUse, { storageLocation: newSloc });
       await plPage.expectDetail({ storageLocation: newSloc, area: data.get("DS-MOM99-02").value("Name") });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-020 Step 3 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-020 Step 3 Detail view after Update"));
     });
   });
 
@@ -580,7 +580,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await createLine(data, "DS-MOM99-31", line); // asserts H6 title = Code: the save is not refused
       await plPage.expectDetail({ storageLocation: sloc, area: data.get("DS-MOM99-03").value("Name") });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-021 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-021 Detail view after Create"));
     });
   });
 
@@ -615,7 +615,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.trySave();
       await plPage.expectFieldErrors(["repairStorageLocation"], STD_MESSAGES.inactiveRecord);
       await plPage.expectFormStillOpen();
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-023 Step 2 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-023 Step 2 Detail view after Update refused"));
     });
 
     await test.step("Step 3", async () => {
@@ -623,7 +623,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.saveNew(code);
       await plPage.expectDetail({ repairStorageLocation: newRepair });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-023 Step 3 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-023 Step 3 Detail view after Update"));
     });
   });
 
@@ -638,7 +638,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.trySave();
       await plPage.expectFieldErrors(["repairStorageLocation"], PLM_MESSAGES.repairSameAsStorage);
       await plPage.expectFormStillOpen();
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-024 Step 1 Detail view setelah Create ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-024 Step 1 Detail view after Create refused"));
       // Expected Result step 1: nothing is saved (was checked at the start of step 2 before the pilot).
       await plPage.open();
       await plPage.expectNotInList(line.code);
@@ -648,7 +648,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.startEdit(existing, { storageLocation: data.get("DS-MOM99-09").value("Name") });
       await plPage.trySave();
       await plPage.expectFieldErrors(["repairStorageLocation"], PLM_MESSAGES.repairSameAsStorage);
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-024 Step 2 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-024 Step 2 Detail view after Update refused"));
       await plPage.openDetail(existing); // nothing is saved
       await plPage.expectDetail({ storageLocation: data.get("DS-MOM99-07").value("Name") });
     });
@@ -670,7 +670,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.expectFieldErrors(["storageLocation"], STD_MESSAGES.recordNotExist);
       await plPage.expectFormStillOpen(); // nothing is saved
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-048 Detail view setelah Create ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-048 Detail view after Create refused"));
     });
   });
 
@@ -698,7 +698,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.open(); // step 4
       await plPage.expectLine(line.code, { "Two Step Transfer": true });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-027 Step 4 List view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-027 Step 4 List view after Update"));
     });
   });
 
@@ -724,7 +724,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.open(); // step 4
       await plPage.expectLine(line.code, { "Auto Transfer to Repair": true });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-028 Step 4 List view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-028 Step 4 List view after Update"));
     });
   });
 
@@ -743,7 +743,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.openDetail(code); // step 4
       await plPage.expectDetail({ code, ...changes });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-029 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-029 Detail view after Update"));
     });
   });
 
@@ -763,7 +763,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.fill({ externalCode: "EXT-31" }); // step 3
       await plPage.trySave();
       await plPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-031 Step 3 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-031 Step 3 Detail view after Update refused"));
     });
 
     await test.step("Step 4", async () => {
@@ -796,7 +796,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.fill({ externalCode: "EXT-NEW" }); // step 3
       await plPage.trySave();
       await plPage.expectDialogWithTitle(STD_DIALOGS.outdated.title, STD_DIALOGS.outdated.text);
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-032 Step 3 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-032 Step 3 Detail view after Update refused"));
     });
 
     await test.step("Step 4", async () => {
@@ -820,7 +820,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       data.removedByTest("DS-MOM99-20");
       data.removedByTest("DS-MOM99-28"); // deleted with the line (ON DELETE CASCADE)
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-034 Step 3 List view setelah Delete"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-034 Step 3 List view after Delete"));
     });
   });
 
@@ -833,7 +833,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.delete(sets.map((ds) => data.get(ds).value("Code"))); // checks "Delete 2 Records?"
       for (const ds of sets) data.removedByTest(ds);
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-035 List view setelah Delete"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-035 List view after Delete"));
     });
   });
 
@@ -846,7 +846,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.open(); // step 1
       await plPage.tryDelete([inUse, unused]);
       await plPage.expectToast(STD_MESSAGES.deleteInUseList);
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-036 Step 1 List view setelah Delete ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-036 Step 1 List view after Delete refused"));
       await plPage.open();
       for (const code of [inUse, unused]) await plPage.expectInList(code); // nothing is deleted
     });
@@ -854,7 +854,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     await test.step("Step 2", async () => {
       await plPage.tryDeleteFromDetail(inUse); // step 2
       await plPage.expectToast(STD_MESSAGES.deleteInUse);
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-036 Step 2 Detail view setelah Delete ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-036 Step 2 Detail view after Delete refused"));
       await plPage.open();
       await plPage.expectInList(inUse);
     });
@@ -875,7 +875,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     await test.step("Step 3-4", async () => {
       await plPage.tryDelete([gone, kept]); // steps 3 and 4
       await plPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-037 Step 4 List view setelah Delete ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-037 Step 4 List view after Delete refused"));
 
       await plPage.open();
       await plPage.expectNotInList(gone);
@@ -892,7 +892,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.open();
       await plPage.cancelDelete(codes); // checks "Delete 2 Records?"
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-049 List view setelah Cancel Delete"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-049 List view after Cancel Delete"));
     });
   });
 
@@ -908,7 +908,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.clickDetailDelete();
       await plPage.confirmDialog("Delete");
       await plPage.expectMessage(PLM_MESSAGES.saveFailed);
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-050 Detail view setelah Delete gagal"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-050 Detail view after Delete failed"));
 
       await stop();
       await plPage.open();
@@ -926,7 +926,7 @@ test.describe("MOM-99 Production Line Masters", () => {
         const code = data.get(ds).value("Code");
         await plPage.tryDeleteFromDetail(code);
         await plPage.expectToast(STD_MESSAGES.deleteInUse);
-        await attachScreenshot(page, testInfo, shot(`TC-MOM99-051 ${ds} Detail view setelah Delete ditolak`));
+        await attachScreenshot(page, testInfo, shot(`TC-MOM99-051 ${ds} Detail view after Delete refused`));
         await plPage.open();
         await plPage.expectInList(code);
       });

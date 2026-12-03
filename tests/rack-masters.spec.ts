@@ -234,7 +234,7 @@ test.describe("MOM-95 Rack Masters", () => {
     await test.step("Step 3-4", async () => {
       await createRack(data, "DS-MOM95-20", rack); // step 4: asserts H6 title = Name
       await rmPage.expectDetail({ ...rack, area: nameOf(data, "DS-MOM95-01") });
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-009 Step 4 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-009 Step 4 Detail view after Create"));
     });
 
     await test.step("Step 5", async () => {
@@ -247,7 +247,7 @@ test.describe("MOM-95 Rack Masters", () => {
         Active: true,
       });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-009 Step 5 List view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-009 Step 5 List view after Create"));
     });
   });
 
@@ -276,7 +276,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.expectFieldErrors(["storageLocation", "name"], STD_MESSAGES.required);
       await rmPage.expectFormStillOpen(); // nothing is saved
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-011 Detail view setelah Create ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-011 Detail view after Create refused"));
     });
   });
 
@@ -306,7 +306,7 @@ test.describe("MOM-95 Rack Masters", () => {
       });
       await rmPage.expectFormStillOpen(); // nothing is saved
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-012 Detail view setelah Create ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-012 Detail view after Create refused"));
     });
   });
 
@@ -319,7 +319,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.openDetail(rack.name);
       await rmPage.expectDetail({ name: rack.name });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-014 Detail view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-014 Detail view after Create"));
     });
   });
 
@@ -335,14 +335,14 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.startCreate(rackInput(data, "DS-MOM95-20", { storageLocation: sl, name: ` ${active} ` }));
       await rmPage.trySave();
       await rmPage.expectToast(duplicate(sl, slName, active)); // toast in the UI (FSD: modal)
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-015 Step 1 Detail view setelah Create ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-015 Step 1 Detail view after Create refused"));
     });
 
     await test.step("Step 2", async () => {
       await rmPage.fill({ name: inactive }); // step 2: same form
       await rmPage.trySave();
       await rmPage.expectToast(duplicate(sl, slName, inactive));
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-015 Step 2 Detail view setelah Create ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-015 Step 2 Detail view after Create refused"));
 
       await rmPage.open(); // nothing is saved (exact, case-sensitive match)
       await rmPage.expectNotInList(active, slName);
@@ -369,7 +369,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.expectInList(name, nameOf(data, "DS-MOM95-05"));
       await rmPage.expectInList(name.toLowerCase(), nameOf(data, "DS-MOM95-04"));
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-016 Step 3 List view setelah Create"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-016 Step 3 List view after Create"));
     });
   });
 
@@ -389,7 +389,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.expectFieldErrors(["storageLocation"], STD_MESSAGES.inactiveRecord);
       await rmPage.expectFormStillOpen(); // nothing is saved
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-017 Detail view setelah Create ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-017 Detail view after Create refused"));
     });
   });
 
@@ -409,7 +409,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.expectFieldErrors(["storageLocation"], STD_MESSAGES.recordNotExist);
       await rmPage.expectFormStillOpen(); // nothing is saved
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-018 Detail view setelah Create ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-018 Detail view after Create refused"));
     });
   });
 
@@ -424,7 +424,7 @@ test.describe("MOM-95 Rack Masters", () => {
 
       await rmPage.trySave();
       await rmPage.expectMessage(RM_MESSAGES.saveFailed); // place of the message not in the FSD
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-019 Detail view setelah Create gagal"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-019 Detail view after Create failed"));
 
       await stop();
       await rmPage.open();
@@ -450,7 +450,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.openDetail(changes.name); // step 4
       await rmPage.expectDetail(changes);
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-020 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-020 Detail view after Update"));
     });
   });
 
@@ -468,7 +468,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.expectFieldErrors(["name"], STD_MESSAGES.required);
       await rmPage.expectFormStillOpen(); // nothing is saved
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-021 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-021 Detail view after Update refused"));
     });
   });
 
@@ -485,7 +485,7 @@ test.describe("MOM-95 Rack Masters", () => {
     await test.step("Step 3", async () => {
       await rmPage.trySave();
       await rmPage.expectToast(duplicate(option(data, "DS-MOM95-03", "DS-MOM95-01"), slName, taken));
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-022 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-022 Detail view after Update refused"));
 
       await rmPage.open(); // nothing is saved
       await rmPage.expectInList(name, slName);
@@ -513,7 +513,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.openDetail(name); // step 4
       await rmPage.expectDetail({ storageLocation: sl, remark: "Checked" });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-023 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-023 Detail view after Update"));
     });
   });
 
@@ -532,7 +532,7 @@ test.describe("MOM-95 Rack Masters", () => {
 
       await rmPage.expectFieldErrors(["storageLocation"], STD_MESSAGES.inactiveRecord);
       await rmPage.expectFormStillOpen();
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-024 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-024 Detail view after Update refused"));
 
       await rmPage.open(); // nothing is saved
       await rmPage.expectInList(name, nameOf(data, "DS-MOM95-03"));
@@ -550,7 +550,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.update(name, undefined, { storageLocation: newSl });
       await rmPage.expectDetail({ storageLocation: newSl });
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-025 Step 2 Detail view setelah Update"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-025 Step 2 Detail view after Update"));
     });
   });
 
@@ -566,7 +566,7 @@ test.describe("MOM-95 Rack Masters", () => {
     await test.step("Step 3", async () => {
       await rmPage.trySave();
       await rmPage.expectToast(duplicate(newSl, nameOf(data, "DS-MOM95-05"), name));
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-026 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-026 Detail view after Update refused"));
 
       await rmPage.open(); // nothing is saved
       await rmPage.expectInList(name, oldSl);
@@ -588,7 +588,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.fill({ remark: "By tester" }); // step 3
       await rmPage.trySave();
       await rmPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-027 Step 3 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-027 Step 3 Detail view after Update refused"));
     });
 
     await test.step("Step 4", async () => {
@@ -618,7 +618,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.fill({ remark: "By tester" }); // step 3
       await rmPage.trySave();
       await rmPage.expectDialogWithTitle(STD_DIALOGS.outdated.title, STD_DIALOGS.outdated.text);
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-028 Step 3 Detail view setelah Update ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-028 Step 3 Detail view after Update refused"));
     });
 
     await test.step("Step 4", async () => {
@@ -638,14 +638,14 @@ test.describe("MOM-95 Rack Masters", () => {
     await test.step("Step 1-3", async () => {
       await rmPage.deleteFromDetail(name); // steps 1-3: checks "Delete 1 Record?"
       data.removedByTest("DS-MOM95-12");
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-030 Step 3 List view setelah Delete"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-030 Step 3 List view after Delete"));
     });
 
     await test.step("Step 4", async () => {
       await rmPage.showInactiveOnly(); // step 4: deleted, not set inactive
       await rmPage.expectNotInList(name);
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-030 Step 4 List view setelah Delete"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-030 Step 4 List view after Delete"));
     });
   });
 
@@ -658,7 +658,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.delete(sets.map((ds) => nameOf(data, ds))); // checks "Delete 2 Records?"
       for (const ds of sets) data.removedByTest(ds);
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-031 List view setelah Delete"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-031 List view after Delete"));
     });
   });
 
@@ -667,7 +667,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.open();
       await rmPage.cancelDelete(["DS-MOM95-11", "DS-MOM95-12"].map((ds) => nameOf(data, ds)));
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-032 List view setelah Cancel Delete"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-032 List view after Cancel Delete"));
     });
   });
 
@@ -678,7 +678,7 @@ test.describe("MOM-95 Rack Masters", () => {
         const name = nameOf(data, ds);
         await rmPage.tryDeleteFromDetail(name);
         await rmPage.expectToast(STD_MESSAGES.deleteInUse);
-        await attachScreenshot(page, testInfo, shot(`TC-MOM95-033 ${ds} Detail view setelah Delete ditolak`));
+        await attachScreenshot(page, testInfo, shot(`TC-MOM95-033 ${ds} Detail view after Delete refused`));
         await rmPage.open();
         await rmPage.expectInList(name);
       });
@@ -693,7 +693,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.open();
       await rmPage.tryDelete(names);
       await rmPage.expectToast(STD_MESSAGES.deleteInUseList);
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-034 List view setelah Delete ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-034 List view after Delete refused"));
 
       await rmPage.open(); // nothing is deleted
       for (const name of names) await rmPage.expectInList(name);
@@ -715,7 +715,7 @@ test.describe("MOM-95 Rack Masters", () => {
     await test.step("Step 3-4", async () => {
       await rmPage.tryDelete([gone, kept]); // steps 3 and 4
       await rmPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-035 Step 4 List view setelah Delete ditolak"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-035 Step 4 List view after Delete refused"));
 
       await rmPage.open();
       await rmPage.expectNotInList(gone);
@@ -737,7 +737,7 @@ test.describe("MOM-95 Rack Masters", () => {
       await rmPage.clickDetailDelete();
       await rmPage.confirmDialog("Delete");
       await rmPage.expectMessage(RM_MESSAGES.saveFailed);
-      await attachScreenshot(page, testInfo, shot("TC-MOM95-036 Detail view setelah Delete gagal"));
+      await attachScreenshot(page, testInfo, shot("TC-MOM95-036 Detail view after Delete failed"));
 
       await stop();
       await rmPage.open();
