@@ -28,7 +28,13 @@ export const adapter: MenuAdapter = {
   menu: MENU,
   path: new StorageLocationsPage({} as Page).path,
   titleLabel: "Name",
-  detailLabels: ["Area", "SAP Reference", "SAP Status", "Description", "Remark"],
+  detailLabels: [
+    "Area Masters",
+    "SAP Reference",
+    "SAP Status",
+    "Description",
+    "Remark",
+  ],
   listKeyFields: ["Area", "Name"], // Factory: not confirmed as a list column (TCMS-F07)
   async create(page, values) {
     const p = new StorageLocationsPage(page);
