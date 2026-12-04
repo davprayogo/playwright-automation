@@ -77,8 +77,8 @@ export class StorageLocationsPage extends BasePage {
     name: "sl-name",
     sapReference: "sl-sap-reference",
     sapStatus: "sl-sap-status",
-    description: "sl-description",
-    remark: "sl-remark",
+    description: "am-description",
+    remark: "am-remark",
   };
   private input = (field: TextField) =>
     this.page.getByTestId(`${StorageLocationsPage.FIELD_IDS[field]}-input`);
