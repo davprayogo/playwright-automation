@@ -13,7 +13,7 @@
  * Evidence: attachment paths. With BUILD_URL (Jenkins) they become artifact addresses,
  * so the archiveArtifacts pattern must keep the paths relative to the workspace.
  *
- * FSD steps (pilot, docs/FSD_STEP_MAPPING.md): groups written as
+ * FSD steps (docs/AUTOMATION_RULES_TCMS.md Section 13.9): groups written as
  *   await test.step("Step 2", async () => { ... })   or   test.step("Step 1-2", ...)
  * are sent as `steps`, so TCMS can show which FSD step failed. test.step("Precondition", ...) is sent
  * as step 0 (FSD Preconditions the script performs, e.g. another user deletes the record). "partial" and "variation"
