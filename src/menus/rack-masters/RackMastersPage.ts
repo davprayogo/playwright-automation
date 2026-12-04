@@ -21,16 +21,11 @@ export type RmListValues = Partial<
 >;
 
 /** Maximum length of each text field (FSD MOM-95 Section 7.5.2). */
-export const RM_MAX_LENGTH = {
-  name: 100,
-  description: 255,
-  remark: 255,
-} as const;
+export const RM_MAX_LENGTH = { name: 100, description: 255, remark: 255 } as const;
 
 /** MOM-95 messages that are not MOM-0029 standard texts (FSD Section 7.3 / 8.3). */
 export const RM_MESSAGES = {
-  saveFailed:
-    "The change could not be saved. Please try again or contact IT support.",
+  saveFailed: "The change could not be saved. Please try again or contact IT support.",
 } as const;
 // List / rack page load failed (FR-10, FR-20): standard text, BasePage.expectLoadFailed().
 
@@ -48,10 +43,7 @@ export type RackDetail = RackMaster & { area?: string };
 const DETAIL_TITLE_FIELD = "name" as const;
 
 /** Detail view label/value rows — FSD MOM-95 Section 7.5.2, minus the title field. */
-const DETAIL_LABELS: Record<
-  Exclude<keyof RackDetail, typeof DETAIL_TITLE_FIELD>,
-  string
-> = {
+const DETAIL_LABELS: Record<Exclude<keyof RackDetail, typeof DETAIL_TITLE_FIELD>, string> = {
   storageLocation: "Storage Location",
   area: "Area",
   description: "Description",
@@ -116,10 +108,7 @@ export class RackMastersPage extends BasePage {
   }
 
   /** Open New and fill the form, without saving. typeText: type the text key by key. */
-  async startCreate(
-    data: Partial<RackMaster>,
-    opts: { typeText?: boolean } = {},
-  ) {
+  async startCreate(data: Partial<RackMaster>, opts: { typeText?: boolean } = {}) {
     await this.openCreatePage();
     await this.fillForm(data, opts);
   }
@@ -142,11 +131,7 @@ export class RackMastersPage extends BasePage {
   }
 
   /** Open the rack, click Edit and fill the form, without saving. The list must be open. */
-  async startEdit(
-    name: string,
-    storageLocation: string | undefined,
-    data: Partial<RackMaster>,
-  ) {
+  async startEdit(name: string, storageLocation: string | undefined, data: Partial<RackMaster>) {
     await this.openRow(name, storageLocation);
     await this.expectDetailOpened(name);
     await this.clickEdit();
@@ -154,11 +139,7 @@ export class RackMastersPage extends BasePage {
   }
 
   /** Field undefined = not touched. The list must be open. */
-  async update(
-    name: string,
-    storageLocation: string | undefined,
-    data: Partial<RackMaster>,
-  ) {
+  async update(name: string, storageLocation: string | undefined, data: Partial<RackMaster>) {
     await this.startEdit(name, storageLocation, data);
     await this.saveForm(data.name ?? name);
   }
@@ -235,19 +216,13 @@ export class RackMastersPage extends BasePage {
 
   /** One inline error per field, each with its own text. */
   async expectFieldErrorsEach(errors: Partial<Record<FormField, string>>) {
-    for (const [field, message] of Object.entries(errors) as [
-      FormField,
-      string | undefined,
-    ][]) {
-      if (message !== undefined)
-        await this.expectFieldError(RackMastersPage.FIELD_IDS[field], message);
+    for (const [field, message] of Object.entries(errors) as [FormField, string | undefined][]) {
+      if (message !== undefined) await this.expectFieldError(RackMastersPage.FIELD_IDS[field], message);
     }
   }
 
   /** Text values on the open form. */
-  async expectFormValues(
-    expected: Partial<Pick<RackMaster, "name" | "description" | "remark">>,
-  ) {
+  async expectFormValues(expected: Partial<Pick<RackMaster, "name" | "description" | "remark">>) {
     for (const [input, value] of this.textMap(expected)) {
       if (value !== undefined) await expect(input()).toHaveValue(value);
     }
@@ -257,32 +232,16 @@ export class RackMastersPage extends BasePage {
    * On the open form, typing `search` in Storage Location offers each of `shown` (full option
    * text) and no option that holds `hidden` (FR-50). hidden undefined = not checked.
    */
-  async expectStorageLocationOptions(
-    search: string,
-    shown: string[],
-    hidden?: string,
-  ) {
+  async expectStorageLocationOptions(search: string, shown: string[], hidden?: string) {
     const input = this.inputStorageLocation();
     await input.click();
     await input.fill(search);
     for (const option of shown) {
-      await expect(
-        this.page.getByRole("option", { name: option, exact: true }),
-      ).toBeVisible();
+      await expect(this.page.getByRole("option", { name: option, exact: true })).toBeVisible();
     }
     await input.press("Escape");
-    if (hidden === undefined) return;
-    // The option text is "{name} - {area}", so an exact-name check would always pass:
-    // look for any option that holds the name.
-    await input.click();
-    await input.fill(hidden);
-    await this.page.waitForLoadState("networkidle");
-    await expect(
-      this.page
-        .getByRole("option")
-        .filter({ hasText: new RegExp(escapeRegExp(hidden)) }),
-    ).toHaveCount(0);
-    await input.press("Escape");
+    // The option text is "{name} - {area}", so an exact-name check would always pass.
+    if (hidden !== undefined) await this.expectNoOptionContaining(this.inputStorageLocation, hidden);
   }
 
   // ---------- Helpers ----------
@@ -316,36 +275,19 @@ export class RackMastersPage extends BasePage {
    * name (in two areas) cannot be told apart by name: give the full option text.
    */
   private async selectStorageLocation(value: string) {
-    const input = this.inputStorageLocation();
     const full = value.includes(" - ");
     const name = full ? value.split(" - ")[0] : value;
-    await input.click();
-    await input.fill(name);
     const pattern = full
       ? new RegExp(`^\\s*${escapeRegExp(value)}\\s*$`)
       : new RegExp(`^\\s*${escapeRegExp(name)}\\s+-\\s+`);
-    const option = this.page.getByRole("option").filter({ hasText: pattern });
-    await expect(option.first()).toBeVisible();
-    const count = await option.count();
-    if (count !== 1) {
-      throw new Error(
-        `Storage Location "${value}": ${count} options match. Give the full option text "{name} - {area}".`,
-      );
-    }
-    await option.click();
-    await expect(input).toHaveValue(new RegExp(escapeRegExp(name)));
+    await this.selectOptionMatching(this.inputStorageLocation, name, pattern);
   }
 
   /** Field undefined = not touched. The combobox cannot be cleared yet (no BasePage function). */
-  private async fillForm(
-    data: Partial<RackMaster>,
-    opts: { typeText?: boolean } = {},
-  ) {
+  private async fillForm(data: Partial<RackMaster>, opts: { typeText?: boolean } = {}) {
     if (data.storageLocation !== undefined) {
       if (data.storageLocation.trim() === "") {
-        throw new Error(
-          "Clearing a combobox is not automated yet: add a BasePage function first.",
-        );
+        throw new Error("Clearing a combobox is not automated yet: add a BasePage function first.");
       }
       await this.selectStorageLocation(data.storageLocation);
     }

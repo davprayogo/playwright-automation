@@ -831,6 +831,43 @@ export abstract class BasePage {
   }
 
   /**
+   * Combobox whose option text joins several values, e.g. "{Storage Location} - {Area}"
+   * (Rack Masters) or "{Storage Location} - {Rack}" (Bin Masters). Types `search` to filter,
+   * then clicks the ONE option whose text matches `option`. Fails with a clear message when
+   * no option or several options match (e.g. two racks with the same name in two storage
+   * locations: give the full option text). Moved here from RackMastersPage (rules 5.1).
+   */
+  protected async selectOptionMatching(locator: () => Locator, search: string, option: RegExp) {
+    const input = locator();
+    await input.click();
+    await input.fill(search);
+    const match = this.page.getByRole("option").filter({ hasText: option });
+    await expect(match.first()).toBeVisible();
+    const count = await match.count();
+    if (count !== 1) {
+      throw new Error(`Option ${option}: ${count} options match "${search}". Give the full option text.`);
+    }
+    await match.click();
+    await expect(input).toHaveValue(new RegExp(escapeRegExp(search)));
+  }
+
+  /**
+   * Combobox: typing `search` shows no option whose text HOLDS `text` (an option made of
+   * several values, so an exact-name check would always pass). Waits for the search request
+   * to settle first. Closes the list. Moved here from RackMastersPage (rules 5.1).
+   */
+  async expectNoOptionContaining(locator: () => Locator, search: string, text: string = search) {
+    const input = locator();
+    await input.click();
+    await input.fill(search);
+    await this.page.waitForLoadState("networkidle");
+    await expect(
+      this.page.getByRole("option").filter({ hasText: new RegExp(escapeRegExp(text)) }),
+    ).toHaveCount(0);
+    await input.press("Escape");
+  }
+
+  /**
    * Lumina toggle. DOM (fieldId = e.g. "pl-is-production-line"):
    * <div id="{fieldId}">
    *   <input id="{fieldId}-input" class="sr-only" readonly type="checkbox" [checked]>

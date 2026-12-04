@@ -13,6 +13,7 @@ import { adapter as storageLocations } from "@menus/storage-locations/storage-lo
 import { adapter as processMasters } from "@menus/process-masters/process-master.tcms";
 import { adapter as productionLineMasters } from "@menus/production-line/production-line-master.tcms";
 import { adapter as rackMasters } from "@menus/rack-masters/rack-master.tcms";
+import { adapter as binMasters } from "@menus/bin-masters/bin-master.tcms";
 
 const ADAPTERS: readonly MenuAdapter[] = [
   areaMasters,
@@ -20,6 +21,7 @@ const ADAPTERS: readonly MenuAdapter[] = [
   processMasters,
   productionLineMasters,
   rackMasters,
+  binMasters,
 ];
 
 export function menuAdapter(menu: string): MenuAdapter {
