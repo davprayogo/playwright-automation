@@ -29,7 +29,7 @@ export const adapter: MenuAdapter = {
   path: new StorageLocationsPage({} as Page).path,
   titleLabel: "Name",
   detailLabels: [
-    "Area Masters",
+    "Area Master",
     "SAP Reference",
     "SAP Status",
     "Description",
