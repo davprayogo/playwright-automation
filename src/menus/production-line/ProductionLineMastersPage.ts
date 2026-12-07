@@ -126,7 +126,7 @@ export const PLM_MAX_LENGTH = {
  */
 export const PLM_MESSAGES = {
   /** FR-90, inline under Repair Storage Location. */
-  repairSameAsStorage: "Repair storage location must be different from the storage location.", //TODO: Developer Fix
+  repairSameAsStorage: "Must be different from Storage Location",
   saveFailed:
     "The change could not be saved. Please try again or contact IT support.",
 } as const;
@@ -142,6 +142,9 @@ export class ProductionLineMastersPage extends BasePage {
   // Test ids as seen in the UI (toggle Production Line): prefix "pl" and the field
   // name of the data model, kebab-case: "pl-is-production-line-input" (not "plm-production-line-input").
   // Only pl-is-production-line is confirmed; the other ids follow the same pattern.
+  // A field that selects a record of another menu drops the "-id" of its data model column
+  // (AUTOMATION_RULES 4): process_master_id -> "pl-process-master", storage_location_id ->
+  // "pl-storage-location", repair_storage_location_id -> "pl-repair-storage-location".
   // The field wrapper has the id without "-input"; inline errors show inside it.
   // Area, Factory, Floor, Division and Active are read only: no input locator.
   private static readonly FIELD_IDS: Record<PlmTextOrRefField, string> = {

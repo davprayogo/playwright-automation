@@ -63,14 +63,16 @@ export class DigiTagMastersPage extends BasePage {
    */
   readonly path = "/master-data/configurations/digi-tag-masters";
 
-  // Test ids follow the pattern seen on Production Lines: {prefix}-{data model field, kebab-case}-input.
-  // Prefix "dtm" (Digi Tag Masters) is assumed, not confirmed with FE. The field wrapper has the id
-  // without "-input"; inline errors show inside it. Active is read only: no input locator.
+  // Test ids: {prefix}-{field, kebab-case}-input. A field that selects a record of another menu
+  // drops the "-id" of its data model column (AUTOMATION_RULES 4): area_master_id -> "dtm-area-master".
+  // Shelf ID is a text field, not a relation: it keeps "-id". Prefix "dtm" is assumed, not confirmed
+  // with FE. The field wrapper has the id without "-input"; inline errors show inside it.
+  // Active is read only: no input locator.
   private static readonly FIELD_IDS: Record<FormField, string> = {
     shelfId: "dtm-shelf-id",
     name: "dtm-name",
-    area: "dtm-area-master-id",
-    template: "dtm-equipment-digi-tag-template-id",
+    area: "dtm-area-master",
+    template: "dtm-equipment-digi-tag-template",
     description: "dtm-description",
     remark: "dtm-remark",
   };

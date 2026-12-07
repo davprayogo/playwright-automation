@@ -69,7 +69,8 @@ export class StorageLocationsPage extends BasePage {
   /** Route from the FSD menu path (rules 2). Check it in the browser before the first run. */
   readonly path = "/master-data/plant-structures/storage-locations";
 
-  // Test ids follow the pattern seen on Production Lines: {prefix}-{data model field, kebab-case}-input.
+  // Test ids: {prefix}-{field, kebab-case}-input. A field that selects a record of another menu
+  // drops the "-id" of its data model column (AUTOMATION_RULES 4): area_master_id -> "sl-area-master".
   // Prefix "sl" is assumed, not confirmed with FE. The field wrapper has the id without "-input";
   // inline errors show inside it. Active is read only: no input locator.
   private static readonly FIELD_IDS: Record<TextField, string> = {

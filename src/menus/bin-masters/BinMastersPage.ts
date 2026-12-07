@@ -106,11 +106,13 @@ export class BinMastersPage extends BasePage {
    */
   readonly path = "/master-data/plant-structures/bin-masters";
 
-  // Test ids follow the pattern seen on Production Lines: {prefix}-{data model field, kebab-case}-input.
-  // Prefix "bm" (Bin Masters) is assumed, not confirmed with FE. The field wrapper has the id
-  // without "-input"; inline errors show inside it. Active is read only: no input locator.
+  // Test ids: {prefix}-{field, kebab-case}-input. A field that selects a record of another menu
+  // drops the "-id" of its data model column (AUTOMATION_RULES 4): rack_master_id -> "bm-rack-master",
+  // digi_tag_master_id -> "bm-digi-tag-master". Prefix "bm" (Bin Masters) is assumed, not confirmed
+  // with FE. The field wrapper has the id without "-input"; inline errors show inside it.
+  // Active is read only: no input locator.
   private static readonly FIELD_IDS: Record<TextField, string> = {
-    rack: "bm-rack-masterd",
+    rack: "bm-rack-master",
     binType: "bm-bin-type",
     digiTag: "bm-digi-tag-master",
     name: "bm-name",
