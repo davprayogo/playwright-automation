@@ -44,7 +44,7 @@ const DETAIL_TITLE_FIELD = "shelfId" as const;
 /** Detail view label/value rows — FSD MOM-189 Section 7.5, minus the title field. Active is not text. */
 const DETAIL_LABELS: Record<Exclude<FormField, typeof DETAIL_TITLE_FIELD>, string> = {
   name: "Name",
-  area: "Area",
+  area: "Area Master",
   template: "Equipment Digi Tag Template",
   description: "Description",
   remark: "Remark",
@@ -69,12 +69,12 @@ export class DigiTagMastersPage extends BasePage {
   // with FE. The field wrapper has the id without "-input"; inline errors show inside it.
   // Active is read only: no input locator.
   private static readonly FIELD_IDS: Record<FormField, string> = {
-    shelfId: "dtm-shelf-id",
-    name: "dtm-name",
-    area: "dtm-area-master",
-    template: "dtm-equipment-digi-tag-template",
-    description: "dtm-description",
-    remark: "dtm-remark",
+    shelfId: "dg-shelf-id",
+    name: "dg-name",
+    area: "dg-area-master",
+    template: "dg-template",
+    description: "am-description",
+    remark: "am-remark",
   };
   private input = (field: FormField) =>
     this.page.getByTestId(`${DigiTagMastersPage.FIELD_IDS[field]}-input`);
