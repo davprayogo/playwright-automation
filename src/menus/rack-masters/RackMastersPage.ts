@@ -68,10 +68,10 @@ export class RackMastersPage extends BasePage {
   // Prefix "rm" (Rack Masters) is assumed, not confirmed with FE. The field wrapper has the id
   // without "-input"; inline errors show inside it. Area and Active are read only: no input.
   private static readonly FIELD_IDS: Record<FormField, string> = {
-    storageLocation: "rm-storage-location",
-    name: "rm-name",
-    description: "rm-description",
-    remark: "rm-remark",
+    storageLocation: "rk-storage-location",
+    name: "rk-name",
+    description: "rk-description",
+    remark: "rk-remark",
   };
   private input = (field: FormField) =>
     this.page.getByTestId(`${RackMastersPage.FIELD_IDS[field]}-input`);
