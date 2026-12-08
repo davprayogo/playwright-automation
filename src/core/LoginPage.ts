@@ -80,7 +80,7 @@ export class LoginPage extends BasePage {
     // 2) Welcome tampil saja -> pilih server
     if (await welcome.isVisible()) {
       await new SessionPage(this.page).selectServer(
-        process.env.SERVER_NAME ?? "dev1",
+        process.env.SERVER_NAME ?? "dev2",
       );
     }
   }

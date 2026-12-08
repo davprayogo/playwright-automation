@@ -4,7 +4,7 @@ import { MenuPage } from "@pages/MenuPage";
 import { modules } from "@data/modules";
 import { clickRandomRow } from "@core/table-helper";
 
-const server = process.env.SERVER_NAME ?? "dev1";
+const server = process.env.SERVER_NAME ?? "dev2";
 
 for (const mod of modules) {
   test.describe(mod.name, { tag: ["@sanity", `@${mod.key}`] }, () => {

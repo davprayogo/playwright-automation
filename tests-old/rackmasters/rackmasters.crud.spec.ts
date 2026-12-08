@@ -2,7 +2,7 @@ import { test } from "@fixtures/test-fixtures";
 // import { SessionPage } from "@pages/SessionPage";
 import { attachScreenshot } from "@utils/screenshot";
 
-const server = process.env.SERVER_NAME ?? "dev1";
+const server = process.env.SERVER_NAME ?? "dev2";
 
 /**
  * Regresi CUD lewat UI. Data dibuat unik, lalu dihapus di akhir
