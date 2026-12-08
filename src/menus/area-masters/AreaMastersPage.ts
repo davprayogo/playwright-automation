@@ -8,6 +8,16 @@ type AreaField = keyof AreaMaster;
 /** List column used to pick rows: Name, or Factory when the same name is in several factories. */
 export type AreaRowKey = "Name" | "Factory";
 
+/** Maximum length of each text field (FSD MOM-98 Section 7.5.2). */
+export const AM_MAX_LENGTH: Record<AreaField, number> = {
+  factory: 10,
+  name: 100,
+  floor: 50,
+  division: 100,
+  description: 255,
+  remark: 255,
+};
+
 /** Field shown as the detail view H6 title — it has no label/value row. */
 const DETAIL_TITLE_FIELD = "name" as const;
 
@@ -32,20 +42,19 @@ const DETAIL_FIELDS: DetailFieldMap<AreaMaster> = {
 };
 
 /**
- * MOM-98 business-rule messages (FSD Section 7.3 / 8.3).
+ * MOM-98 messages that are not standard Lumina texts (FSD Section 7.3 / 8.3).
  * Generic checks use the core standards instead (AUTOMATION_RULES Section 10):
- * required (inline), duplicate (toast, duplicateRecordMessage), delete of an area in use
- * (toast, STD_MESSAGES.deleteInUse — replaces the FR-80 "These areas cannot be deleted..." text),
- * concurrency (STD_DIALOGS), delete confirmation (deleteConfirmMessage — replaces the FR-80
+ * required and max length (inline, STD_MESSAGES / maxLengthMessage), duplicate Factory + Name
+ * (toast, duplicateRecordMessage), delete of an area in use (toast, STD_MESSAGES.deleteInUse on
+ * the area page, STD_MESSAGES.deleteInUseList on the list), Data Outdated / Record Deleted
+ * (modal, STD_DIALOGS), delete confirmation (deleteConfirmMessage — replaces the FR-80
  * "Delete {N} areas?" / "Delete area {Name}?" texts), list / area page load failed
- * (LOAD_FAILED_TEXT, BasePage.expectLoadFailed — replaces the FR-10 / FR-20 texts).
+ * (BasePage.expectLoadFailed — replaces the FR-10 / FR-20 texts).
  */
 export const AM_MESSAGES = {
-  /** FR-80, Section 8.3 check 6 (MOM-98 still has its own text, not the Record Deleted modal). */
+  /** FR-30, FR-60, FR-80, Section 8.3 check 8. Place on the page not in the FSD (rules 10.3). */
   saveFailed:
     "The change could not be saved. Please try again or contact IT support.",
-  areasNoLongerExist: (names: string[]) =>
-    `These areas no longer exist: ${names.join(", ")}. Please refresh the page.`,
 } as const;
 
 export class AreaMastersPage extends BasePage {
@@ -98,7 +107,7 @@ export class AreaMastersPage extends BasePage {
 
   /**
    * Open New and fill the form, without saving.
-   * typeText: type key by key, as a user does, so the input's max length applies.
+   * typeText: type key by key, as a user does (used for the max length cases).
    */
   async startCreate(data: Partial<AreaMaster>, opts: { typeText?: boolean } = {}) {
     await this.openCreatePage();
@@ -176,12 +185,20 @@ export class AreaMastersPage extends BasePage {
     await this.confirmDialog("Delete");
   }
 
-  /** Delete from the area page (FR-80): More → Delete → confirm "Delete 1 Record?". */
-  async deleteFromDetail(name: string) {
+  /**
+   * Delete from the area page when the result is checked by the caller (refused):
+   * open the area, More → Delete, check "Delete 1 Record?", confirm.
+   */
+  async tryDeleteFromDetail(name: string) {
     await this.openDetail(name);
     await this.clickDetailDelete();
     await this.expectDialogText(deleteConfirmMessage(1));
     await this.confirmDialog("Delete");
+  }
+
+  /** Delete from the area page (FR-80): More → Delete → confirm "Delete 1 Record?". */
+  async deleteFromDetail(name: string) {
+    await this.tryDeleteFromDetail(name);
     await this.open();
     await this.expectNotInList(name);
   }
@@ -217,16 +234,21 @@ export class AreaMastersPage extends BasePage {
     }
   }
 
+  /** One inline error per field, each with its own text (e.g. the max length messages). */
+  async expectFieldErrorsEach(errors: Partial<Record<AreaField, string>>) {
+    for (const [field, message] of Object.entries(errors) as [AreaField, string | undefined][]) {
+      if (message !== undefined) {
+        await this.expectFieldError(AreaMastersPage.FIELD_IDS[field], message);
+      }
+    }
+  }
+
   /**
    * Duplicate toast for the unique key Factory + Name (FR-40), in that order.
-   * Each value may be given as [typed, existing] while it is not confirmed which
-   * spelling the toast shows (AUTOMATION_RULES Section 10.2). Call it right after
-   * the save, then take the evidence screenshot.
+   * FR-40: {Factory} and {Name} show the trimmed values the user entered.
+   * Call it right after the save, then take the evidence screenshot (rules 10.2).
    */
-  async expectDuplicateToast(
-    factory: string | readonly string[],
-    name: string | readonly string[],
-  ) {
+  async expectDuplicateToast(factory: string, name: string) {
     await this.expectToast(
       duplicateRecordMessage([
         ["Factory", factory],
@@ -236,8 +258,8 @@ export class AreaMastersPage extends BasePage {
   }
 
   /**
-   * The row of `name` (and `factory`, when the name is in several factories) shows these
-   * list values: text for text columns, a boolean for Active (badge).
+   * The row of `name` (unique in the list) shows these list values: text for text
+   * columns, a boolean for Active (badge).
    */
   async expectRow(
     name: string,
