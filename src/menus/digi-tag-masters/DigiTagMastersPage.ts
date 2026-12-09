@@ -3,12 +3,15 @@ import { BasePage, type DetailFieldMap } from "@core/BasePage";
 import { deleteConfirmMessage, escapeRegExp } from "@core/constants";
 import { DIGI_TAG_TEMPLATES, type DigiTagMaster } from "./digi-tag-master.data";
 
-/** Columns of the list — FSD MOM-189 Section 7.5, List View. */
+/**
+ * Columns of the list as shown in the UI (checked 09 Dec 2026).
+ * FSD MOM-189 Section 7.5 also lists "Equipment Digi Tag Template", but the UI does not show
+ * that column: finding for the FSD owner (AUTOMATION_RULES 3). Follow the UI here.
+ */
 export const DTM_LIST_COLUMNS = [
   "Shelf ID",
   "Name",
   "Area",
-  "Equipment Digi Tag Template",
   "Description",
   "Remark",
   "Active",
@@ -22,11 +25,17 @@ export type DtmListValues = Partial<
 >;
 
 /** Maximum length of each text field (FSD MOM-189 Section 7.5, Detail View). */
-export const DTM_MAX_LENGTH = { shelfId: 50, name: 100, description: 255, remark: 255 } as const;
+export const DTM_MAX_LENGTH = {
+  shelfId: 50,
+  name: 100,
+  description: 255,
+  remark: 255,
+} as const;
 
 /** MOM-189 messages that are not MOM-0029 standard texts (FSD Section 7.3 / 8.3). */
 export const DTM_MESSAGES = {
-  saveFailed: "The change could not be saved. Please try again or contact IT support.",
+  saveFailed:
+    "The change could not be saved. Please try again or contact IT support.",
 } as const;
 // List / detail load failed (FR-10, FR-20): standard text, BasePage.expectLoadFailed().
 // Required, max length, inactive area, duplicate Shelf ID, Record Deleted, Data Outdated and
@@ -41,18 +50,25 @@ type FormField = keyof DigiTagMaster;
  */
 const DETAIL_TITLE_FIELD = "shelfId" as const;
 
-/** Detail view label/value rows — FSD MOM-189 Section 7.5, minus the title field. Active is not text. */
-const DETAIL_LABELS: Record<Exclude<FormField, typeof DETAIL_TITLE_FIELD>, string> = {
+/**
+ * Detail view label/value rows, as shown in the UI, minus the title field. Active is not text.
+ * The template row is labelled "Digi Tag Template" in the UI (checked 09 Dec 2026); FSD MOM-189
+ * Section 7.5 names it "Equipment Digi Tag Template": finding for the FSD owner.
+ */
+export const DTM_DETAIL_LABEL: Record<
+  Exclude<FormField, typeof DETAIL_TITLE_FIELD>,
+  string
+> = {
   name: "Name",
-  area: "Area Master",
-  template: "Equipment Digi Tag Template",
+  area: "Area",
+  template: "Digi Tag Template",
   description: "Description",
   remark: "Remark",
 };
 
 const DETAIL_FIELDS: DetailFieldMap<DigiTagMaster> = {
   titleField: DETAIL_TITLE_FIELD,
-  labels: DETAIL_LABELS,
+  labels: DTM_DETAIL_LABEL,
 };
 
 export class DigiTagMastersPage extends BasePage {
@@ -64,10 +80,11 @@ export class DigiTagMastersPage extends BasePage {
   readonly path = "/master-data/configurations/digi-tag-masters";
 
   // Test ids: {prefix}-{field, kebab-case}-input. A field that selects a record of another menu
-  // drops the "-id" of its data model column (AUTOMATION_RULES 4): area_master_id -> "dtm-area-master".
-  // Shelf ID is a text field, not a relation: it keeps "-id". Prefix "dtm" is assumed, not confirmed
-  // with FE. The field wrapper has the id without "-input"; inline errors show inside it.
-  // Active is read only: no input locator.
+  // drops the "-id" of its data model column (AUTOMATION_RULES 4): area_master_id -> "dtm-area-master",
+  // equipment_digi_tag_template_id -> "dtm-equipment-digi-tag-template" (rules 4 table; the label
+  // "Digi Tag Template" in the UI does not change the id). Shelf ID is a text field, not a relation:
+  // it keeps "-id". Prefix "dtm" is assumed, not confirmed with FE. The field wrapper has the id
+  // without "-input"; inline errors show inside it. Active is read only: no input locator.
   private static readonly FIELD_IDS: Record<FormField, string> = {
     shelfId: "dg-shelf-id",
     name: "dg-name",
@@ -110,7 +127,10 @@ export class DigiTagMastersPage extends BasePage {
   }
 
   /** Open New and fill the form, without saving. typeText: type the text key by key. */
-  async startCreate(data: Partial<DigiTagMaster>, opts: { typeText?: boolean } = {}) {
+  async startCreate(
+    data: Partial<DigiTagMaster>,
+    opts: { typeText?: boolean } = {},
+  ) {
     await this.openCreatePage();
     await this.fillForm(data, opts);
   }
@@ -199,7 +219,7 @@ export class DigiTagMastersPage extends BasePage {
     await this.expectRowNotInList(shelfId);
   }
 
-  /** The row of `shelfId` (unique) shows each value in its column (FSD 7.5). */
+  /** The row of `shelfId` (unique) shows each value in its column (UI list columns). */
   async expectDigiTag(shelfId: string, values: DtmListValues) {
     await this.expectListValues(shelfId, values);
   }
@@ -213,13 +233,24 @@ export class DigiTagMastersPage extends BasePage {
 
   /** One inline error per field, each with its own text. */
   async expectFieldErrorsEach(errors: Partial<Record<FormField, string>>) {
-    for (const [field, message] of Object.entries(errors) as [FormField, string | undefined][]) {
-      if (message !== undefined) await this.expectFieldError(DigiTagMastersPage.FIELD_IDS[field], message);
+    for (const [field, message] of Object.entries(errors) as [
+      FormField,
+      string | undefined,
+    ][]) {
+      if (message !== undefined)
+        await this.expectFieldError(
+          DigiTagMastersPage.FIELD_IDS[field],
+          message,
+        );
     }
   }
 
   /** Text values on the open form. */
-  async expectFormValues(expected: Partial<Pick<DigiTagMaster, "shelfId" | "name" | "description" | "remark">>) {
+  async expectFormValues(
+    expected: Partial<
+      Pick<DigiTagMaster, "shelfId" | "name" | "description" | "remark">
+    >,
+  ) {
     for (const [input, value] of this.textMap(expected)) {
       if (value !== undefined) await expect(input()).toHaveValue(value);
     }
@@ -231,11 +262,13 @@ export class DigiTagMastersPage extends BasePage {
     if (hidden !== undefined) await this.expectNoOption(this.inputArea, hidden);
   }
 
-  /** On the open form, the Equipment Digi Tag Template list offers exactly DIGI_TAG_TEMPLATES. Closes the list. */
+  /** On the open form, the Digi Tag Template list offers exactly DIGI_TAG_TEMPLATES. Closes the list. */
   async expectTemplateOptions() {
     const input = this.inputTemplate();
     await input.click();
-    await expect(this.page.getByRole("option")).toHaveText([...DIGI_TAG_TEMPLATES]);
+    await expect(this.page.getByRole("option")).toHaveText([
+      ...DIGI_TAG_TEMPLATES,
+    ]);
     await input.press("Escape");
   }
 
@@ -252,17 +285,29 @@ export class DigiTagMastersPage extends BasePage {
 
   /** Pick an area: the one option whose whole text is the area name (options show the name only). */
   private async selectArea(area: string) {
-    await this.selectOptionMatching(this.inputArea, area, new RegExp(`^\\s*${escapeRegExp(area)}\\s*$`));
+    await this.selectOptionMatching(
+      this.inputArea,
+      area,
+      new RegExp(`^\\s*${escapeRegExp(area)}\\s*$`),
+    );
   }
 
   /**
    * Field undefined = not touched. The comboboxes cannot be cleared yet (no BasePage function).
-   * Equipment Digi Tag Template is a fixed list: chooseInCombobox types only when it can.
+   * Digi Tag Template is a fixed list: chooseInCombobox types only when it can.
    */
-  private async fillForm(data: Partial<DigiTagMaster>, opts: { typeText?: boolean } = {}) {
-    for (const [field, value] of [["area", data.area], ["template", data.template]] as const) {
+  private async fillForm(
+    data: Partial<DigiTagMaster>,
+    opts: { typeText?: boolean } = {},
+  ) {
+    for (const [field, value] of [
+      ["area", data.area],
+      ["template", data.template],
+    ] as const) {
       if (value !== undefined && value.trim() === "") {
-        throw new Error(`Clearing ${field} is not automated yet: add a BasePage function first.`);
+        throw new Error(
+          `Clearing ${field} is not automated yet: add a BasePage function first.`,
+        );
       }
     }
     for (const [input, value] of this.textMap(data)) {
@@ -275,6 +320,7 @@ export class DigiTagMastersPage extends BasePage {
       }
     }
     if (data.area !== undefined) await this.selectArea(data.area);
-    if (data.template !== undefined) await this.chooseInCombobox(this.inputTemplate(), data.template);
+    if (data.template !== undefined)
+      await this.chooseInCombobox(this.inputTemplate(), data.template);
   }
 }

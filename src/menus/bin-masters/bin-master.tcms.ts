@@ -10,7 +10,7 @@ const MENU = "Bin Masters";
 const FIELDS: Record<string, FieldSpec<BinMaster>> = {
   Rack: { field: "rack" },
   "Bin Type": { field: "binType" },
-  "Digi Tag": { field: "digiTag" },
+  "Digi-Tag": { field: "digiTag" },
   Name: { field: "name" },
   "Equipment Type": { field: "equipmentType" },
   "Material Storage Class": { field: "materialStorageClass" },

@@ -18,7 +18,7 @@
  *  - @positive: 001, 002, 003, 006, 007, 008, 012, 014, 015, 018, 019, 021, 025, 026, 027, 028,
  *               029, 039
  *  - @negative: 004, 005, 009, 010, 013, 017, 020, 023, 024, 031, 032, 033
- *  Partial (see the "partial" annotation in each test): 003, 006.
+ *  Partial (see the "partial" annotation in each test): 001, 003, 006.
  *  008 and 010 end Blocked while the generator copies the boundary templates of DS-MOM189-19 / 20
  *  as text (same as DS-MOM96-33 / 34, finding F04).
  *  039: expected result of step 3 follows MOM-96 FR-100 (FSD 9.2.7 note).
@@ -29,7 +29,11 @@
  *    cannot be made by the script)
  *  - 034, 035 (authorization: needs a second login without the action)
  *
- * Differences from the FSD text (confirmed Lumina UI, AUTOMATION_RULES 7, 10.2, 10.3):
+ * Differences from the FSD text (confirmed Lumina UI, AUTOMATION_RULES 3, 7, 10.2, 10.3):
+ *  - The list has no "Equipment Digi Tag Template" column (FSD 7.5 lists it): 001 and 006 do not
+ *    check it in the list (checked 09 Dec 2026).
+ *  - The detail view labels the template "Digi Tag Template" (FSD 7.5: "Equipment Digi Tag Template").
+ *    Section 9.1 data sets keep the FSD label "Equipment Digi Tag Template" (adapter key).
  *  - Delete confirmation "Delete 1 Record?" (FSD names no text).
  *  - Duplicate Shelf ID: toast (FSD 9.2: modal "Duplicate Record"). The value in the text is the
  *    typed (lower case) or the saved one: both accepted until confirmed.
@@ -134,6 +138,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
   // ---------- 9.2.1 List and Detail ----------
 
   test("TC-MOM189-001 The list shows active digi tags with every column", { tag: ["@positive", "@TC-MOM189-001"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    partial("Step 1: Equipment Digi Tag Template is not checked in the list: the UI has no such column (FSD 7.5 lists it, finding).");
     const dt = data.get("DS-MOM189-04");
 
     await test.step("Step 1", async () => {
@@ -142,7 +147,6 @@ test.describe("MOM-189 Digi Tag Masters", () => {
       await dtPage.expectDigiTag(dt.value("Shelf ID"), {
         Name: dt.value("Name"),
         Area: dt.value("Area"),
-        "Equipment Digi Tag Template": dt.value("Equipment Digi Tag Template"),
         Description: dt.value("Description"),
         Remark: dt.value("Remark"),
         Active: true,
@@ -175,7 +179,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
 
     await test.step("Step 1", async () => {
       await dtPage.openDetail(dt.shelfId);
-      await dtPage.expectDetail(dt);
+      await dtPage.expectDetail(dt); // template row: UI label "Digi Tag Template"
       await attachScreenshot(page, testInfo, shot("TC-MOM189-003 Step 1 Detail view"));
     });
     await test.step("Step 2", async () => {
@@ -211,7 +215,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
   // ---------- 9.2.2 Create ----------
 
   test("TC-MOM189-006 Create a digi tag with all fields", { tag: ["@positive", "@TC-MOM189-006"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
-    partial("Step 1 (Active Yes and read only on New) is not automated: Active has no input locator.");
+    partial("Step 1 (Active Yes and read only on New) is not automated: Active has no input locator. Step 4: Equipment Digi Tag Template is not checked in the list: the UI has no such column (finding).");
     const dt = dtInput(data, "DS-MOM189-17");
 
     await test.step("Step 1", async () => {
@@ -232,7 +236,6 @@ test.describe("MOM-189 Digi Tag Masters", () => {
       await dtPage.expectDigiTag(dt.shelfId, {
         Name: dt.name,
         Area: dt.area,
-        "Equipment Digi Tag Template": dt.template,
         Description: dt.description,
         Remark: dt.remark,
         Active: true,
@@ -587,7 +590,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
       await bmPage.openCreatePage();
     });
     await test.step("Step 2", async () => {
-      await bmPage.fill({ rack: rackOption(nameOf(data, "DS-MOM189-12"), nameOf(data, "DS-MOM189-13")) });
+      await bmPage.fill({ rack: rackOption(nameOf(data, "DS-MOM189-13"), nameOf(data, "DS-MOM189-12")) }); // "{Rack} - {Storage Location}"
     });
     await test.step("Step 3", async () => {
       await bmPage.expectDigiTagOptions(

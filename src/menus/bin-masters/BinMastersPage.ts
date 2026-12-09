@@ -8,7 +8,7 @@ export const BM_LIST_COLUMNS = [
   "Rack",
   "Name",
   "Bin Type",
-  "Digi-Tag",
+  "Digi Tag",
   "Equipment Type",
   "Material Storage Class",
   "Description",
@@ -33,13 +33,11 @@ export const BM_MAX_LENGTH = {
 } as const;
 
 /** One of the alternatives, as an anchored pattern part (value not confirmed in the UI yet). */
-const anyOf = (values: readonly string[]) =>
-  `(?:${values.map(escapeRegExp).join("|")})`;
+const anyOf = (values: readonly string[]) => `(?:${values.map(escapeRegExp).join("|")})`;
 
 /** MOM-96 business-rule messages that are not MOM-0029 standard texts (FSD Section 7.3 / 8.3). */
 export const BM_MESSAGES = {
-  saveFailed:
-    "The change could not be saved. Please try again or contact IT support.",
+  saveFailed: "The change could not be saved. Please try again or contact IT support.",
   /** FR-60 / Section 8.3 check 7. Place on the page (inline, toast, modal) not in the FSD. */
   notBinManaged: (storageLocation: string, rack: string) =>
     `Storage location ${storageLocation} of rack ${rack} is not bin managed. Please select a rack in a bin managed storage location.`,
@@ -47,12 +45,7 @@ export const BM_MESSAGES = {
    * FR-100 / Section 8.3 check 11. Place on the page not in the FSD. {Digi Tag} may show the
    * option text "{Shelf ID} - {Name}" or the Shelf ID only (not confirmed): give both.
    */
-  digiTagArea: (
-    digiTag: readonly string[],
-    digiTagArea: string,
-    rack: string,
-    area: string,
-  ) =>
+  digiTagArea: (digiTag: readonly string[], digiTagArea: string, rack: string, area: string) =>
     new RegExp(
       `^Digi tag ${anyOf(digiTag)} is in area ${escapeRegExp(digiTagArea)}, but rack ${escapeRegExp(rack)} ` +
         `is in area ${escapeRegExp(area)}\\. Please select a digi tag in area ${escapeRegExp(area)}\\.$`,
@@ -60,13 +53,14 @@ export const BM_MESSAGES = {
 } as const;
 // List / bin page load failed (FR-10, FR-20): standard text, BasePage.expectLoadFailed().
 
-/** Text option of the Rack combobox (confirmed by QA, 04 Dec 2026): "{Storage Location} - {Rack}". */
-export const rackOption = (storageLocation: string, rack: string) =>
-  `${storageLocation} - ${rack}`;
+/**
+ * Text option of the Rack combobox (confirmed by QA, 09 Dec 2026): "{Rack Name} - {Storage Location Name}".
+ * Also the text of Rack on the bin page. (Was "{Storage Location} - {Rack}" until 09 Dec 2026.)
+ */
+export const rackOption = (rack: string, storageLocation: string) => `${rack} - ${storageLocation}`;
 
 /** Text option of the Digi Tag combobox (confirmed by QA, 04 Dec 2026): "{Shelf ID} - {Name}". */
-export const digiTagOption = (shelfId: string, name: string) =>
-  `${shelfId} - ${name}`;
+export const digiTagOption = (shelfId: string, name: string) => `${shelfId} - ${name}`;
 
 type FlagField = "highValue" | "highVolume";
 type TextField = Exclude<keyof BinMaster, FlagField>;
@@ -81,10 +75,7 @@ export type BinDetail = Pick<BinMaster, TextField>;
 const DETAIL_TITLE_FIELD = "name" as const;
 
 /** Detail view label/value rows — FSD MOM-96 Section 7.5.2, minus the title field and the Yes/No flags. */
-const DETAIL_LABELS: Record<
-  Exclude<TextField, typeof DETAIL_TITLE_FIELD>,
-  string
-> = {
+const DETAIL_LABELS: Record<Exclude<TextField, typeof DETAIL_TITLE_FIELD>, string> = {
   rack: "Rack",
   binType: "Bin Type",
   digiTag: "Digi Tag",
@@ -118,8 +109,8 @@ export class BinMastersPage extends BasePage {
     name: "bm-name",
     equipmentType: "bm-equipment-type",
     materialStorageClass: "bm-material-storage-class",
-    description: "am-description",
-    remark: "ba-remark",
+    description: "bm-description",
+    remark: "bm-remark",
   };
   /** Toggle field ids (BasePage.setToggle). Assumed from the data model fields is_high_value / is_high_volume. */
   private static readonly TOGGLE_IDS: Record<FlagField, string> = {
@@ -162,10 +153,7 @@ export class BinMastersPage extends BasePage {
   }
 
   /** Open New and fill the form, without saving. typeText: type the text key by key. */
-  async startCreate(
-    data: Partial<BinMaster>,
-    opts: { typeText?: boolean } = {},
-  ) {
+  async startCreate(data: Partial<BinMaster>, opts: { typeText?: boolean } = {}) {
     await this.openCreatePage();
     await this.fillForm(data, opts);
   }
@@ -255,12 +243,8 @@ export class BinMastersPage extends BasePage {
 
   /** High Value / High Volume on the open form (New or Edit). undefined = not checked. */
   async expectFormFlags(flags: Partial<Pick<BinMaster, FlagField>>) {
-    for (const [field, on] of Object.entries(flags) as [
-      FlagField,
-      boolean | undefined,
-    ][]) {
-      if (on !== undefined)
-        await this.expectToggle(BinMastersPage.TOGGLE_IDS[field], on);
+    for (const [field, on] of Object.entries(flags) as [FlagField, boolean | undefined][]) {
+      if (on !== undefined) await this.expectToggle(BinMastersPage.TOGGLE_IDS[field], on);
     }
   }
 
@@ -287,21 +271,13 @@ export class BinMastersPage extends BasePage {
 
   /** One inline error per field, each with its own text. */
   async expectFieldErrorsEach(errors: Partial<Record<TextField, string>>) {
-    for (const [field, message] of Object.entries(errors) as [
-      TextField,
-      string | undefined,
-    ][]) {
-      if (message !== undefined)
-        await this.expectFieldError(BinMastersPage.FIELD_IDS[field], message);
+    for (const [field, message] of Object.entries(errors) as [TextField, string | undefined][]) {
+      if (message !== undefined) await this.expectFieldError(BinMastersPage.FIELD_IDS[field], message);
     }
   }
 
   /** Text values on the open form. */
-  async expectFormValues(
-    expected: Partial<
-      Pick<BinMaster, Exclude<TextField, "rack" | "binType" | "digiTag">>
-    >,
-  ) {
+  async expectFormValues(expected: Partial<Pick<BinMaster, Exclude<TextField, "rack" | "binType" | "digiTag">>>) {
     for (const [input, value] of this.textMap(expected)) {
       if (value !== undefined) await expect(input()).toHaveValue(value);
     }
@@ -309,22 +285,22 @@ export class BinMastersPage extends BasePage {
 
   /**
    * On the open form, typing `search` in Rack offers each of `shown` (full option text
-   * "{Storage Location} - {Rack}") and no option that holds `hidden` (FR-50).
+   * "{Rack} - {Storage Location}") and no option that holds `hidden` (FR-50).
    */
   async expectRackOptions(search: string, shown: string[], hidden?: string) {
     await this.expectOptionsShown(this.inputRack, search, shown);
-    if (hidden !== undefined)
-      await this.expectNoOptionContaining(this.inputRack, hidden);
+    if (hidden !== undefined) await this.expectNoOptionContaining(this.inputRack, hidden);
   }
 
   /**
    * On the open form, typing `search` in Digi Tag offers each of `shown` (full option text
-   * "{Shelf ID} - {Name}") and no option that holds `hidden` (FR-80).
+   * "{Shelf ID} - {Name}") and no option that holds `hidden` (FR-80). Select the Rack first:
+   * the combobox offers only the active digi tags in the area of the selected rack
+   * (confirmed by QA, 09 Dec 2026). `shown` may be empty to check `hidden` only.
    */
   async expectDigiTagOptions(search: string, shown: string[], hidden?: string) {
     await this.expectOptionsShown(this.inputDigiTag, search, shown);
-    if (hidden !== undefined)
-      await this.expectNoOptionContaining(this.inputDigiTag, hidden);
+    if (hidden !== undefined) await this.expectNoOptionContaining(this.inputDigiTag, hidden);
   }
 
   /** Bin Type offers exactly the fixed list (FR-70), in any order. Closes the list. */
@@ -332,29 +308,19 @@ export class BinMastersPage extends BasePage {
     const input = this.inputBinType();
     await input.click();
     await expect
-      .poll(async () =>
-        (await this.page.getByRole("option").allInnerTexts())
-          .map((t) => t.trim())
-          .sort(),
-      )
+      .poll(async () => (await this.page.getByRole("option").allInnerTexts()).map((t) => t.trim()).sort())
       .toEqual([...expected].sort());
     await input.press("Escape");
   }
 
   // ---------- Helpers ----------
 
-  private async expectOptionsShown(
-    locator: () => Locator,
-    search: string,
-    shown: string[],
-  ) {
+  private async expectOptionsShown(locator: () => Locator, search: string, shown: string[]) {
     const input = locator();
     await input.click();
     await input.fill(search);
     for (const option of shown) {
-      await expect(
-        this.page.getByRole("option", { name: option, exact: true }),
-      ).toBeVisible();
+      await expect(this.page.getByRole("option", { name: option, exact: true })).toBeVisible();
     }
     await input.press("Escape");
   }
@@ -370,16 +336,16 @@ export class BinMastersPage extends BasePage {
   }
 
   /**
-   * Pick a rack. `value` = full option text "{Storage Location} - {Rack}", or the rack name only:
-   * then the one option that ends with " - {rack}" is taken. Rack names repeat across storage
+   * Pick a rack. `value` = full option text "{Rack} - {Storage Location}", or the rack name only:
+   * then the one option that starts with "{rack} - " is taken. Rack names repeat across storage
    * locations (MOM-95 FR-40): when two match, give the full option text.
    */
   private async selectRack(value: string) {
     const full = value.includes(" - ");
-    const rack = full ? value.slice(value.lastIndexOf(" - ") + 3) : value;
+    const rack = full ? value.split(" - ")[0] : value;
     const pattern = full
       ? new RegExp(`^\\s*${escapeRegExp(value)}\\s*$`)
-      : new RegExp(`\\s-\\s+${escapeRegExp(rack)}\\s*$`);
+      : new RegExp(`^\\s*${escapeRegExp(rack)}\\s+-\\s+`);
     await this.selectOptionMatching(this.inputRack, rack, pattern);
   }
 
@@ -397,27 +363,17 @@ export class BinMastersPage extends BasePage {
   }
 
   /**
-   * Field undefined = not touched. Rack first: the digi tag must be in the area of the rack.
-   * The comboboxes cannot be cleared yet (no BasePage function).
+   * Field undefined = not touched. Rack first: the Digi Tag combobox offers only the digi tags
+   * in the area of the selected rack. The comboboxes cannot be cleared yet (no BasePage function).
    */
-  private async fillForm(
-    data: Partial<BinMaster>,
-    opts: { typeText?: boolean } = {},
-  ) {
-    for (const [field, value] of [
-      ["rack", data.rack],
-      ["binType", data.binType],
-      ["digiTag", data.digiTag],
-    ] as const) {
+  private async fillForm(data: Partial<BinMaster>, opts: { typeText?: boolean } = {}) {
+    for (const [field, value] of [["rack", data.rack], ["binType", data.binType], ["digiTag", data.digiTag]] as const) {
       if (value !== undefined && value.trim() === "") {
-        throw new Error(
-          `Clearing ${field} is not automated yet: add a BasePage function first.`,
-        );
+        throw new Error(`Clearing ${field} is not automated yet: add a BasePage function first.`);
       }
     }
     if (data.rack !== undefined) await this.selectRack(data.rack);
-    if (data.binType !== undefined)
-      await this.chooseInCombobox(this.inputBinType(), data.binType);
+    if (data.binType !== undefined) await this.chooseInCombobox(this.inputBinType(), data.binType);
     if (data.digiTag !== undefined) await this.selectDigiTag(data.digiTag);
     for (const [input, value] of this.textMap(data)) {
       if (value === undefined) continue;
@@ -428,12 +384,7 @@ export class BinMastersPage extends BasePage {
         await input().fill(value);
       }
     }
-    if (data.highValue !== undefined)
-      await this.setToggle(BinMastersPage.TOGGLE_IDS.highValue, data.highValue);
-    if (data.highVolume !== undefined)
-      await this.setToggle(
-        BinMastersPage.TOGGLE_IDS.highVolume,
-        data.highVolume,
-      );
+    if (data.highValue !== undefined) await this.setToggle(BinMastersPage.TOGGLE_IDS.highValue, data.highValue);
+    if (data.highVolume !== undefined) await this.setToggle(BinMastersPage.TOGGLE_IDS.highVolume, data.highVolume);
   }
 }

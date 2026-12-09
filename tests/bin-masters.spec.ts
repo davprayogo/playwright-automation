@@ -17,10 +17,13 @@
  *  - @positive: 001, 002, 005, 008, 009, 010, 011, 016, 025, 028, 031, 032, 038, 039, 040
  *  - @negative: 006, 007, 012, 013, 014, 017, 019, 020, 022, 023, 024, 027, 029, 033, 034,
  *               035, 036, 044, 045, 053, 054, 055, 056
- *  Partial (see the "partial" annotation in each test): 005, 008, 012, 029, 039, 044.
- *  Blocked until a TCMS adapter (Page Object) exists for Digi Tag Masters (setup ends Blocked):
- *   - 001, 002, 005, 007, 008, 011, 017, 022, 023, 025, 027, 029, 032, 034, 053, 054, 055
- *     (they use DS-MOM96-13..18 or 37, directly or through a bin that has a digi tag).
+ *  Partial (see the "partial" annotation in each test): 005, 008, 012, 023, 029, 039, 044.
+ *  010 and 014 end Blocked while the generator copies the boundary templates of DS-MOM96-33 / 34
+ *  as text (finding F04, same as DS-MOM189-19 / 20).
+ *  Digi tag data sets (DS-MOM96-13..18, 37) are made by the Digi Tag Masters adapter: its key for
+ *  the template is the Section 9.1 label "Equipment Digi Tag Template" (UI label "Digi Tag Template").
+ *  034, 053–055: the rack (or its storage location) moves to another area while the digi tag stays.
+ *  Whether the UI clears the digi tag when the rack changes is not confirmed (filter of 09 Dec 2026).
  *  053–056: expected results pending SA confirmation (FSD 9.2.8).
  *
  * Not automated (Manual in TCMS: no @TC tag):
@@ -40,6 +43,9 @@
  *    until confirmed.
  *  - List / bin page fails to load: the standard text (expectLoadFailed), not FR-10 / FR-20.
  *  - FR-60 / FR-100 / save failed: place of the message not in the FSD (expectMessage).
+ *  - Rack option and Rack on the bin page: "{Rack} - {Storage Location}" (UI, 09 Dec 2026).
+ *  - Digi Tag combobox: only the digi tags in the area of the selected rack (UI, 09 Dec 2026;
+ *    FSD FR-80 / 7.5.2 say "active digi tags only"). FR-100 is checked through the API only (023).
  * "Another user": a second page in the same browser context (same login).
  * Server errors: simulated with failApi(). Retries must be 0 in TCMS runs.
  */
@@ -82,9 +88,9 @@ test.describe("MOM-96 Bin Masters", () => {
   /** Name of a data set (area, storage location, rack, digi tag or bin). */
   const nameOf = (data: DataProvider, ds: string) => data.get(ds).value("Name");
 
-  /** Rack option text "{storage location} - {rack}" of two data sets. */
+  /** Rack option text "{rack} - {storage location}" of a storage location and a rack data set. */
   const rackOpt = (data: DataProvider, slDs: string, rackDs: string) =>
-    rackOption(nameOf(data, slDs), nameOf(data, rackDs));
+    rackOption(nameOf(data, rackDs), nameOf(data, slDs));
 
   /** Digi Tag option text "{Shelf ID} - {Name}" of a Digi Tag Masters data set. */
   const dtOpt = (data: DataProvider, dtDs: string) =>
@@ -159,14 +165,14 @@ test.describe("MOM-96 Bin Masters", () => {
       await bmPage.expectBin(bin.value("Name"), {
         Rack: nameOf(data, "DS-MOM96-07"),
         "Bin Type": bin.value("Bin Type"),
-        "Digi-Tag": dtOpt(data, "DS-MOM96-14"),
+        "Digi Tag": dtOpt(data, "DS-MOM96-14"),
         "Equipment Type": bin.value("Equipment Type"),
         "Material Storage Class": bin.value("Material Storage Class"),
         Description: bin.value("Description"),
         Remark: bin.value("Remark"),
         Active: true,
       });
-      await bmPage.expectBin(nameOf(data, "DS-MOM96-23"), { "Digi-Tag": "" }); // blank: no digi tag
+      await bmPage.expectBin(nameOf(data, "DS-MOM96-23"), { "Digi Tag": "" }); // blank: no digi tag
       await bmPage.expectNotInList(nameOf(data, "DS-MOM96-20")); // hidden by the default filter
 
       await attachScreenshot(page, testInfo, shot("TC-MOM96-001 List view"));
@@ -274,7 +280,7 @@ test.describe("MOM-96 Bin Masters", () => {
       await bmPage.expectBin(bin.name, {
         Rack: nameOf(data, "DS-MOM96-07"),
         "Bin Type": bin.binType,
-        "Digi-Tag": bin.digiTag,
+        "Digi Tag": bin.digiTag,
         "Equipment Type": bin.equipmentType,
         "Material Storage Class": bin.materialStorageClass,
         Description: bin.description,
@@ -346,6 +352,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
 
     await test.step("Step 2", async () => {
+      await bmPage.fill({ rack: rackOpt(data, "DS-MOM96-03", "DS-MOM96-07") }); // digi tags of its area only
       const shelf = data.get("DS-MOM96-13").value("Shelf ID");
       await bmPage.expectDigiTagOptions(shelf, [dtOpt(data, "DS-MOM96-13")], data.get("DS-MOM96-16").value("Shelf ID"));
 
@@ -508,25 +515,19 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-023 A digi tag in another area is refused", { tag: ["@negative", "@TC-MOM96-023"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
-    const bin = binInput(data, "DS-MOM96-32", { digiTag: dtOpt(data, "DS-MOM96-15") });
+  test("TC-MOM96-023 A digi tag in another area is not offered, and the API refuses it", { tag: ["@negative", "@TC-MOM96-023"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    partial("Step 3 (create request through the API with Digi Tag DS-MOM96-15, FR-100 message) is not automated: no API client yet.");
+    const bin = binInput(data, "DS-MOM96-32"); // Rack DS-MOM96-07, area DS-MOM96-01
 
     await test.step("Step 1", async () => {
       await bmPage.open();
       await bmPage.startCreate(bin);
     });
     await test.step("Step 2", async () => {
-      await bmPage.trySave();
-      await bmPage.expectMessage(BM_MESSAGES.digiTagArea(
-        dtShown(data, "DS-MOM96-15"),
-        nameOf(data, "DS-MOM96-02"),
-        nameOf(data, "DS-MOM96-07"),
-        nameOf(data, "DS-MOM96-01"),
-      ));
-      await attachScreenshot(page, testInfo, shot("TC-MOM96-023 Detail view after Create refused"));
+      const other = data.get("DS-MOM96-15").value("Shelf ID"); // area DS-MOM96-02
+      await bmPage.expectDigiTagOptions(other, [], other);
 
-      await bmPage.open(); // nothing is saved
-      await bmPage.expectNotInList(bin.name);
+      await attachScreenshot(page, testInfo, shot("TC-MOM96-023 Step 2 Detail view (New)"));
     });
   });
 
@@ -875,7 +876,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
     await test.step("Step 2", async () => {
       await bmPage.openDetail(bin);
-      await bmPage.expectDetail({ rack: rackOption(sl, rack) });
+      await bmPage.expectDetail({ rack: rackOption(rack, sl) });
       await bmPage.clickEdit(); // Rack not changed
       await bmPage.fill({ remark: "Checked" });
     });

@@ -2,16 +2,22 @@
 import type { Page } from "@playwright/test";
 import { toModel, type FieldSpec, type MenuAdapter } from "@tcms/adapter";
 import type { FieldValues } from "@tcms/runSetup";
-import { DigiTagMastersPage } from "./DigiTagMastersPage";
+import { DTM_DETAIL_LABEL, DigiTagMastersPage } from "./DigiTagMastersPage";
 import type { DigiTagMaster } from "./digi-tag-master.data";
 
 const MENU = "Digi Tag Masters";
 
+/**
+ * Keys = labels of Section 9.1 Default Values (FSD MOM-189 and MOM-96), NOT the UI labels.
+ * The FSD label is "Equipment Digi Tag Template"; the detail view shows "Digi Tag Template"
+ * (UI, 09 Dec 2026): that one is in `detailLabels` below. Do not rename this key unless
+ * Section 9.1 of both FSDs is renamed too, or every digi tag setup ends Blocked ("has no mapping").
+ */
 const FIELDS: Record<string, FieldSpec<DigiTagMaster>> = {
   "Shelf ID": { field: "shelfId" },
   Name: { field: "name" },
   Area: { field: "area" },
-  "Digi Tag Template": { field: "template" },
+  "Equipment Digi Tag Template": { field: "template" },
   Description: { field: "description" },
   Remark: { field: "remark" },
 };
@@ -23,19 +29,19 @@ const FIELDS: Record<string, FieldSpec<DigiTagMaster>> = {
  * the option text ("Equipment Template"): it is a fixed list, not a menu.
  * A {DS-...} token that points to a digi tag stands for its Shelf ID (identity key, MOM-189 / MOM-96).
  */
-export const toDigiTagMaster = (values: FieldValues) =>
-  toModel<DigiTagMaster>(MENU, values, FIELDS);
+export const toDigiTagMaster = (values: FieldValues) => toModel<DigiTagMaster>(MENU, values, FIELDS);
 
 export const adapter: MenuAdapter = {
   menu: MENU,
   path: new DigiTagMastersPage({} as Page).path,
   titleLabel: "Shelf ID", // assumed H6 title, see DETAIL_TITLE_FIELD in the Page Object
+  /** Labels as shown on the detail view (UI), read for existing data. */
   detailLabels: [
-    "Name",
-    "Area Master",
-    "Digi Tag Template",
-    "Description",
-    "Remark",
+    DTM_DETAIL_LABEL.name,
+    DTM_DETAIL_LABEL.area,
+    DTM_DETAIL_LABEL.template,
+    DTM_DETAIL_LABEL.description,
+    DTM_DETAIL_LABEL.remark,
   ],
   listKeyFields: ["Shelf ID"],
   async create(page, values) {
