@@ -4,7 +4,7 @@
   "browser": "chromium",
   "dataMode": "delete",
   "dataSets": {
-    "DS-MOM95-01": {
+    "DS-MOM98-01": {
       "menu": "Area Masters",
       "role": "setup",
       "state": "active",
@@ -12,78 +12,20 @@
         "Factory",
         "Name"
       ]
-    },
-    "DS-MOM95-03": {
-      "menu": "Storage Locations",
-      "role": "setup",
-      "state": "active",
-      "identityKey": [
-        "Factory",
-        "Area",
-        "Name"
-      ],
-      "dependsOn": {
-        "DS-MOM95-01": "Area"
-      }
-    },
-    "DS-MOM95-08": {
-      "menu": "Rack Masters",
-      "role": "setup",
-      "state": "active",
-      "identityKey": [
-        "Storage Location",
-        "Name"
-      ],
-      "dependsOn": {
-        "DS-MOM95-03": "Storage Location"
-      }
-    },
-    "DS-MOM95-09": {
-      "menu": "Rack Masters",
-      "role": "setup",
-      "state": "inactive",
-      "identityKey": [
-        "Storage Location",
-        "Name"
-      ],
-      "dependsOn": {
-        "DS-MOM95-03": "Storage Location"
-      }
     }
   },
   "testCases": {
-    "TC-MOM95-001": {
+    "TC-MOM98-016": {
       "data": {
-        "DS-MOM95-01": {
+        "DS-MOM98-01": {
           "source": "dummy",
           "values": {
-            "Factory": "FU2RN86",
-            "Name": "MAIN STORE U2RN86",
+            "Factory": "FRNFSR1",
+            "Name": "AREA RNFSR1",
             "Floor": "1",
-            "Division": "WH"
-          }
-        },
-        "DS-MOM95-03": {
-          "source": "dummy",
-          "values": {
-            "Area": "MAIN STORE U2RN86",
-            "Name": "RAW MAT U2RN86"
-          }
-        },
-        "DS-MOM95-08": {
-          "source": "dummy",
-          "values": {
-            "Storage Location": "RAW MAT U2RN86",
-            "Name": "RACK A U2RN86",
-            "Description": "Steel rack",
-            "Remark": "Row 1"
-          }
-        },
-        "DS-MOM95-09": {
-          "source": "dummy",
-          "values": {
-            "Storage Location": "RAW MAT U2RN86",
-            "Name": "OLD RACK U2RN86"
+            "Division": "SMT",
+            "Description": "Line RNFSR1",
+            "Remark": "Main"
           }
         }
       }

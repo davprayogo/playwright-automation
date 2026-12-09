@@ -94,29 +94,42 @@ export const LOAD_FAILED_TEXT = "We couldn't load the data due to a system issue
 export const LOAD_FAILED_MESSAGE = new RegExp(
   "^\\s*" +
     LOAD_FAILED_TEXT.split("\n")
-      .map((line) => escapeRegExp(line).replace("'", "['\u2019]"))
+      .map((line) => escapeRegExp(line).replace("'", "['’]"))
       .join("\\s*") +
     "\\s*$",
 );
+
+/**
+ * Letters of an escaped pattern text matched in any case: "pl-01" -> "[pP][lL]-01".
+ * escapeRegExp() puts a backslash only before punctuation, never before a letter, so this
+ * never breaks an escape sequence.
+ */
+const anyCase = (escaped: string) =>
+  escaped.replace(/[a-z]/gi, (c) => `[${c.toLowerCase()}${c.toUpperCase()}]`);
 
 /**
  * Toast. Duplicate unique value(s) (MOM-0029 FR-480 text; shown as a toast in the UI,
  * not as the "Duplicate Record" modal). Fields in the configured unique order:
  *   1 field : Another record already has the same {Field}: {Value}. It may be inactive. Please use different values.
  *   2+      : Another record already has the same {Field 1}: {Value 1}, {Field 2}: {Value 2}. It may be inactive. ...
- * A value may be given as several accepted spellings (e.g. the typed "pl-01" and the
- * existing "PL-01") while it is not confirmed which one the message shows.
- * Returns an exact (anchored) pattern.
+ * A value may be given as several accepted spellings (e.g. the option text and the Shelf ID)
+ * while it is not confirmed which one the message shows.
+ * The VALUES are matched ignoring upper and lower case: the unique check ignores case, and the
+ * UI shows the value in another case than typed (TC-MOM98-016: typed "fabc12", toast "FABC12";
+ * reported 09 Dec 2026). The fixed text and the field names stay exact.
+ * Returns an exact (anchored) pattern; white space around the text is allowed.
  */
 export function duplicateRecordMessage(
   fields: ReadonlyArray<readonly [field: string, value: string | readonly string[]]>,
 ): RegExp {
   const pairs = fields.map(([field, value]) => {
-    const values = (typeof value === "string" ? [value] : value).map((v) => escapeRegExp(v.trim()));
+    const values = [
+      ...new Set((typeof value === "string" ? [value] : value).map((v) => anyCase(escapeRegExp(v.trim())))),
+    ];
     return `${escapeRegExp(field)}: (?:${values.join("|")})`;
   });
   return new RegExp(
-    `^Another record already has the same ${pairs.join(", ")}\\. It may be inactive\\. Please use different values\\.$`,
+    `^\\s*Another record already has the same ${pairs.join(", ")}\\. It may be inactive\\. Please use different values\\.\\s*$`,
   );
 }
 
