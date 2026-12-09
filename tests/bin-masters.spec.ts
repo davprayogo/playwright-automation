@@ -159,14 +159,14 @@ test.describe("MOM-96 Bin Masters", () => {
       await bmPage.expectBin(bin.value("Name"), {
         Rack: nameOf(data, "DS-MOM96-07"),
         "Bin Type": bin.value("Bin Type"),
-        "Digi Tag": dtOpt(data, "DS-MOM96-14"),
+        "Digi-Tag": dtOpt(data, "DS-MOM96-14"),
         "Equipment Type": bin.value("Equipment Type"),
         "Material Storage Class": bin.value("Material Storage Class"),
         Description: bin.value("Description"),
         Remark: bin.value("Remark"),
         Active: true,
       });
-      await bmPage.expectBin(nameOf(data, "DS-MOM96-23"), { "Digi Tag": "" }); // blank: no digi tag
+      await bmPage.expectBin(nameOf(data, "DS-MOM96-23"), { "Digi-Tag": "" }); // blank: no digi tag
       await bmPage.expectNotInList(nameOf(data, "DS-MOM96-20")); // hidden by the default filter
 
       await attachScreenshot(page, testInfo, shot("TC-MOM96-001 List view"));
@@ -274,7 +274,7 @@ test.describe("MOM-96 Bin Masters", () => {
       await bmPage.expectBin(bin.name, {
         Rack: nameOf(data, "DS-MOM96-07"),
         "Bin Type": bin.binType,
-        "Digi Tag": bin.digiTag,
+        "Digi-Tag": bin.digiTag,
         "Equipment Type": bin.equipmentType,
         "Material Storage Class": bin.materialStorageClass,
         Description: bin.description,

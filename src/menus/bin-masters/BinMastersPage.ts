@@ -8,7 +8,7 @@ export const BM_LIST_COLUMNS = [
   "Rack",
   "Name",
   "Bin Type",
-  "Digi Tag",
+  "Digi-Tag",
   "Equipment Type",
   "Material Storage Class",
   "Description",
