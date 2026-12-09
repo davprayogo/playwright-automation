@@ -11,7 +11,7 @@ const FIELDS: Record<string, FieldSpec<DigiTagMaster>> = {
   "Shelf ID": { field: "shelfId" },
   Name: { field: "name" },
   Area: { field: "area" },
-  "Equipment Digi Tag Template": { field: "template" },
+  "Digi Tag Template": { field: "template" },
   Description: { field: "description" },
   Remark: { field: "remark" },
 };
@@ -23,13 +23,20 @@ const FIELDS: Record<string, FieldSpec<DigiTagMaster>> = {
  * the option text ("Equipment Template"): it is a fixed list, not a menu.
  * A {DS-...} token that points to a digi tag stands for its Shelf ID (identity key, MOM-189 / MOM-96).
  */
-export const toDigiTagMaster = (values: FieldValues) => toModel<DigiTagMaster>(MENU, values, FIELDS);
+export const toDigiTagMaster = (values: FieldValues) =>
+  toModel<DigiTagMaster>(MENU, values, FIELDS);
 
 export const adapter: MenuAdapter = {
   menu: MENU,
   path: new DigiTagMastersPage({} as Page).path,
   titleLabel: "Shelf ID", // assumed H6 title, see DETAIL_TITLE_FIELD in the Page Object
-  detailLabels: ["Name", "Area", "Equipment Digi Tag Template", "Description", "Remark"],
+  detailLabels: [
+    "Name",
+    "Area Master",
+    "Digi Tag Template",
+    "Description",
+    "Remark",
+  ],
   listKeyFields: ["Shelf ID"],
   async create(page, values) {
     const p = new DigiTagMastersPage(page);
