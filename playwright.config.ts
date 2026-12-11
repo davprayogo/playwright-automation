@@ -36,7 +36,7 @@ export default defineConfig({
     headless: true, // agent Jenkins umumnya tanpa layar
     screenshot: "only-on-failure",
     video: "off",
-    trace: "on",
+    trace: "retain-on-failure",
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
     testIdAttribute: "id",
