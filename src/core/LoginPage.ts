@@ -1,93 +1,98 @@
 import { expect } from "@playwright/test";
 import { BasePage } from "./BasePage";
 import { SessionPage } from "./SessionPage";
+import type { Login } from "./Users";
 
 /**
- * Login dengan Operator Login Key (QR Code number diisi manual).
- * Padanan dari keyword Katalon `loginWithOperatorLoginKey`:
+ * Lumina login: SSO (Keycloak) or Operator Login Key (QR Code number entered manually).
+ * Used once per user by tests/auth.setup.ts; specs never log in themselves.
  *
- *   openBrowser(url)                         -> page.goto('/')
- *   click button_login_with_operator_login_key -> loginWithKeyButton
- *   click button_Enter QR Code number manually -> enterManuallyButton
- *   setText input_QR Code Number loginKey      -> keyInput
- *   click span_Login                           -> submitButton
+ * After the credentials, Lumina shows one of:
+ *  1. "Sign In and End Other Session" dialog: the account already has a session -> confirm.
+ *  2. "Welcome, {Full_Name}!" with the server list: the user is assigned to several servers
+ *     -> check the full name, select SERVER_NAME.
+ *  3. "All Modules": inside the application (login done).
+ * A login is done ONLY when "All Modules" shows. Nothing is swallowed: a failed login fails
+ * here with the step that did not come, never later in a spec with a confusing error.
  *
- * TODO: locator di bawah adalah tebakan dari nama Test Object Katalon.
- * Cara paling cepat menyamakannya: buka Test Object di Katalon, lihat
- * Selector (CSS/XPath), lalu pakai di sini, contohnya:
- *   this.page.locator('xpath=//button[@id="..."]')
- *   this.page.locator('#loginKey')
+ * Katalon keyword loginWithOperatorLoginKey -> login({ method: "key", ... }).
  */
 export class LoginPage extends BasePage {
-  private loginWithKeyButton = () => this.page.getByTestId("btn-login-qr-scan");
+  // SSO
   private loginWithSSOButton = () => this.page.getByTestId("btn-continue-sso");
   private usernameInput = () => this.page.getByTestId("username");
   private passwordInput = () => this.page.getByTestId("password");
   private signInButton = () => this.page.getByTestId("kc-login");
 
-  private enterManuallyButton = () =>
-    this.page.getByTestId("btn-login-qr-manual");
-
+  // Operator Login Key
+  private loginWithKeyButton = () => this.page.getByTestId("btn-login-qr-scan");
+  private enterManuallyButton = () => this.page.getByTestId("btn-login-qr-manual");
   private keyInput = () => this.page.getByTestId("btn-login-qr-key-input");
-
-  // Di Katalon objeknya berupa <span>, jadi tidak selalu berrole "button".
+  // In Katalon the object is a <span>, so it does not always have the role "button".
   private submitButton = () =>
     this.page
       .getByRole("button", { name: /^login$/i })
-      .or(this.page.getByTestId("btn-login-qr-submit"));
-
-  async loginWithOperatorKey(loginKey: string) {
-    await this.goto("/");
-
-    await this.loginWithKeyButton().click();
-    await this.enterManuallyButton().click();
-    await this.keyInput().fill(loginKey);
-    await this.submitButton().first().click();
-  }
-
-  async loginWithSSO(userName: string, password: string) {
-    await this.goto("/");
-
-    await this.loginWithSSOButton().click();
-    await this.usernameInput().fill(userName);
-    await this.passwordInput().fill(password);
-    await this.signInButton().click();
-
-    const sessionDialog = this.dialog().filter({
-      hasText: "Sign In and End Other Session",
-    });
-    const welcome = this.page
-      .getByRole("heading")
-      .filter({ hasText: "Welcome" })
+      .or(this.page.getByTestId("btn-login-qr-submit"))
       .first();
 
-    // Tunggu salah satu muncul: dialog sesi aktif ATAU halaman Welcome
-    await sessionDialog
-      .or(welcome)
-      .first()
-      .waitFor({ state: "visible", timeout: 15_000 })
-      .catch(() => {}); // jika keduanya tidak muncul, lanjut
+  // After the credentials
+  private sessionDialog = () => this.dialog().filter({ hasText: "Sign In and End Other Session" });
+  private welcome = () => this.page.getByRole("heading").filter({ hasText: /^\s*Welcome,/ }).first();
+  /** Shown only inside the application, after the server is selected. */
+  private appReady = () => this.page.getByText("All Modules", { exact: true }).first();
 
-    // 1) Dialog muncul saja -> klik konfirmasi
-    if (await sessionDialog.isVisible()) {
-      await this.confirmDialog("Sign In and End Other Session");
-      // setelah konfirmasi, tunggu halaman Welcome
-      await welcome
-        .waitFor({ state: "visible", timeout: 15_000 })
-        .catch(() => {});
+  async login(login: Login) {
+    await this.goto("/");
+    if (login.method === "sso") {
+      await this.loginWithSSOButton().click();
+      await this.usernameInput().fill(login.username);
+      await this.passwordInput().fill(login.password);
+      await this.signInButton().click();
+    } else {
+      await this.loginWithKeyButton().click();
+      await this.enterManuallyButton().click();
+      await this.keyInput().fill(login.key);
+      await this.submitButton().click();
     }
-
-    // 2) Welcome tampil saja -> pilih server
-    if (await welcome.isVisible()) {
-      await new SessionPage(this.page).selectServer(
-        process.env.SERVER_NAME ?? "dev2",
-      );
-    }
+    await this.finishLogin(login.fullName);
   }
 
-  /** Tombol pilihan login hilang jika login berhasil. */
+  /** Kept for existing callers. */
+  async loginWithSSO(username: string, password: string, fullName?: string) {
+    await this.login({ method: "sso", username, password, fullName });
+  }
+
+  /** Kept for existing callers. */
+  async loginWithOperatorKey(key: string, fullName?: string) {
+    await this.login({ method: "key", key, fullName });
+  }
+
+  private async finishLogin(fullName?: string) {
+    // Wrong credentials, Keycloak error, SSO down: none of the three shows -> fails here.
+    await expect(
+      this.sessionDialog().or(this.welcome()).or(this.appReady()).first(),
+      "Login: no session dialog, Welcome page or All Modules after the credentials",
+    ).toBeVisible({ timeout: 30_000 });
+
+    if (await this.sessionDialog().isVisible()) {
+      await this.confirmDialog("Sign In and End Other Session");
+      await expect(this.welcome().or(this.appReady()).first()).toBeVisible({ timeout: 30_000 });
+    }
+
+    if (await this.welcome().isVisible()) {
+      // The right account: credentials swapped in .env would otherwise run as another role.
+      if (fullName) await expect(this.welcome()).toHaveText(`Welcome, ${fullName}!`);
+      const server = process.env.SERVER_NAME?.trim();
+      if (!server) throw new Error("SERVER_NAME must be set in .env (the server to select after login).");
+      await new SessionPage(this.page).selectServer(server);
+    }
+
+    await this.expectLoggedIn();
+  }
+
+  /** Inside the application: "All Modules" shows and the page is no longer on Keycloak. */
   async expectLoggedIn() {
-    await this.page.waitForLoadState("networkidle");
-    await expect(this.loginWithKeyButton()).toBeHidden();
+    await expect(this.page).not.toHaveURL(/\/realms\//);
+    await expect(this.appReady(), "Login: All Modules not shown").toBeVisible({ timeout: 30_000 });
   }
 }

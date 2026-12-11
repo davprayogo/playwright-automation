@@ -8,6 +8,13 @@
  * creates the Setup data sets before the test body and deletes what it created by record number
  * after the test. A test that creates an Input data set calls `data.created(ds)` on its line page.
  *
+ * USERS (src/core/users.ts, docs/TEST_USERS.md, AUTOMATION_RULES_TCMS 13.10):
+ *  - `page` = default user (admin): setup, cleanup, every test without another user, and the
+ *    control step of the authorization tests.
+ *  - asUser("admin2"): "another user" of 031, 032, 037, 048 (own account: Data Outdated names it).
+ *  - asUser("noread"): 003 (opens NOREAD_HOME_PATH first). asUser("readonly"): 040.
+ *  A user whose credentials are not set ends the test Blocked (no session), not Fail.
+ *
  * Tags: @positive / @negative (FSD Type) and @TC-MOM99-xxx (TCMS selects by ID).
  * Annotation tc-version = the MOM-99 test case version the script was built from. All "1":
  * raise it when TCMS raises the version of a test case and the script is adapted.
@@ -18,9 +25,10 @@
  *
  * Automated:
  *  - @positive: 001, 005, 007, 012, 014, 015, 020, 021, 025, 026, 027, 028, 029, 034, 035, 045, 049
- *  - @negative: 004, 006, 008, 010, 013, 016, 017, 018, 019, 022, 023, 024, 031, 032, 036, 037,
- *               039, 047, 048, 050, 051
- *  Partial (see the "partial" annotation in each test): 001, 005, 010, 016, 018, 022, 023, 034, 035, 037.
+ *  - @negative: 003, 004, 006, 008, 010, 013, 016, 017, 018, 019, 022, 023, 024, 031, 032, 036,
+ *               037, 039, 040, 047, 048, 050, 051
+ *  Partial (see the "partial" annotation in each test): 001, 005, 010, 016, 018, 022, 023, 032
+ *  (when ADMIN2_FULL_NAME is not set), 034, 035, 037, 040.
  *  Blocked until a TCMS adapter (Page Object) exists for the menu of a data set (setup ends Blocked):
  *   - 020, 036 (DS-MOM99-25..27 Workstation Masters)
  *   - 034 (DS-MOM99-28 SMT Prod. Line Configurations)
@@ -29,7 +37,6 @@
  * Not automated (Manual in TCMS: no @TC tag):
  *  - 002 (edits Area Masters / Storage Locations: those Page Objects have no update yet)
  *  - 009, 011, 030, 041–044 (API requests: no API client yet)
- *  - 003, 040 (authorization: needs a second login without the action)
  *  - 033 (steps in Workstation Masters: no Page Object)
  *  - 038 (export download: no BasePage function yet)
  *  - 046 (Quick Search: its DOM / test ids are not known yet)
@@ -39,11 +46,9 @@
  * due to a system issue. Please try again." (expectLoadFailed), not the FSD FR-10 / FR-20 texts.
  * Duplicate code and the delete-in-use messages are checked as toasts (confirmed UI; the FSD
  * says modal for duplicate: open conflict). Delete confirmation: "Delete 1 Record?" / "Delete {n} Records?".
- * "Another user": a second page in the same browser context (same login).
  * Server errors: simulated with failApi(). Login from the Playwright config (storageState).
  * Retries must be 0 in TCMS runs: a retry would create the same dummy values again.
  */
-import type { Page } from "@playwright/test";
 import { test } from "@tcms/fixtures";
 import type { DataProvider, DataSetHandle } from "@tcms/dataProvider";
 import { toProductionLine } from "@menus/production-line/production-line-master.tcms";
@@ -55,18 +60,26 @@ import {
   PLM_MESSAGES,
   ProductionLineMastersPage,
 } from "@menus/production-line/ProductionLineMastersPage";
+import { AccessPage, LIST_DELETE_PARTIAL, type MenuRef } from "@core/AccessPage";
 import {
   STD_DIALOGS,
   STD_MESSAGES,
   duplicateRecordMessage,
   maxLengthMessage,
 } from "@core/constants";
+import { fullNameOf, homePathOf, type UserName } from "@core/Users";
 import type { ProductionLineMaster } from "@menus/production-line/production-line-master.data";
 import { attachScreenshot } from "@utils/screenshot";
 import { failApi } from "@utils/network";
 
 /** API calls of this menu. The page URL also matches, but failApi() skips page loads. */
 const PL_API = /production-?line/i;
+
+/** Burger menu group of this menu (FSD Section 7.4: Master Data > Plant Structures > Production Line Masters). */
+const PL_GROUP = "Plant Structures";
+
+/** "Another user": a second account, not a second page of the same login. */
+const OTHER_USER: UserName = "admin2";
 
 const shot = (step: string) => `Production Line Masters - ${step}`;
 
@@ -91,7 +104,9 @@ const areaOf = (area: DataSetHandle) => ({
 
 test.describe("MOM-99 Production Line Masters", () => {
   let plPage: ProductionLineMastersPage;
-  let extraPages: Page[];
+
+  /** This menu in the burger menu: the group above, the path of the Page Object. */
+  const plMenu = (): MenuRef => ({ group: PL_GROUP, path: plPage.path });
 
   /** Page Object data of an Input line data set, with test-specific changes. */
   const lineInput = (data: DataProvider, ds: string, changes: Partial<ProductionLineMaster> = {}) => ({
@@ -111,24 +126,16 @@ test.describe("MOM-99 Production Line Masters", () => {
   const variation = (description: string) =>
     test.info().annotations.push({ type: "variation", description });
 
-  /** A second page in the same login, used as "another user". */
-  const anotherUser = async (page: Page) => {
-    const other = await page.context().newPage();
-    extraPages.push(other);
-    return other;
-  };
-
   test.beforeEach(async ({ page }) => {
     plPage = new ProductionLineMastersPage(page);
-    extraPages = [];
     // Leaving a refused form may raise a browser "leave page?" prompt: accept it.
     page.on("dialog", (dialog) => dialog.accept());
   });
 
   test.afterEach(async ({ page }) => {
     // The data cleanup runs after this hook, in the `data` fixture, by record number.
+    // Pages of other users (asUser) are closed by the fixture.
     await page.unrouteAll({ behavior: "ignoreErrors" });
-    for (const other of extraPages) await other.close();
   });
 
   // ---------- 9.2.1 List and Detail ----------
@@ -654,7 +661,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-048 A selected storage location deleted before Save is refused", { tag: ["@negative", "@TC-MOM99-048"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-048 A selected storage location deleted before Save is refused", { tag: ["@negative", "@TC-MOM99-048"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
     const line = lineInput(data, "DS-MOM99-31", { storageLocation: data.get("DS-MOM99-10").value("Name") });
     await test.step("Step 1", async () => {
       await plPage.open();
@@ -662,7 +669,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
 
     await test.step("Step 2", async () => {
-      await data.remove("DS-MOM99-10", await anotherUser(page)); // another user, by record number
+      await data.remove("DS-MOM99-10", await asUser(OTHER_USER)); // another user (own login), by record number
     });
     await test.step("Step 3", async () => {
       await plPage.trySave();
@@ -747,7 +754,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-031 Save a line that another user deleted", { tag: ["@negative", "@TC-MOM99-031"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-031 Save a line that another user deleted", { tag: ["@negative", "@TC-MOM99-031"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
     const code = data.get("DS-MOM99-21").value("Code");
 
     await test.step("Step 1", async () => {
@@ -756,7 +763,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
 
     await test.step("Step 2", async () => {
-      await data.remove("DS-MOM99-21", await anotherUser(page)); // step 2: another user, by record number
+      await data.remove("DS-MOM99-21", await asUser(OTHER_USER)); // step 2: another user (own login), by record number
     });
 
     await test.step("Step 3", async () => {
@@ -775,8 +782,12 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-032 Save a line that another user changed after it was opened", { tag: ["@negative", "@TC-MOM99-032"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-032 Save a line that another user changed after it was opened", { tag: ["@negative", "@TC-MOM99-032"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
     variation("Another user changes Name to the Name of DS-MOM99-21 with \" B\" added.");
+    const otherName = fullNameOf(OTHER_USER);
+    if (!otherName) {
+      partial(`Step 3 ({User} is the other user) is not checked: ${OTHER_USER.toUpperCase()}_FULL_NAME is not set.`);
+    }
     const line = data.get("DS-MOM99-21");
     const code = line.value("Code");
     const newName = `${line.value("Name")} B`;
@@ -787,7 +798,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
 
     await test.step("Step 2", async () => {
-      const other = new ProductionLineMastersPage(await anotherUser(page)); // step 2
+      const other = new ProductionLineMastersPage(await asUser(OTHER_USER)); // step 2: another user changes Name
       await other.open();
       await other.update(code, { name: newName });
     });
@@ -796,6 +807,10 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.fill({ externalCode: "EXT-NEW" }); // step 3
       await plPage.trySave();
       await plPage.expectDialogWithTitle(STD_DIALOGS.outdated.title, STD_DIALOGS.outdated.text);
+      if (otherName) {
+        // "This record was changed by {User} on {Date Time} ..." — {User} = the other user.
+        await plPage.expectDialogWithTitle(STD_DIALOGS.outdated.title, [`This record was changed by ${otherName} on`]);
+      }
       await attachScreenshot(page, testInfo, shot("TC-MOM99-032 Step 3 Detail view after Update refused"));
     });
 
@@ -860,7 +875,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-037 Delete from the list a line that another user deleted", { tag: ["@negative", "@TC-MOM99-037"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-037 Delete from the list a line that another user deleted", { tag: ["@negative", "@TC-MOM99-037"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
     partial("The modal button that closes Record Deleted is not known: the list is reloaded by the script, so the automatic list refresh is not checked.");
     const gone = data.get("DS-MOM99-21").value("Code");
     const kept = data.get("DS-MOM99-20").value("Code");
@@ -869,7 +884,7 @@ test.describe("MOM-99 Production Line Masters", () => {
       await plPage.open(); // step 1
     });
     await test.step("Step 2", async () => {
-      await data.remove("DS-MOM99-21", await anotherUser(page)); // step 2: another user
+      await data.remove("DS-MOM99-21", await asUser(OTHER_USER)); // step 2: another user (own login)
     });
 
     await test.step("Step 3-4", async () => {
@@ -931,5 +946,63 @@ test.describe("MOM-99 Production Line Masters", () => {
         await plPage.expectInList(code);
       });
     }
+  });
+
+  // ---------- 9.2.8 Authorization ----------
+  // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
+
+  test("TC-MOM99-003 A user without the Read action cannot open the menu", { tag: ["@negative", "@TC-MOM99-003"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+    const home = homePathOf("noread");
+    requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
+
+    await test.step("Control: a user with Read sees the menu", async () => {
+      await plPage.open();
+      await new AccessPage(page).expectMenuShown(plMenu(), true);
+    });
+
+    await test.step("Step 1", async () => {
+      const noReadPage = await asUser("noread"); // no Read on Production Line Masters
+      await noReadPage.goto(home);
+      await new AccessPage(noReadPage).expectMenuShown(plMenu(), false);
+
+      await attachScreenshot(noReadPage, testInfo, shot("TC-MOM99-003 Step 1 Burger menu without Read"));
+    });
+  });
+
+  test("TC-MOM99-040 Buttons and row checkboxes are hidden for a Read only user", { tag: ["@negative", "@TC-MOM99-040"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+    partial(LIST_DELETE_PARTIAL);
+    partial("Step 1 (Export and the row checkboxes not shown) is not automated: the Export button and row checkbox locators are not in BasePage / AccessPage yet.");
+    partial("Step 2 (Save not shown) is not checked separately: Save shows only in edit mode, which needs Edit (checked hidden).");
+    const code = data.get("DS-MOM99-14").value("Code");
+    const admin = new AccessPage(page);
+
+    await test.step("Control: a user with every action sees the buttons", async () => {
+      await plPage.open();
+      await admin.expectNewAction(true);
+      await admin.expectListDeleteAction(true, "Code", code);
+      await plPage.openDetail(code);
+      await admin.expectEditAction(true);
+      await admin.expectDetailDeleteAction(true);
+    });
+
+    const readOnlyPage = await asUser("readonly");
+    const readOnlyPl = new ProductionLineMastersPage(readOnlyPage);
+    const readOnly = new AccessPage(readOnlyPage);
+
+    await test.step("Step 1", async () => {
+      await readOnlyPl.open();
+      await readOnly.expectNewAction(false);
+      await readOnly.expectListDeleteAction(false, "Code", code);
+
+      await attachScreenshot(readOnlyPage, testInfo, shot("TC-MOM99-040 Step 1 List view (Read only)"));
+    });
+
+    await test.step("Step 2", async () => {
+      await readOnlyPl.openDetail(code);
+      await readOnly.expectEditAction(false);
+      await readOnly.expectDetailDeleteAction(false);
+
+      await attachScreenshot(readOnlyPage, testInfo, shot("TC-MOM99-040 Step 2 Detail view (Read only)"));
+    });
   });
 });

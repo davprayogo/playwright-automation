@@ -9,6 +9,13 @@
  * by record number after the test. A test that creates an Input data set calls `data.created(ds)`
  * on its digi tag page.
  *
+ * USERS (src/core/users.ts, docs/TEST_USERS.md, AUTOMATION_RULES_TCMS 13.10):
+ *  - `page` = default user (admin): setup, cleanup, every test without another user, and the
+ *    control step of the authorization tests.
+ *  - asUser("admin2"): "another user" of 023, 024, 032 (own account: Data Outdated names it).
+ *  - asUser("noread"): 034 (opens NOREAD_HOME_PATH first). asUser("readonly"): 035.
+ *  A user whose credentials are not set ends the test Blocked (no session), not Fail.
+ *
  * Tags: @positive / @negative (FSD Type) and @TC-MOM189-xxx (TCMS selects by ID).
  * Annotation tc-version = the MOM-189 test case version the script was built from. All "1".
  * Variations (lower case, spaces around, values from another data set, text added) are made in
@@ -17,8 +24,9 @@
  * Automated:
  *  - @positive: 001, 002, 003, 006, 007, 008, 012, 014, 015, 018, 019, 021, 025, 026, 027, 028,
  *               029, 039
- *  - @negative: 004, 005, 009, 010, 013, 017, 020, 023, 024, 031, 032, 033
- *  Partial (see the "partial" annotation in each test): 001, 003, 006.
+ *  - @negative: 004, 005, 009, 010, 013, 017, 020, 023, 024, 031, 032, 033, 034, 035
+ *  Partial (see the "partial" annotation in each test): 001, 003, 006, 024 (when ADMIN2_FULL_NAME
+ *  is not set), 035.
  *  008 and 010 end Blocked while the generator copies the boundary templates of DS-MOM189-19 / 20
  *  as text (same as DS-MOM96-33 / 34, finding F04).
  *  039: expected result of step 3 follows MOM-96 FR-100 (FSD 9.2.7 note).
@@ -27,7 +35,6 @@
  *  - 011, 016, 022, 036, 037, 038 (API requests: no API client yet)
  *  - 030 (Equipment Transactions menu has no FSD yet: the equipment transaction of DS-MOM189-09
  *    cannot be made by the script)
- *  - 034, 035 (authorization: needs a second login without the action)
  *
  * Differences from the FSD text (confirmed Lumina UI, AUTOMATION_RULES 3, 7, 10.2, 10.3):
  *  - The list has no "Equipment Digi Tag Template" column (FSD 7.5 lists it): 001 and 006 do not
@@ -42,10 +49,8 @@
  *  - List / detail fails to load: the standard text (expectLoadFailed), not FR-10 / FR-20.
  *  - Save / delete failed: place of the message not in the FSD (expectMessage).
  *  - H6 title of the detail view assumed to be the Shelf ID (FSD does not name it).
- * "Another user": a second page in the same browser context (same login).
  * Server errors: simulated with failApi(). Retries must be 0 in TCMS runs.
  */
-import type { Page } from "@playwright/test";
 import { test } from "@tcms/fixtures";
 import type { DataProvider } from "@tcms/dataProvider";
 import { requireData } from "@tcms/errors";
@@ -58,17 +63,25 @@ import {
   DigiTagMastersPage,
 } from "@menus/digi-tag-masters/DigiTagMastersPage";
 import { BM_MESSAGES, BinMastersPage, digiTagOption, rackOption } from "@menus/bin-masters/BinMastersPage";
+import { AccessPage, LIST_DELETE_PARTIAL, type MenuRef } from "@core/AccessPage";
 import {
   STD_DIALOGS,
   STD_MESSAGES,
   duplicateRecordMessage,
   maxLengthMessage,
 } from "@core/constants";
+import { fullNameOf, homePathOf, type UserName } from "@core/Users";
 import { attachScreenshot } from "@utils/screenshot";
 import { failApi } from "@utils/network";
 
 /** API calls of this menu. The page URL also matches, but failApi() skips page loads. */
 const DTM_API = /digi-?tag/i;
+
+/** Burger menu group of this menu (FSD Section 7.4: Master Data > Configurations > Digi Tag Masters). */
+const DTM_GROUP = "Configurations";
+
+/** "Another user" of 023, 024, 032: a second account, not a second page of the same login. */
+const OTHER_USER: UserName = "admin2";
 
 const shot = (step: string) => `Digi Tag Masters - ${step}`;
 
@@ -76,7 +89,9 @@ type TextLimit = keyof typeof DTM_MAX_LENGTH;
 
 test.describe("MOM-189 Digi Tag Masters", () => {
   let dtPage: DigiTagMastersPage;
-  let extraPages: Page[];
+
+  /** This menu in the burger menu: the group above, the path of the Page Object. */
+  const dtMenu = (): MenuRef => ({ group: DTM_GROUP, path: dtPage.path });
 
   const shelfOf = (data: DataProvider, ds: string) => data.get(ds).value("Shelf ID");
   /** Name of a data set (area, storage location, rack, digi tag or bin). */
@@ -115,24 +130,16 @@ test.describe("MOM-189 Digi Tag Masters", () => {
   const variation = (description: string) =>
     test.info().annotations.push({ type: "variation", description });
 
-  /** A second page in the same login, used as "another user". */
-  const anotherUser = async (page: Page) => {
-    const other = await page.context().newPage();
-    extraPages.push(other);
-    return other;
-  };
-
   test.beforeEach(async ({ page }) => {
     dtPage = new DigiTagMastersPage(page);
-    extraPages = [];
     // Leaving a refused form may raise a browser "leave page?" prompt: accept it.
     page.on("dialog", (dialog) => dialog.accept());
   });
 
   test.afterEach(async ({ page }) => {
     // The data cleanup runs after this hook, in the `data` fixture, by record number.
+    // Pages of other users (asUser) are closed by the fixture.
     await page.unrouteAll({ behavior: "ignoreErrors" });
-    for (const other of extraPages) await other.close();
   });
 
   // ---------- 9.2.1 List and Detail ----------
@@ -507,7 +514,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-023 Save a digi tag that another user deleted", { tag: ["@negative", "@TC-MOM189-023"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-023 Save a digi tag that another user deleted", { tag: ["@negative", "@TC-MOM189-023"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
     const shelf = shelfOf(data, "DS-MOM189-08");
 
     await test.step("Step 1", async () => {
@@ -515,7 +522,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
       await dtPage.startEdit(shelf, {});
     });
     await test.step("Step 2", async () => {
-      await data.remove("DS-MOM189-08", await anotherUser(page)); // another user
+      await data.remove("DS-MOM189-08", await asUser(OTHER_USER)); // another user (own login), by record number
     });
     await test.step("Step 3", async () => {
       await dtPage.fill({ remark: "By tester" });
@@ -532,7 +539,11 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-024 Save a digi tag that another user changed after it was opened", { tag: ["@negative", "@TC-MOM189-024"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-024 Save a digi tag that another user changed after it was opened", { tag: ["@negative", "@TC-MOM189-024"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+    const otherName = fullNameOf(OTHER_USER);
+    if (!otherName) {
+      partial(`Step 3 ({User} is the other user) is not checked: ${OTHER_USER.toUpperCase()}_FULL_NAME is not set.`);
+    }
     const shelf = shelfOf(data, "DS-MOM189-07");
 
     await test.step("Step 1", async () => {
@@ -540,7 +551,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
       await dtPage.startEdit(shelf, {});
     });
     await test.step("Step 2", async () => {
-      const other = new DigiTagMastersPage(await anotherUser(page));
+      const other = new DigiTagMastersPage(await asUser(OTHER_USER)); // another user changes Description
       await other.open();
       await other.update(shelf, { description: "By B" });
     });
@@ -548,6 +559,10 @@ test.describe("MOM-189 Digi Tag Masters", () => {
       await dtPage.fill({ remark: "By tester" });
       await dtPage.trySave();
       await dtPage.expectDialogWithTitle(STD_DIALOGS.outdated.title, STD_DIALOGS.outdated.text);
+      if (otherName) {
+        // "This record was changed by {User} on {Date Time} ..." — {User} = the other user.
+        await dtPage.expectDialogWithTitle(STD_DIALOGS.outdated.title, [`This record was changed by ${otherName} on`]);
+      }
       await attachScreenshot(page, testInfo, shot("TC-MOM189-024 Step 3 Detail view after Update refused"));
     });
     await test.step("Step 4", async () => {
@@ -681,14 +696,14 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-032 Delete a digi tag that another user deleted", { tag: ["@negative", "@TC-MOM189-032"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-032 Delete a digi tag that another user deleted", { tag: ["@negative", "@TC-MOM189-032"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
     const shelf = shelfOf(data, "DS-MOM189-08");
 
     await test.step("Step 1", async () => {
       await dtPage.openDetail(shelf);
     });
     await test.step("Step 2", async () => {
-      await data.remove("DS-MOM189-08", await anotherUser(page)); // another user
+      await data.remove("DS-MOM189-08", await asUser(OTHER_USER)); // another user (own login), by record number
     });
     await test.step("Step 3", async () => {
       await dtPage.askDeleteFromDetail();
@@ -724,6 +739,63 @@ test.describe("MOM-189 Digi Tag Masters", () => {
       await dtPage.expectInList(shelf); // nothing is deleted
 
       await attachScreenshot(page, testInfo, shot("TC-MOM189-033 List view"));
+    });
+  });
+
+  // ---------- 9.2.6 Authorization ----------
+  // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
+
+  test("TC-MOM189-034 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM189-034"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+    const home = homePathOf("noread");
+    requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
+
+    await test.step("Control: a user with Read sees the menu", async () => {
+      await dtPage.open();
+      await new AccessPage(page).expectMenuShown(dtMenu(), true);
+    });
+
+    await test.step("Step 1", async () => {
+      const noReadPage = await asUser("noread"); // no Read on Digi Tag Masters
+      await noReadPage.goto(home);
+      await new AccessPage(noReadPage).expectMenuShown(dtMenu(), false);
+
+      await attachScreenshot(noReadPage, testInfo, shot("TC-MOM189-034 Step 1 Burger menu without Read"));
+    });
+  });
+
+  test("TC-MOM189-035 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM189-035"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+    partial(LIST_DELETE_PARTIAL);
+    partial("Step 2 (Save not shown) is not checked separately: Save shows only in edit mode, which needs Edit (checked hidden).");
+    const shelf = shelfOf(data, "DS-MOM189-04");
+    const admin = new AccessPage(page);
+
+    await test.step("Control: a user with every action sees the buttons", async () => {
+      await dtPage.open();
+      await admin.expectNewAction(true);
+      await admin.expectListDeleteAction(true, "Shelf ID", shelf);
+      await dtPage.openDetail(shelf);
+      await admin.expectEditAction(true);
+      await admin.expectDetailDeleteAction(true);
+    });
+
+    const readOnlyPage = await asUser("readonly");
+    const readOnlyDt = new DigiTagMastersPage(readOnlyPage);
+    const readOnly = new AccessPage(readOnlyPage);
+
+    await test.step("Step 1", async () => {
+      await readOnlyDt.open();
+      await readOnly.expectNewAction(false);
+      await readOnly.expectListDeleteAction(false, "Shelf ID", shelf);
+
+      await attachScreenshot(readOnlyPage, testInfo, shot("TC-MOM189-035 Step 1 List view (Read only)"));
+    });
+
+    await test.step("Step 2", async () => {
+      await readOnlyDt.openDetail(shelf);
+      await readOnly.expectEditAction(false);
+      await readOnly.expectDetailDeleteAction(false);
+
+      await attachScreenshot(readOnlyPage, testInfo, shot("TC-MOM189-035 Step 2 Detail view (Read only)"));
     });
   });
 

@@ -1,1420 +1,833 @@
 /**
- * MOM-113 Storage Locations — automation of FSD Section 9.2, run by TCMS (ZSN_ETCMS001).
- * Built from the MOM-113 FSD revision of 04 Dec 2026 (Section 9: DS-MOM113-01..30,
- * TC-MOM113-001..047). TC IDs follow the FSD: the same ID = the same test objective (TCMS key).
+ * MOM-189 Digi Tag Masters — automation of FSD Section 9.2, run by TCMS (ZSN_ETCMS001).
+ * Built from the MOM-189 FSD revision of 04 Dec 2026 (Section 9: DS-MOM189-01..20, TC-MOM189-001..039).
+ * TC IDs follow the FSD: the same ID = the same test objective (TCMS key).
  *
- * TEST DATA: only from the TCMS run setup file (RUN_SETUP_FILE), through `data.get("DS-MOM113-..")`.
+ * TEST DATA: only from the TCMS run setup file (RUN_SETUP_FILE), through `data.get("DS-MOM189-..")`.
  * The script makes no value: no uid(), no Date.now(). The provider creates the Setup data sets
- * before the test body and deletes what it created by record number after the test. A test that
- * creates an Input data set calls `data.created(ds)` on its storage location page.
+ * (areas, digi tags, storage location, rack, bins) before the test body and deletes what it created
+ * by record number after the test. A test that creates an Input data set calls `data.created(ds)`
+ * on its digi tag page.
  *
- * Tags: @positive / @negative (FSD Type) and @TC-MOM113-xxx (TCMS selects by ID).
- * Annotation tc-version = the MOM-113 test case version the script was built from. All "1".
+ * USERS (src/core/users.ts, docs/TEST_USERS.md, AUTOMATION_RULES_TCMS 13.10):
+ *  - `page` = default user (admin): setup, cleanup, every test without another user, and the
+ *    control step of the authorization tests.
+ *  - asUser("admin2"): "another user" of 023, 024, 032 (own account: Data Outdated names it).
+ *  - asUser("noread"): 034 (opens NOREAD_HOME_PATH first). asUser("readonly"): 035.
+ *  A user whose credentials are not set ends the test Blocked (no session), not Fail.
+ *
+ * Tags: @positive / @negative (FSD Type) and @TC-MOM189-xxx (TCMS selects by ID).
+ * Annotation tc-version = the MOM-189 test case version the script was built from. All "1".
  * Variations (lower case, spaces around, values from another data set, text added) are made in
  * the script from the TCMS values; each test that uses one says so in a "variation" annotation.
  *
  * Automated:
- *  - @positive: 001, 002, 005, 008, 009, 011, 013, 015, 016, 020, 021, 022, 024, 028, 030,
- *               031, 032, 033, 034
- *  - @negative: 006, 007, 010, 014, 018, 019, 023, 025, 026, 027, 029, 035, 036, 037, 038,
- *               039, 047
- *  Partial (see the "partial" annotation in each test): 005, 008, 015, 024, 031, 033.
- *  Blocked until a TCMS adapter (Page Object) exists for the menu (setup ends Blocked):
- *   - Bin Masters: 024 (DS-MOM113-23), 028 (DS-MOM113-19), 029, 035, 037 (DS-MOM113-21)
- *   - Equipment Transactions: 036 (DS-MOM113-27)
+ *  - @positive: 001, 002, 003, 006, 007, 008, 012, 014, 015, 018, 019, 021, 025, 026, 027, 028,
+ *               029, 039
+ *  - @negative: 004, 005, 009, 010, 013, 017, 020, 023, 024, 031, 032, 033, 034, 035
+ *  Partial (see the "partial" annotation in each test): 001, 003, 006, 024 (when ADMIN2_FULL_NAME
+ *  is not set), 035.
+ *  008 and 010 end Blocked while the generator copies the boundary templates of DS-MOM189-19 / 20
+ *  as text (same as DS-MOM96-33 / 34, finding F04).
+ *  039: expected result of step 3 follows MOM-96 FR-100 (FSD 9.2.7 note).
  *
  * Not automated (Manual in TCMS: no @TC tag):
- *  - 003 (Quick Search: its DOM / test ids are not known yet)
- *  - 004 (default sort: needs ProductionLineMastersPage.expectCodeOrder moved to BasePage as a
- *         general column-order check first, rules 5.1)
- *  - 012, 017 (API requests: no API client yet)
- *  - 040 (export download: no BasePage function yet)
- *  - 041–046 (authorization: needs a second login without the action, or an API client)
+ *  - 011, 016, 022, 036, 037, 038 (API requests: no API client yet)
+ *  - 030 (Equipment Transactions menu has no FSD yet: the equipment transaction of DS-MOM189-09
+ *    cannot be made by the script)
  *
- * Differences from the FSD Section 9 text (confirmed Lumina UI, AUTOMATION_RULES 7, 10.2, 10.3):
- *  - Delete confirmation "Delete 1 Record?" / "Delete {n} Records?" (FSD: "Delete storage location
- *    {Name}?", "Delete {N} storage locations?").
- *  - Duplicate name: toast (FSD: modal "Duplicate Record"). {Name} in the text: the typed name
- *    or the existing one, both accepted until confirmed.
- *  - List / storage location page fails to load: the standard text (expectLoadFailed), not the
- *    FR-10 / FR-20 text.
- *  - Bin Managed is read from the toggle on the Edit form: its display on the detail view is
- *    not confirmed. The FR-90 message is checked anywhere on the page (place not in the FSD).
- * "Another user": a second page in the same browser context (same login).
+ * Differences from the FSD text (confirmed Lumina UI, AUTOMATION_RULES 3, 7, 10.2, 10.3):
+ *  - The list has no "Equipment Digi Tag Template" column (FSD 7.5 lists it): 001 and 006 do not
+ *    check it in the list (checked 09 Dec 2026).
+ *  - The detail view labels the template "Digi Tag Template" (FSD 7.5: "Equipment Digi Tag Template").
+ *    Section 9.1 data sets keep the FSD label "Equipment Digi Tag Template" (adapter key).
+ *  - Delete confirmation "Delete 1 Record?" (FSD names no text).
+ *  - Duplicate Shelf ID: toast (FSD 9.2: modal "Duplicate Record"). The value in the text is the
+ *    typed (lower case) or the saved one: both accepted until confirmed.
+ *  - Delete of a digi tag in use: standard toast STD_MESSAGES.deleteInUse (FSD FR-110:
+ *    "Digi tag {Shelf ID} is in use and cannot be deleted.").
+ *  - List / detail fails to load: the standard text (expectLoadFailed), not FR-10 / FR-20.
+ *  - Save / delete failed: place of the message not in the FSD (expectMessage).
+ *  - H6 title of the detail view assumed to be the Shelf ID (FSD does not name it).
  * Server errors: simulated with failApi(). Retries must be 0 in TCMS runs.
  */
-import type { Page } from "@playwright/test";
 import { test } from "@tcms/fixtures";
 import type { DataProvider } from "@tcms/dataProvider";
 import { requireData } from "@tcms/errors";
-import { toStorageLocation } from "@menus/storage-locations/storage-location.tcms";
-import type { StorageLocation } from "@menus/storage-locations/storage-location.data";
+import { toDigiTagMaster } from "@menus/digi-tag-masters/digi-tag-master.tcms";
+import type { DigiTagMaster } from "@menus/digi-tag-masters/digi-tag-master.data";
 import {
-  SL_LIST_COLUMNS,
-  SL_MAX_LENGTH,
-  SL_MESSAGES,
-  StorageLocationsPage,
-} from "@menus/storage-locations/StorageLocationsPage";
-import {
-  RackMastersPage,
-  storageLocationOption,
-} from "@menus/rack-masters/RackMastersPage";
-import { ProductionLineMastersPage } from "@menus/production-line/ProductionLineMastersPage";
+  DTM_LIST_COLUMNS,
+  DTM_MAX_LENGTH,
+  DTM_MESSAGES,
+  DigiTagMastersPage,
+} from "@menus/digi-tag-masters/DigiTagMastersPage";
+import { BM_MESSAGES, BinMastersPage, digiTagOption, rackOption } from "@menus/bin-masters/BinMastersPage";
+import { AccessPage, LIST_DELETE_PARTIAL, type MenuRef } from "@core/AccessPage";
 import {
   STD_DIALOGS,
   STD_MESSAGES,
   duplicateRecordMessage,
   maxLengthMessage,
 } from "@core/constants";
+import { fullNameOf, homePathOf, type UserName } from "@core/Users";
 import { attachScreenshot } from "@utils/screenshot";
 import { failApi } from "@utils/network";
 
 /** API calls of this menu. The page URL also matches, but failApi() skips page loads. */
-const SL_API = /storage-?location/i;
+const DTM_API = /digi-?tag/i;
 
-const shot = (step: string) => `Storage Locations - ${step}`;
+/** Burger menu group of this menu (FSD Section 7.4: Master Data > Configurations > Digi Tag Masters). */
+const DTM_GROUP = "Configurations";
 
-test.describe("MOM-113 Storage Locations", () => {
-  let slPage: StorageLocationsPage;
-  let extraPages: Page[];
+/** "Another user" of 023, 024, 032: a second account, not a second page of the same login. */
+const OTHER_USER: UserName = "admin2";
 
-  /** Name of a data set (storage location, area or rack). */
+const shot = (step: string) => `Digi Tag Masters - ${step}`;
+
+type TextLimit = keyof typeof DTM_MAX_LENGTH;
+
+test.describe("MOM-189 Digi Tag Masters", () => {
+  let dtPage: DigiTagMastersPage;
+
+  /** This menu in the burger menu: the group above, the path of the Page Object. */
+  const dtMenu = (): MenuRef => ({ group: DTM_GROUP, path: dtPage.path });
+
+  const shelfOf = (data: DataProvider, ds: string) => data.get(ds).value("Shelf ID");
+  /** Name of a data set (area, storage location, rack, digi tag or bin). */
   const nameOf = (data: DataProvider, ds: string) => data.get(ds).value("Name");
 
-  /** Page Object data of a storage location data set, with test-specific changes. */
-  const slInput = (
-    data: DataProvider,
-    ds: string,
-    changes: Partial<StorageLocation> = {},
-  ): StorageLocation => ({
-    ...toStorageLocation(data.get(ds).values),
+  /** Digi Tag option text "{Shelf ID} - {Name}" in Bin Masters. */
+  const dtOpt = (data: DataProvider, dtDs: string) => digiTagOption(shelfOf(data, dtDs), nameOf(data, dtDs));
+
+  /** Page Object data of a digi tag data set, with test-specific changes. */
+  const dtInput = (data: DataProvider, ds: string, changes: Partial<DigiTagMaster> = {}): DigiTagMaster => ({
+    ...toDigiTagMaster(data.get(ds).values),
     ...changes,
   });
 
-  /** Create the storage location of an Input data set through the menu, and hand it to cleanup. */
-  const createSl = async (
-    data: DataProvider,
-    ds: string,
-    sl: StorageLocation,
-  ) => {
-    await slPage.open();
-    await slPage.create(sl);
+  /** Create the digi tag of an Input data set through the menu, and hand it to cleanup. */
+  const createDigiTag = async (data: DataProvider, ds: string, digiTag: DigiTagMaster) => {
+    await dtPage.open();
+    await dtPage.create(digiTag);
     await data.created(ds);
   };
 
-  /** Duplicate toast. {Name}: as typed (trimmed) or the existing spelling (not confirmed). */
-  const duplicate = (
-    area: string,
-    typedName: string,
-    existingName = typedName,
-  ) =>
-    duplicateRecordMessage([
-      ["Area", area],
-      ["Name", [typedName.trim(), existingName.trim()]],
-    ]);
+  /** Duplicate Shelf ID toast. {Shelf ID}: as typed (trimmed) or as saved: both accepted until confirmed. */
+  const duplicateShelf = (typed: string, saved: string) =>
+    duplicateRecordMessage([["Shelf ID", [typed.trim(), saved]]]);
+
+  /** Lengths of the text fields of a digi tag, for the max-length checks. */
+  const lengths = (dt: DigiTagMaster): Record<TextLimit, number> => ({
+    shelfId: dt.shelfId.length,
+    name: dt.name.length,
+    description: (dt.description ?? "").length,
+    remark: (dt.remark ?? "").length,
+  });
 
   const partial = (description: string) =>
     test.info().annotations.push({ type: "partial", description });
   const variation = (description: string) =>
     test.info().annotations.push({ type: "variation", description });
 
-  /** A second page in the same login, used as "another user". */
-  const anotherUser = async (page: Page) => {
-    const other = await page.context().newPage();
-    extraPages.push(other);
-    return other;
-  };
-
   test.beforeEach(async ({ page }) => {
-    slPage = new StorageLocationsPage(page);
-    extraPages = [];
+    dtPage = new DigiTagMastersPage(page);
     // Leaving a refused form may raise a browser "leave page?" prompt: accept it.
     page.on("dialog", (dialog) => dialog.accept());
   });
 
   test.afterEach(async ({ page }) => {
     // The data cleanup runs after this hook, in the `data` fixture, by record number.
+    // Pages of other users (asUser) are closed by the fixture.
     await page.unrouteAll({ behavior: "ignoreErrors" });
-    for (const other of extraPages) await other.close();
   });
 
   // ---------- 9.2.1 List and Detail ----------
 
-  test(
-    "TC-MOM113-001 The list shows active storage locations with the default columns",
-    {
-      tag: ["@positive", "@TC-MOM113-001"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const sl = data.get("DS-MOM113-06");
+  test("TC-MOM189-001 The list shows active digi tags with every column", { tag: ["@positive", "@TC-MOM189-001"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    partial("Step 1: Equipment Digi Tag Template is not checked in the list: the UI has no such column (FSD 7.5 lists it, finding).");
+    const dt = data.get("DS-MOM189-04");
 
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await slPage.expectListColumns([...SL_LIST_COLUMNS]);
-        await slPage.expectStorageLocation(sl.value("Name"), {
-          Area: nameOf(data, "DS-MOM113-01"),
-          "SAP Reference": sl.value("SAP Reference"),
-          "SAP Status": sl.value("SAP Status"),
-          "Bin Managed": false,
-          Description: sl.value("Description"),
-          Remark: sl.value("Remark"),
-          Active: true,
-        });
-        await slPage.expectNotInList(nameOf(data, "DS-MOM113-07")); // hidden by the default filter
-
-        await attachScreenshot(page, testInfo, shot("TC-MOM113-001 List view"));
+    await test.step("Step 1", async () => {
+      await dtPage.open();
+      await dtPage.expectListColumns([...DTM_LIST_COLUMNS]);
+      await dtPage.expectDigiTag(dt.value("Shelf ID"), {
+        Name: dt.value("Name"),
+        Area: dt.value("Area"),
+        Description: dt.value("Description"),
+        Remark: dt.value("Remark"),
+        Active: true,
       });
-    },
-  );
+      await dtPage.expectNotInList(shelfOf(data, "DS-MOM189-05")); // hidden by the default filter
 
-  test(
-    "TC-MOM113-002 Inactive storage locations show with the Custom Filter Active = No",
-    {
-      tag: ["@positive", "@TC-MOM113-002"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const active = nameOf(data, "DS-MOM113-06");
-      const inactive = nameOf(data, "DS-MOM113-07");
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-001 List view"));
+    });
+  });
 
-      await test.step("Step 1", async () => {
-        await slPage.open();
-      });
-      await test.step("Step 2", async () => {
-        await slPage.showInactiveOnly(); // Custom Filter Active = FALSE (UI option text)
-        await slPage.expectStorageLocation(inactive, { Active: false });
-        await slPage.expectNotInList(active);
+  test("TC-MOM189-002 Inactive digi tags show with the Custom Filter Active = No", { tag: ["@positive", "@TC-MOM189-002"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    const active = shelfOf(data, "DS-MOM189-04");
+    const inactive = shelfOf(data, "DS-MOM189-05");
 
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-002 Step 2 List view"),
-        );
-      });
-    },
-  );
+    await test.step("Step 1", async () => {
+      await dtPage.open();
+    });
+    await test.step("Step 2", async () => {
+      await dtPage.showInactiveOnly(); // Custom Filter Active = FALSE (UI option text)
+      await dtPage.expectDigiTag(inactive, { Active: false });
+      await dtPage.expectNotInList(active);
 
-  test(
-    "TC-MOM113-005 The storage location page shows every field, and Active is read only",
-    {
-      tag: ["@positive", "@TC-MOM113-005"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      partial(
-        "Step 3 (Active read only on Edit) is not automated: Active has no input locator.",
-      );
-      const sl = data.get("DS-MOM113-06");
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-002 Step 2 List view"));
+    });
+  });
 
-      await test.step("Step 1", async () => {
-        await slPage.openDetail(sl.value("Name"));
-        await slPage.expectDetail({
-          name: sl.value("Name"),
-          area: nameOf(data, "DS-MOM113-01"),
-          sapReference: sl.value("SAP Reference"),
-          sapStatus: sl.value("SAP Status"),
-          description: sl.value("Description"),
-          remark: sl.value("Remark"),
-        });
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-005 Step 1 Detail view"),
-        );
-      });
+  test("TC-MOM189-003 The detail page shows every field, and Active is read only", { tag: ["@positive", "@TC-MOM189-003"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    partial("Step 3 (Active read only) is not automated: Active has no input locator. Active Yes on the detail view is not text and is not checked.");
+    const dt = dtInput(data, "DS-MOM189-04");
 
-      await test.step("Step 2", async () => {
-        await slPage.clickEdit();
-        await slPage.expectFormBinManaged(false); // Bin Managed No, read from the toggle
+    await test.step("Step 1", async () => {
+      await dtPage.openDetail(dt.shelfId);
+      await dtPage.expectDetail(dt); // template row: UI label "Digi Tag Template"
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-003 Step 1 Detail view"));
+    });
+    await test.step("Step 2", async () => {
+      await dtPage.clickEdit();
+      await dtPage.expectFormStillOpen(); // the Edit form is open
 
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-005 Step 2 Detail view (Edit)"),
-        );
-      });
-    },
-  );
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-003 Step 2 Detail view (Edit)"));
+    });
+  });
 
-  test(
-    "TC-MOM113-006 The list fails to load",
-    {
-      tag: ["@negative", "@TC-MOM113-006"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data: _noDataSets }, testInfo) => {
-      await failApi(page, SL_API, ["GET"]);
+  test("TC-MOM189-004 The list fails to load", { tag: ["@negative", "@TC-MOM189-004"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
+    await failApi(page, DTM_API, ["GET"]);
 
-      await test.step("Step 1", async () => {
-        await slPage.goto(slPage.path);
-        await slPage.expectLoadFailed(); // standard text, not the FSD FR-10 text
+    await test.step("Step 1", async () => {
+      await dtPage.goto(dtPage.path);
+      await dtPage.expectLoadFailed(); // standard text, not the FSD FR-10 text
 
-        await attachScreenshot(page, testInfo, shot("TC-MOM113-006 List view"));
-      });
-    },
-  );
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-004 List view"));
+    });
+  });
 
-  test(
-    "TC-MOM113-007 The storage location page fails to load",
-    {
-      tag: ["@negative", "@TC-MOM113-007"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await failApi(page, SL_API, ["GET"]);
-        await slPage.openDetailByColumn("Name", nameOf(data, "DS-MOM113-06"));
-        await slPage.expectLoadFailed(); // standard text, not the FSD FR-20 text
+  test("TC-MOM189-005 The detail page fails to load", { tag: ["@negative", "@TC-MOM189-005"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    await test.step("Step 1", async () => {
+      await dtPage.open();
+      await failApi(page, DTM_API, ["GET"]);
+      await dtPage.openDetailByColumn("Shelf ID", shelfOf(data, "DS-MOM189-04"));
+      await dtPage.expectLoadFailed(); // standard text, not the FSD FR-20 text
 
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-007 Detail view"),
-        );
-      });
-    },
-  );
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-005 Detail view"));
+    });
+  });
 
   // ---------- 9.2.2 Create ----------
 
-  test(
-    "TC-MOM113-008 Create a storage location with all fields and Bin Managed Yes",
-    {
-      tag: ["@positive", "@TC-MOM113-008"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      partial(
-        "Step 1 (Active Yes and read only on New) is not automated: Active has no input locator. Bin Managed off is checked.",
-      );
-      const sl = slInput(data, "DS-MOM113-28", { binManaged: undefined });
+  test("TC-MOM189-006 Create a digi tag with all fields", { tag: ["@positive", "@TC-MOM189-006"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    partial("Step 1 (Active Yes and read only on New) is not automated: Active has no input locator. Step 4: Equipment Digi Tag Template is not checked in the list: the UI has no such column (finding).");
+    const dt = dtInput(data, "DS-MOM189-17");
 
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await slPage.startCreate({});
-        await slPage.expectFormBinManaged(false);
-      });
-      await test.step("Step 2", async () => {
-        await slPage.fill(sl);
-      });
-      await test.step("Step 3", async () => {
-        await slPage.fill({ binManaged: true });
-      });
-      await test.step("Step 4", async () => {
-        await slPage.saveForm(sl.name);
-        await data.created("DS-MOM113-28");
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-008 Step 4 Detail view after Create"),
-        );
+    await test.step("Step 1", async () => {
+      await dtPage.open();
+      await dtPage.openCreatePage();
+    });
+    await test.step("Step 2", async () => {
+      await dtPage.fill(dt);
+    });
+    await test.step("Step 3", async () => {
+      await dtPage.saveForm(dt.shelfId);
+      await data.created("DS-MOM189-17");
+      await dtPage.expectDetail(dt);
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-006 Step 3 Detail view after Create"));
+    });
+    await test.step("Step 4", async () => {
+      await dtPage.open();
+      await dtPage.expectDigiTag(dt.shelfId, {
+        Name: dt.name,
+        Area: dt.area,
+        Description: dt.description,
+        Remark: dt.remark,
+        Active: true,
       });
 
-      await test.step("Step 5", async () => {
-        await slPage.open();
-        await slPage.expectStorageLocation(sl.name, {
-          Area: sl.area,
-          "SAP Reference": sl.sapReference,
-          "SAP Status": sl.sapStatus,
-          "Bin Managed": true,
-          Description: sl.description,
-          Remark: sl.remark,
-          Active: true,
-        });
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-006 Step 4 List view after Create"));
+    });
+  });
 
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-008 Step 5 List view after Create"),
-        );
-      });
-    },
-  );
+  test("TC-MOM189-007 Create a digi tag with the mandatory fields only", { tag: ["@positive", "@TC-MOM189-007"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    const dt = dtInput(data, "DS-MOM189-18");
 
-  test(
-    "TC-MOM113-009 Create with the mandatory fields only saves Bin Managed No",
-    {
-      tag: ["@positive", "@TC-MOM113-009"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const full = slInput(data, "DS-MOM113-28");
-      const sl: StorageLocation = { area: full.area, name: full.name }; // Bin Managed not touched
+    await test.step("Step 1-2", async () => {
+      await createDigiTag(data, "DS-MOM189-18", dt); // Description and Remark not touched
+      await dtPage.expectDetail({ ...dt, description: "", remark: "" });
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-007 Step 2 Detail view after Create"));
 
-      await test.step("Step 1-2", async () => {
-        await createSl(data, "DS-MOM113-28", sl);
-      });
+      await dtPage.open(); // Active Yes
+      await dtPage.expectDigiTag(dt.shelfId, { Active: true });
 
-      await test.step("Step 3", async () => {
-        await slPage.openDetail(sl.name);
-        await slPage.expectDetail({
-          ...sl,
-          sapReference: "",
-          sapStatus: "",
-          description: "",
-          remark: "",
-        });
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-009 Step 3 Detail view after Create"),
-        );
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-007 Step 2 List view after Create"));
+    });
+  });
 
-        await slPage.open();
-        await slPage.expectStorageLocation(sl.name, {
-          "Bin Managed": false,
-          Active: true,
-        });
-        await slPage.expectSavedBinManaged(sl.name, false); // leaves the Edit form open
+  test("TC-MOM189-008 Text at the exact maximum length is saved", { tag: ["@positive", "@TC-MOM189-008"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    const dt = dtInput(data, "DS-MOM189-19");
+    const length = lengths(dt);
+    // DS-MOM189-19 must be exactly at each limit, or the test proves nothing: Blocked, not Fail.
+    for (const [field, max] of Object.entries(DTM_MAX_LENGTH) as [TextLimit, number][]) {
+      requireData(length[field] === max, `DS-MOM189-19 ${field} has ${length[field]} characters, needs exactly ${max}.`);
+    }
 
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-009 Step 3 Detail view (Edit)"),
-        );
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-010 Mandatory fields empty or spaces only",
-    {
-      tag: ["@negative", "@TC-MOM113-010"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data: _noDataSets }, testInfo) => {
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await slPage.startCreate({ name: "   " }); // Area empty
-      });
-      await test.step("Step 2", async () => {
-        await slPage.trySave();
-
-        await slPage.expectFieldErrors(["area", "name"], STD_MESSAGES.required);
-        await slPage.expectFormStillOpen(); // nothing is saved
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-010 Detail view after Create refused"),
-        );
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-011 Text at the maximum length is saved",
-    {
-      tag: ["@positive", "@TC-MOM113-011"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const sl = slInput(data, "DS-MOM113-29");
-      const length = {
-        name: sl.name.length,
-        sapReference: (sl.sapReference ?? "").length,
-        sapStatus: (sl.sapStatus ?? "").length,
-        description: (sl.description ?? "").length,
-        remark: (sl.remark ?? "").length,
-      };
-      // DS-MOM113-29 must be exactly at each limit, or the test proves nothing: Blocked, not Fail.
-      for (const [field, max] of Object.entries(SL_MAX_LENGTH) as [
-        keyof typeof SL_MAX_LENGTH,
-        number,
-      ][]) {
-        requireData(
-          length[field] === max,
-          `DS-MOM113-29 ${field} has ${length[field]} characters, needs exactly ${max}.`,
-        );
-      }
-
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await slPage.startCreate(sl, { typeText: true });
-      });
-      await test.step("Step 2", async () => {
-        await slPage.saveForm(sl.name);
-        await data.created("DS-MOM113-29");
-        await slPage.expectDetail(sl);
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-011 Detail view after Create"),
-        );
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-013 The name is saved trimmed",
-    {
-      tag: ["@positive", "@TC-MOM113-013"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      variation("Name of DS-MOM113-28 typed with one space before and after.");
-      const sl = slInput(data, "DS-MOM113-28");
-
-      await test.step("Step 1-2", async () => {
-        await createSl(data, "DS-MOM113-28", { ...sl, name: ` ${sl.name} ` }); // H6 title = trimmed name
-        await slPage.openDetail(sl.name);
-        await slPage.expectDetail({ name: sl.name });
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-013 Detail view after Create"),
-        );
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-014 Duplicate name in the same area is refused, ignoring case, also against an inactive storage location",
-    {
-      tag: ["@negative", "@TC-MOM113-014"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      variation(
-        "Names of DS-MOM113-06 and DS-MOM113-07 typed in lower case; step 1 also with one space before and after.",
-      );
-      const area = nameOf(data, "DS-MOM113-01");
-      const activeName = nameOf(data, "DS-MOM113-06");
-      const inactiveName = nameOf(data, "DS-MOM113-07");
-      const active = activeName.toLowerCase();
-      const inactive = inactiveName.toLowerCase();
-
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await slPage.startCreate(
-          slInput(data, "DS-MOM113-28", { area, name: ` ${active} ` }),
-        );
-        await slPage.trySave();
-        await slPage.expectToast(duplicate(area, active, activeName)); // toast in the UI (FSD: modal)
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-014 Step 1 Detail view after Create refused"),
-        );
+    await test.step("Step 1-2", async () => {
+      await createDigiTag(data, "DS-MOM189-19", dt);
+    });
+    await test.step("Step 3", async () => {
+      await dtPage.openDetail(dt.shelfId);
+      await dtPage.expectDetail({
+        shelfId: dt.shelfId,
+        name: dt.name,
+        description: dt.description,
+        remark: dt.remark,
       });
 
-      await test.step("Step 2", async () => {
-        await slPage.fill({ name: inactive }); // same form
-        await slPage.trySave();
-        await slPage.expectToast(duplicate(area, inactive, inactiveName));
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-014 Step 2 Detail view after Create refused"),
-        );
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-008 Step 3 Detail view after Create"));
+    });
+  });
 
-        await slPage.open(); // nothing is saved (exact, case-sensitive match)
-        await slPage.expectNotInList(active, area);
-        await slPage.expectNotInList(inactive, area);
+  test("TC-MOM189-009 Mandatory fields empty or spaces only", { tag: ["@negative", "@TC-MOM189-009"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
+    await test.step("Step 1", async () => {
+      await dtPage.open();
+      await dtPage.startCreate({ shelfId: "   ", name: "   " }); // Area and template empty
+    });
+    await test.step("Step 2", async () => {
+      await dtPage.trySave();
+
+      await dtPage.expectFieldErrors(["shelfId", "name", "area", "template"], STD_MESSAGES.required);
+      await dtPage.expectFormStillOpen(); // nothing is saved
+
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-009 Detail view after Create refused"));
+    });
+  });
+
+  test("TC-MOM189-010 Text over the maximum length is refused under the field", { tag: ["@negative", "@TC-MOM189-010"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    const typed = dtInput(data, "DS-MOM189-20");
+    const length = lengths(typed);
+    // DS-MOM189-20 must be longer than each limit, or the test proves nothing: Blocked, not Fail.
+    for (const [field, max] of Object.entries(DTM_MAX_LENGTH) as [TextLimit, number][]) {
+      requireData(length[field] > max, `DS-MOM189-20 ${field} has ${length[field]} characters, needs more than ${max}.`);
+    }
+
+    await test.step("Step 1", async () => {
+      await dtPage.open();
+      await dtPage.startCreate(typed, { typeText: true });
+    });
+    await test.step("Step 2", async () => {
+      await dtPage.trySave();
+
+      await dtPage.expectFieldErrorsEach({
+        shelfId: maxLengthMessage(DTM_MAX_LENGTH.shelfId, length.shelfId),
+        name: maxLengthMessage(DTM_MAX_LENGTH.name, length.name),
+        description: maxLengthMessage(DTM_MAX_LENGTH.description, length.description),
+        remark: maxLengthMessage(DTM_MAX_LENGTH.remark, length.remark),
       });
-    },
-  );
+      await dtPage.expectFormStillOpen(); // nothing is saved
 
-  test(
-    "TC-MOM113-015 The same name is allowed in another area",
-    {
-      tag: ["@positive", "@TC-MOM113-015"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      partial(
-        "Step 2 (Quick Search by Name) is not automated: its DOM is not known yet. The two rows are checked in the full list.",
-      );
-      variation(
-        "DS-MOM113-28 created in area DS-MOM113-02 with the Name of DS-MOM113-06.",
-      );
-      const name = nameOf(data, "DS-MOM113-06");
-      const otherArea = nameOf(data, "DS-MOM113-02");
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-010 Detail view after Create refused"));
+    });
+  });
 
-      await test.step("Step 1", async () => {
-        await createSl(
-          data,
-          "DS-MOM113-28",
-          slInput(data, "DS-MOM113-28", { area: otherArea, name }),
-        );
-      });
+  test("TC-MOM189-012 Shelf ID and Name are saved trimmed", { tag: ["@positive", "@TC-MOM189-012"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    variation("Shelf ID and Name of DS-MOM189-18 typed with one space before and after.");
+    const dt = dtInput(data, "DS-MOM189-18");
 
-      await test.step("Step 2", async () => {
-        await slPage.open();
-        await slPage.expectInList(name, nameOf(data, "DS-MOM113-01"));
-        await slPage.expectInList(name, otherArea);
+    await test.step("Step 1-2", async () => {
+      await createDigiTag(data, "DS-MOM189-18", { ...dt, shelfId: ` ${dt.shelfId} `, name: ` ${dt.name} ` }); // H6 = trimmed Shelf ID
+      await dtPage.openDetail(dt.shelfId);
+      await dtPage.expectDetail({ shelfId: dt.shelfId, name: dt.name });
 
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-015 Step 2 List view after Create"),
-        );
-      });
-    },
-  );
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-012 Detail view after Create"));
+    });
+  });
 
-  test(
-    "TC-MOM113-016 The Area combobox shows active areas only",
-    {
-      tag: ["@positive", "@TC-MOM113-016"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await slPage.startCreate({});
-        await slPage.expectAreaOffered(nameOf(data, "DS-MOM113-01"), true);
-      });
-      await test.step("Step 2", async () => {
-        await slPage.expectAreaOffered(nameOf(data, "DS-MOM113-03"), false); // inactive
+  test("TC-MOM189-013 Duplicate Shelf ID in any area is refused, ignoring case, also against an inactive digi tag", { tag: ["@negative", "@TC-MOM189-013"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    variation("Shelf IDs of DS-MOM189-04 and DS-MOM189-05 typed in lower case; step 1 also with one space before and after. Area of DS-MOM189-18 replaced by DS-MOM189-02.");
+    const active = shelfOf(data, "DS-MOM189-04");
+    const inactive = shelfOf(data, "DS-MOM189-05");
 
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-016 Detail view (New)"),
-        );
-      });
-    },
-  );
+    await test.step("Step 1", async () => {
+      await dtPage.open();
+      await dtPage.startCreate(dtInput(data, "DS-MOM189-18", {
+        area: nameOf(data, "DS-MOM189-02"),
+        shelfId: ` ${active.toLowerCase()} `,
+      }));
+      await dtPage.trySave();
+      await dtPage.expectToast(duplicateShelf(active.toLowerCase(), active)); // toast in the UI (FSD: modal)
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-013 Step 1 Detail view after Create refused"));
+    });
+    await test.step("Step 2", async () => {
+      await dtPage.fill({ shelfId: inactive.toLowerCase() }); // same form
+      await dtPage.trySave();
+      await dtPage.expectToast(duplicateShelf(inactive.toLowerCase(), inactive));
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-013 Step 2 Detail view after Create refused"));
 
-  test(
-    "TC-MOM113-018 A selected area that is deleted before Save is refused",
-    {
-      tag: ["@negative", "@TC-MOM113-018"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const sl = slInput(data, "DS-MOM113-28", {
-        area: nameOf(data, "DS-MOM113-04"),
-      });
+      await dtPage.open(); // nothing is saved (exact, case-sensitive match)
+      await dtPage.expectNotInList(active.toLowerCase());
+      await dtPage.expectNotInList(inactive.toLowerCase());
+    });
+  });
 
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await slPage.startCreate(sl);
-      });
-      await test.step("Step 2", async () => {
-        await data.remove("DS-MOM113-04", await anotherUser(page)); // another user, by record number
-      });
-      await test.step("Step 3", async () => {
-        await slPage.trySave();
+  test("TC-MOM189-014 Two digi tags can have the same name", { tag: ["@positive", "@TC-MOM189-014"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    variation("Name of DS-MOM189-18 replaced by the Name of DS-MOM189-04.");
+    const name = nameOf(data, "DS-MOM189-04");
+    const dt = dtInput(data, "DS-MOM189-18", { name });
 
-        await slPage.expectFieldErrors(["area"], STD_MESSAGES.recordNotExist);
-        await slPage.expectFormStillOpen(); // nothing is saved
+    await test.step("Step 1", async () => {
+      await dtPage.open();
+      await dtPage.startCreate(dt);
+    });
+    await test.step("Step 2", async () => {
+      await dtPage.saveForm(dt.shelfId);
+      await data.created("DS-MOM189-18");
+    });
+    await test.step("Step 3", async () => {
+      await dtPage.open();
+      await dtPage.expectDigiTag(shelfOf(data, "DS-MOM189-04"), { Name: name });
+      await dtPage.expectDigiTag(dt.shelfId, { Name: name });
 
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-018 Detail view after Create refused"),
-        );
-      });
-    },
-  );
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-014 Step 3 List view after Create"));
+    });
+  });
 
-  test(
-    "TC-MOM113-019 Saving fails",
-    {
-      tag: ["@negative", "@TC-MOM113-019"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const sl = slInput(data, "DS-MOM113-28");
+  test("TC-MOM189-015 The Area combobox offers active areas only, and the template list offers Equipment Template only", { tag: ["@positive", "@TC-MOM189-015"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    await test.step("Step 1", async () => {
+      await dtPage.open();
+      await dtPage.openCreatePage();
+      await dtPage.expectAreaOptions(nameOf(data, "DS-MOM189-01"), nameOf(data, "DS-MOM189-03")); // 03 inactive
+    });
+    await test.step("Step 2", async () => {
+      await dtPage.expectTemplateOptions(); // exactly "Equipment Template"
 
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await slPage.startCreate(sl);
-      });
-      await test.step("Step 2", async () => {
-        const stop = await failApi(page, SL_API, ["POST", "PUT"]);
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-015 Detail view (New)"));
+    });
+  });
 
-        await slPage.trySave();
-        await slPage.expectMessage(SL_MESSAGES.saveFailed); // place of the message not in the FSD
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-019 Detail view after Create failed"),
-        );
+  test("TC-MOM189-017 Saving fails", { tag: ["@negative", "@TC-MOM189-017"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    const dt = dtInput(data, "DS-MOM189-18");
 
-        await stop();
-        await slPage.open();
-        await slPage.expectNotInList(sl.name); // nothing is saved
+    await test.step("Step 1", async () => {
+      await dtPage.open();
+      await dtPage.startCreate(dt);
+    });
+    await test.step("Step 2", async () => {
+      const stop = await failApi(page, DTM_API, ["POST", "PUT"]);
 
-        await attachScreenshot(page, testInfo, shot("TC-MOM113-019 List view"));
-      });
-    },
-  );
+      await dtPage.trySave();
+      await dtPage.expectMessage(DTM_MESSAGES.saveFailed); // place of the message not in the FSD
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-017 Detail view after Create failed"));
 
-  test(
-    "TC-MOM113-047 Text over the maximum length is refused under the field on Save",
-    {
-      tag: ["@negative", "@TC-MOM113-047"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const typed = slInput(data, "DS-MOM113-30");
-      const length = {
-        name: typed.name.length,
-        sapReference: (typed.sapReference ?? "").length,
-        sapStatus: (typed.sapStatus ?? "").length,
-        description: (typed.description ?? "").length,
-        remark: (typed.remark ?? "").length,
-      };
-      // DS-MOM113-30 must be longer than each limit, or the test proves nothing: Blocked, not Fail.
-      for (const [field, max] of Object.entries(SL_MAX_LENGTH) as [
-        keyof typeof SL_MAX_LENGTH,
-        number,
-      ][]) {
-        requireData(
-          length[field] > max,
-          `DS-MOM113-30 ${field} has ${length[field]} characters, needs more than ${max}.`,
-        );
-      }
+      await stop();
+      await dtPage.open();
+      await dtPage.expectNotInList(dt.shelfId); // nothing is saved
 
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await slPage.startCreate(typed, { typeText: true });
-        // No input limit (confirmed by QA, 03 Dec 2026): every typed character is kept.
-        await slPage.expectFormValues({
-          name: typed.name,
-          sapReference: typed.sapReference,
-          sapStatus: typed.sapStatus,
-          description: typed.description,
-          remark: typed.remark,
-        });
-      });
-      await test.step("Step 2", async () => {
-        await slPage.trySave();
-
-        await slPage.expectFieldErrorsEach({
-          name: maxLengthMessage(SL_MAX_LENGTH.name, length.name),
-          sapReference: maxLengthMessage(
-            SL_MAX_LENGTH.sapReference,
-            length.sapReference,
-          ),
-          sapStatus: maxLengthMessage(
-            SL_MAX_LENGTH.sapStatus,
-            length.sapStatus,
-          ),
-          description: maxLengthMessage(
-            SL_MAX_LENGTH.description,
-            length.description,
-          ),
-          remark: maxLengthMessage(SL_MAX_LENGTH.remark, length.remark),
-        });
-        await slPage.expectFormStillOpen(); // nothing is saved
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-047 Detail view after Create refused"),
-        );
-      });
-    },
-  );
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-017 List view"));
+    });
+  });
 
   // ---------- 9.2.3 Edit ----------
 
-  test(
-    "TC-MOM113-020 Edit name, SAP fields, description and remark",
-    {
-      tag: ["@positive", "@TC-MOM113-020"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      variation('" X" added to the Name of DS-MOM113-09 (FSD step 2).');
-      const old = nameOf(data, "DS-MOM113-09");
-      const changes = {
-        name: `${old} X`,
-        sapReference: "SAP-EDIT",
-        sapStatus: "BLOCKED",
-        description: "Moved zone",
-        remark: "Moved",
-      };
-
-      await test.step("Step 1-3", async () => {
-        await slPage.open();
-        await slPage.update(old, changes);
-      });
-
-      await test.step("Step 4", async () => {
-        await slPage.openDetail(changes.name);
-        await slPage.expectDetail(changes);
-        await slPage.open();
-        await slPage.expectStorageLocation(changes.name, { Active: true });
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-020 List view after Update"),
-        );
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-021 Change only the case of the own name is not a duplicate",
-    {
-      tag: ["@positive", "@TC-MOM113-021"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      variation("Name of DS-MOM113-09 typed in lower case.");
-      const name = nameOf(data, "DS-MOM113-09");
-      const lower = name.toLowerCase();
-
-      await test.step("Step 1-3", async () => {
-        await slPage.open();
-        await slPage.update(name, { name: lower }); // saved: the page opens with the lower-case H6 title
-        await slPage.expectDetail({ name: lower });
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-021 Detail view after Update"),
-        );
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-022 A storage location whose area became inactive can be saved when the area is not changed",
-    {
-      tag: ["@positive", "@TC-MOM113-022"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const name = nameOf(data, "DS-MOM113-08");
-      const area = nameOf(data, "DS-MOM113-03"); // inactive
-
-      await test.step("Step 1", async () => {
-        await slPage.openDetail(name);
-        await slPage.expectDetail({ area });
-      });
-      await test.step("Step 2", async () => {
-        await slPage.clickEdit(); // Area not changed
-        await slPage.fill({ remark: "Checked" });
-      });
-      await test.step("Step 3", async () => {
-        await slPage.saveForm(name);
-      });
-
-      await test.step("Step 4", async () => {
-        await slPage.openDetail(name);
-        await slPage.expectDetail({ area, remark: "Checked" });
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-022 Detail view after Update"),
-        );
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-023 A changed area that becomes inactive before Save is refused",
-    {
-      tag: ["@negative", "@TC-MOM113-023"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const name = nameOf(data, "DS-MOM113-09");
-
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await slPage.startEdit(name, undefined, {
-          area: nameOf(data, "DS-MOM113-04"),
-        });
-      });
-      await test.step("Step 2", async () => {
-        await data.deactivate("DS-MOM113-04", await anotherUser(page)); // another user
-      });
-      await test.step("Step 3", async () => {
-        await slPage.trySave();
-
-        await slPage.expectFieldErrors(["area"], STD_MESSAGES.inactiveRecord);
-        await slPage.expectFormStillOpen();
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-023 Detail view after Update refused"),
-        );
-
-        await slPage.open(); // nothing is saved
-        await slPage.expectInList(name, nameOf(data, "DS-MOM113-01"));
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-024 Change the area of a storage location in use",
-    {
-      tag: ["@positive", "@TC-MOM113-024"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      // Setup needs DS-MOM113-23 (Bin Masters): Blocked until that adapter exists.
-      partial(
-        "Step 4 (the bin still shows the rack) is not automated: no Bin Masters Page Object.",
-      );
-      const name = nameOf(data, "DS-MOM113-14");
-      const newArea = nameOf(data, "DS-MOM113-02");
-
-      await test.step("Step 1-2", async () => {
-        await slPage.open();
-        await slPage.update(name, { area: newArea });
-        await slPage.expectDetail({ area: newArea });
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-024 Step 2 Detail view after Update"),
-        );
-      });
-
-      await test.step("Step 3", async () => {
-        const rmPage = new RackMastersPage(page);
-        await rmPage.openDetail(nameOf(data, "DS-MOM113-22"));
-        await rmPage.expectDetail({
-          storageLocation: storageLocationOption(name, newArea),
-          area: newArea,
-        });
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-024 Step 3 Rack detail view"),
-        );
-      });
-
-      await test.step("Step 5", async () => {
-        const plPage = new ProductionLineMastersPage(page);
-        await plPage.openDetail(data.get("DS-MOM113-25").value("Code"));
-        await plPage.expectDetail({ storageLocation: name, area: newArea });
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-024 Step 5 Production line detail view"),
-        );
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-025 Change the area to one where the name exists",
-    {
-      tag: ["@negative", "@TC-MOM113-025"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const name = nameOf(data, "DS-MOM113-06"); // DS-MOM113-11 has the same name in DS-MOM113-02
-      const oldArea = nameOf(data, "DS-MOM113-01");
-      const newArea = nameOf(data, "DS-MOM113-02");
-
-      await test.step("Step 1-2", async () => {
-        await slPage.open();
-        await slPage.startEdit(name, oldArea, { area: newArea });
-      });
-      await test.step("Step 3", async () => {
-        await slPage.trySave();
-        await slPage.expectToast(duplicate(newArea, name));
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-025 Detail view after Update refused"),
-        );
-
-        await slPage.open(); // nothing is saved
-        await slPage.expectInList(name, oldArea);
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-026 Save a storage location that another user deleted",
-    {
-      tag: ["@negative", "@TC-MOM113-026"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const name = nameOf(data, "DS-MOM113-10");
-
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await slPage.startEdit(name, undefined, {});
-      });
-      await test.step("Step 2", async () => {
-        await data.remove("DS-MOM113-10", await anotherUser(page)); // another user
-      });
-
-      await test.step("Step 3", async () => {
-        await slPage.fill({ remark: "By tester" });
-        await slPage.trySave();
-        await slPage.expectDialogWithTitle(
-          STD_DIALOGS.deleted.title,
-          STD_DIALOGS.deleted.text,
-        );
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-026 Step 3 Detail view after Update refused"),
-        );
-      });
-
-      await test.step("Step 4", async () => {
-        await slPage.confirmDialog("Back to List");
-        await slPage.expectTableLoaded();
-        await slPage.expectNotInList(name);
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-026 Step 4 List view"),
-        );
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-027 Save a storage location that another user changed after it was opened",
-    {
-      tag: ["@negative", "@TC-MOM113-027"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const name = nameOf(data, "DS-MOM113-10");
-
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await slPage.startEdit(name, undefined, {});
-      });
-
-      await test.step("Step 2", async () => {
-        const other = new StorageLocationsPage(await anotherUser(page));
-        await other.open();
-        await other.update(name, { description: "By B" });
-      });
-
-      await test.step("Step 3", async () => {
-        await slPage.fill({ remark: "By tester" });
-        await slPage.trySave();
-        await slPage.expectDialogWithTitle(
-          STD_DIALOGS.outdated.title,
-          STD_DIALOGS.outdated.text,
-        );
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-027 Step 3 Detail view after Update refused"),
-        );
-      });
-
-      await test.step("Step 4", async () => {
-        await slPage.confirmDialog("Reload");
-        await slPage.expectFormStillOpen(); // stays in edit mode
-        await slPage.expectFormValues({ description: "By B", remark: "" }); // own change dropped
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-027 Step 4 Detail view"),
-        );
-      });
-    },
-  );
-
-  // ---------- 9.2.4 Bin Managed ----------
-
-  test(
-    "TC-MOM113-028 Bin Managed can be changed when the racks have only inactive bins",
-    {
-      tag: ["@positive", "@TC-MOM113-028"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      // Setup needs DS-MOM113-19 (Bin Masters): Blocked until that adapter exists.
-      const name = nameOf(data, "DS-MOM113-12");
-
-      await test.step("Step 1-3", async () => {
-        await slPage.open();
-        await slPage.update(name, { binManaged: false });
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-028 Step 3 Detail view after Update"),
-        );
-      });
-
-      await test.step("Step 4", async () => {
-        await slPage.expectSavedBinManaged(name, false);
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-028 Step 4 Detail view (Edit)"),
-        );
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-029 Bin Managed cannot be changed while an active bin sits on an inactive rack, but other fields can",
-    {
-      tag: ["@negative", "@TC-MOM113-029"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      // Setup needs DS-MOM113-21 (Bin Masters): Blocked until that adapter exists.
-      const name = nameOf(data, "DS-MOM113-13");
-
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await slPage.startEdit(name, undefined, {});
-      });
-      await test.step("Step 2", async () => {
-        await slPage.fill({ binManaged: false });
-        await slPage.trySave();
-        await slPage.expectMessage(SL_MESSAGES.binManagedLocked(name)); // place not in the FSD
-        await slPage.expectFormStillOpen(); // nothing is saved
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-029 Step 2 Detail view after Update refused"),
-        );
-      });
-
-      await test.step("Step 3", async () => {
-        await slPage.fill({ binManaged: true, remark: "Checked" });
-        await slPage.saveForm(name);
-        await slPage.expectDetail({ remark: "Checked" });
-        await slPage.expectSavedBinManaged(name, true); // Bin Managed stayed Yes
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-029 Step 3 Detail view (Edit)"),
-        );
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-030 Bin Managed can be set on and off when the storage location has no bin",
-    {
-      tag: ["@positive", "@TC-MOM113-030"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const name = nameOf(data, "DS-MOM113-09");
-
-      await test.step("Step 1", async () => {
-        await slPage.open();
-        await slPage.update(name, { binManaged: true });
-        await slPage.expectSavedBinManaged(name, true); // leaves the Edit form open
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-030 Step 1 Detail view (Edit)"),
-        );
-      });
-
-      await test.step("Step 2", async () => {
-        await slPage.fill({ binManaged: false }); // Edit form already open
-        await slPage.saveForm(name);
-        await slPage.expectSavedBinManaged(name, false);
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-030 Step 2 Detail view (Edit)"),
-        );
-      });
-    },
-  );
-
-  // ---------- 9.2.5 Active and Child Records ----------
-
-  test(
-    "TC-MOM113-031 An inactive storage location cannot be selected in other menus, and existing records keep it",
-    {
-      tag: ["@positive", "@TC-MOM113-031"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      partial(
-        "Steps 3 and 4 (another user sets it active, then it is offered) are not automated: the data provider has no activate function yet.",
-      );
-      const name = nameOf(data, "DS-MOM113-07"); // inactive
-      const rmPage = new RackMastersPage(page);
-
-      await test.step("Step 1", async () => {
-        await rmPage.open();
-        await rmPage.openCreatePage();
-        await rmPage.expectStorageLocationOptions(name, [], name); // not offered
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-031 Step 1 Rack detail view (New)"),
-        );
-      });
-
-      await test.step("Step 2", async () => {
-        await rmPage.openDetail(nameOf(data, "DS-MOM113-24"));
-        await rmPage.expectDetail({
-          storageLocation: storageLocationOption(
-            name,
-            nameOf(data, "DS-MOM113-01"),
-          ),
-        });
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-031 Step 2 Rack detail view"),
-        );
-      });
-    },
-  );
-
-  // ---------- 9.2.6 Delete ----------
-
-  test(
-    "TC-MOM113-032 Delete an unused storage location from its page",
-    {
-      tag: ["@positive", "@TC-MOM113-032"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const name = nameOf(data, "DS-MOM113-09");
-
-      await test.step("Step 1-3", async () => {
-        await slPage.deleteFromDetail(name); // checks "Delete 1 Record?"
-        data.removedByTest("DS-MOM113-09");
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-032 Step 3 List view after Delete"),
-        );
-      });
-
-      await test.step("Step 4", async () => {
-        await slPage.showInactiveOnly(); // deleted, not set inactive
-        await slPage.expectNotInList(name);
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-032 Step 4 List view after Delete"),
-        );
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-033 Delete several unused storage locations from the list",
-    {
-      tag: ["@positive", "@TC-MOM113-033"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      partial(
-        "Step 1 (Delete not enabled with no row ticked) is not automated: its disabled state is not confirmed with FE.",
-      );
-      const sets = ["DS-MOM113-09", "DS-MOM113-10"];
-
-      await test.step("Step 2-4", async () => {
-        await slPage.open();
-        await slPage.delete(sets.map((ds) => nameOf(data, ds))); // checks "Delete 2 Records?"
-        for (const ds of sets) data.removedByTest(ds);
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-033 List view after Delete"),
-        );
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-034 Cancel the delete confirmation",
-    {
-      tag: ["@positive", "@TC-MOM113-034"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      await test.step("Step 1-3", async () => {
-        await slPage.open();
-        await slPage.cancelDelete(
-          ["DS-MOM113-09", "DS-MOM113-10"].map((ds) => nameOf(data, ds)),
-        );
-
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-034 List view after Cancel Delete"),
-        );
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-035 A storage location with an inactive rack cannot be deleted from its page",
-    {
-      tag: ["@negative", "@TC-MOM113-035"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      // Setup needs DS-MOM113-21 (Bin Masters): Blocked until that adapter exists.
-      const name = nameOf(data, "DS-MOM113-13");
-
-      await test.step("Step 1-2", async () => {
-        await slPage.tryDeleteFromDetail(name);
-        await slPage.expectToast(STD_MESSAGES.deleteInUse);
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-035 Detail view after Delete refused"),
-        );
-
-        await slPage.open(); // nothing is deleted
-        await slPage.expectInList(name);
-      });
-    },
-  );
-
-  test(
-    "TC-MOM113-036 A storage location used only by a production line or an equipment transaction cannot be deleted",
-    {
-      tag: ["@negative", "@TC-MOM113-036"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      // Setup needs DS-MOM113-27 (Equipment Transactions): Blocked until that adapter exists.
-      for (const [i, ds] of [
-        "DS-MOM113-15",
-        "DS-MOM113-16",
-        "DS-MOM113-17",
-      ].entries()) {
-        await test.step(`Step ${i + 1}`, async () => {
-          const name = nameOf(data, ds);
-          await slPage.tryDeleteFromDetail(name);
-          await slPage.expectToast(STD_MESSAGES.deleteInUse);
-          await attachScreenshot(
-            page,
-            testInfo,
-            shot(
-              `TC-MOM113-036 Step ${i + 1} Detail view after Delete refused`,
-            ),
-          );
-          await slPage.open();
-          await slPage.expectInList(name);
-        });
+  test("TC-MOM189-018 Edit every editable field", { tag: ["@positive", "@TC-MOM189-018"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    variation("\"-X\" added to the Shelf ID and \" X\" to the Name of DS-MOM189-07 (FSD step 2).");
+    const old = dtInput(data, "DS-MOM189-07");
+    const changes: Partial<DigiTagMaster> = {
+      shelfId: `${old.shelfId}-X`,
+      name: `${old.name} X`,
+      area: nameOf(data, "DS-MOM189-02"),
+      description: "Rack Q",
+      remark: "Moved",
+    };
+
+    await test.step("Step 1-3", async () => {
+      await dtPage.open();
+      await dtPage.update(old.shelfId, changes);
+    });
+    await test.step("Step 4", async () => {
+      await dtPage.openDetail(changes.shelfId!);
+      await dtPage.expectDetail({ ...changes, template: old.template });
+
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-018 Detail view after Update"));
+    });
+  });
+
+  test("TC-MOM189-019 Change only the case of the digi tag's own Shelf ID", { tag: ["@positive", "@TC-MOM189-019"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    variation("Shelf ID of DS-MOM189-07 typed in lower case.");
+    const shelf = shelfOf(data, "DS-MOM189-07");
+    const lower = shelf.toLowerCase();
+
+    await test.step("Step 1-2", async () => {
+      await dtPage.open();
+      await dtPage.startEdit(shelf, { shelfId: lower });
+    });
+    await test.step("Step 3", async () => {
+      await dtPage.saveForm(lower);
+      await dtPage.expectDetail({ shelfId: lower });
+
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-019 Detail view after Update"));
+    });
+  });
+
+  test("TC-MOM189-020 Change the Shelf ID to one that another digi tag has", { tag: ["@negative", "@TC-MOM189-020"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    variation("Shelf ID of DS-MOM189-04 typed in lower case.");
+    const shelf = shelfOf(data, "DS-MOM189-07");
+    const taken = shelfOf(data, "DS-MOM189-04");
+
+    await test.step("Step 1-2", async () => {
+      await dtPage.open();
+      await dtPage.startEdit(shelf, { shelfId: taken.toLowerCase() });
+    });
+    await test.step("Step 3", async () => {
+      await dtPage.trySave();
+      await dtPage.expectToast(duplicateShelf(taken.toLowerCase(), taken));
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-020 Detail view after Update refused"));
+
+      await dtPage.open(); // nothing is saved
+      await dtPage.expectInList(shelf);
+    });
+  });
+
+  test("TC-MOM189-021 A digi tag whose area became inactive can be saved when the area is not changed", { tag: ["@positive", "@TC-MOM189-021"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    const shelf = shelfOf(data, "DS-MOM189-06");
+    const area = nameOf(data, "DS-MOM189-03");
+
+    await test.step("Step 1", async () => {
+      await dtPage.openDetail(shelf);
+      await dtPage.expectDetail({ area });
+    });
+    await test.step("Step 2", async () => {
+      await dtPage.clickEdit(); // Area not changed
+      await dtPage.fill({ remark: "Checked" });
+    });
+    await test.step("Step 3", async () => {
+      await dtPage.saveForm(shelf);
+    });
+    await test.step("Step 4", async () => {
+      await dtPage.openDetail(shelf);
+      await dtPage.expectDetail({ area, remark: "Checked" });
+
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-021 Detail view after Update"));
+    });
+  });
+
+  test("TC-MOM189-023 Save a digi tag that another user deleted", { tag: ["@negative", "@TC-MOM189-023"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+    const shelf = shelfOf(data, "DS-MOM189-08");
+
+    await test.step("Step 1", async () => {
+      await dtPage.open();
+      await dtPage.startEdit(shelf, {});
+    });
+    await test.step("Step 2", async () => {
+      await data.remove("DS-MOM189-08", await asUser(OTHER_USER)); // another user (own login), by record number
+    });
+    await test.step("Step 3", async () => {
+      await dtPage.fill({ remark: "By tester" });
+      await dtPage.trySave();
+      await dtPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-023 Step 3 Detail view after Update refused"));
+    });
+    await test.step("Step 4", async () => {
+      await dtPage.confirmDialog("Back to List");
+      await dtPage.expectTableLoaded();
+      await dtPage.expectNotInList(shelf);
+
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-023 Step 4 List view"));
+    });
+  });
+
+  test("TC-MOM189-024 Save a digi tag that another user changed after it was opened", { tag: ["@negative", "@TC-MOM189-024"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+    const otherName = fullNameOf(OTHER_USER);
+    if (!otherName) {
+      partial(`Step 3 ({User} is the other user) is not checked: ${OTHER_USER.toUpperCase()}_FULL_NAME is not set.`);
+    }
+    const shelf = shelfOf(data, "DS-MOM189-07");
+
+    await test.step("Step 1", async () => {
+      await dtPage.open();
+      await dtPage.startEdit(shelf, {});
+    });
+    await test.step("Step 2", async () => {
+      const other = new DigiTagMastersPage(await asUser(OTHER_USER)); // another user changes Description
+      await other.open();
+      await other.update(shelf, { description: "By B" });
+    });
+    await test.step("Step 3", async () => {
+      await dtPage.fill({ remark: "By tester" });
+      await dtPage.trySave();
+      await dtPage.expectDialogWithTitle(STD_DIALOGS.outdated.title, STD_DIALOGS.outdated.text);
+      if (otherName) {
+        // "This record was changed by {User} on {Date Time} ..." — {User} = the other user.
+        await dtPage.expectDialogWithTitle(STD_DIALOGS.outdated.title, [`This record was changed by ${otherName} on`]);
       }
-    },
-  );
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-024 Step 3 Detail view after Update refused"));
+    });
+    await test.step("Step 4", async () => {
+      await dtPage.confirmDialog("Reload");
+      await dtPage.expectFormStillOpen(); // stays in edit mode
+      await dtPage.expectFormValues({ description: "By B", remark: data.get("DS-MOM189-07").value("Remark") }); // own change dropped
 
-  test(
-    "TC-MOM113-037 Delete from the list is all or none",
-    {
-      tag: ["@negative", "@TC-MOM113-037"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      // Setup needs DS-MOM113-21 (Bin Masters): Blocked until that adapter exists.
-      const names = ["DS-MOM113-09", "DS-MOM113-13"].map((ds) =>
-        nameOf(data, ds),
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-024 Step 4 Detail view"));
+    });
+  });
+
+  test("TC-MOM189-025 A changed Shelf ID shows in the bin that uses the digi tag", { tag: ["@positive", "@TC-MOM189-025"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    variation("\"-N\" added to the Shelf ID of DS-MOM189-11 (FSD step 1).");
+    const shelf = shelfOf(data, "DS-MOM189-11");
+    const newShelf = `${shelf}-N`;
+
+    await test.step("Step 1", async () => {
+      await dtPage.open();
+      await dtPage.startEdit(shelf, { shelfId: newShelf });
+    });
+    await test.step("Step 2", async () => {
+      await dtPage.saveForm(newShelf);
+    });
+    await test.step("Step 3", async () => {
+      const bmPage = new BinMastersPage(page);
+      await bmPage.openDetail(nameOf(data, "DS-MOM189-16"));
+      await bmPage.expectDetail({ digiTag: digiTagOption(newShelf, nameOf(data, "DS-MOM189-11")) });
+
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-025 Step 3 Bin Masters detail view"));
+    });
+  });
+
+  // ---------- 9.2.4 Active ----------
+
+  test("TC-MOM189-026 An inactive digi tag cannot be selected in Bin Masters, and the bin that uses it keeps it", { tag: ["@positive", "@TC-MOM189-026"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    const bmPage = new BinMastersPage(page);
+
+    await test.step("Step 1", async () => {
+      await bmPage.open();
+      await bmPage.openCreatePage();
+    });
+    await test.step("Step 2", async () => {
+      await bmPage.fill({ rack: rackOption(nameOf(data, "DS-MOM189-13"), nameOf(data, "DS-MOM189-12")) }); // "{Rack} - {Storage Location}"
+    });
+    await test.step("Step 3", async () => {
+      await bmPage.expectDigiTagOptions(
+        shelfOf(data, "DS-MOM189-04"),
+        [dtOpt(data, "DS-MOM189-04")],
+        shelfOf(data, "DS-MOM189-05"), // inactive
       );
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-026 Step 3 Bin Masters detail view (New)"));
+    });
+    await test.step("Step 4", async () => {
+      await bmPage.openDetail(nameOf(data, "DS-MOM189-15"));
+      await bmPage.expectDetail({ digiTag: dtOpt(data, "DS-MOM189-05") });
 
-      await test.step("Step 1-2", async () => {
-        await slPage.open();
-        await slPage.tryDelete(names);
-        await slPage.expectToast(STD_MESSAGES.deleteInUseList);
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-037 List view after Delete refused"),
-        );
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-026 Step 4 Bin Masters detail view"));
+    });
+  });
 
-        await slPage.open(); // nothing is deleted
-        for (const name of names) await slPage.expectInList(name);
-      });
-    },
-  );
+  // ---------- 9.2.5 Delete ----------
 
-  test(
-    "TC-MOM113-038 Delete from the list a storage location that another user deleted",
-    {
-      tag: ["@negative", "@TC-MOM113-038"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      partial(
-        "The modal button that closes Record Deleted is not known: the list is reloaded by the script, so the automatic list refresh is not checked.",
-      );
-      const gone = nameOf(data, "DS-MOM113-09");
-      const kept = nameOf(data, "DS-MOM113-10");
+  test("TC-MOM189-027 Delete an unused digi tag from its page", { tag: ["@positive", "@TC-MOM189-027"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    const shelf = shelfOf(data, "DS-MOM189-08");
 
-      await test.step("Step 1", async () => {
-        await slPage.open();
-      });
-      await test.step("Step 2", async () => {
-        await data.remove("DS-MOM113-09", await anotherUser(page)); // another user
-      });
+    await test.step("Step 1", async () => {
+      await dtPage.openDetail(shelf);
+    });
+    await test.step("Step 2", async () => {
+      await dtPage.askDeleteFromDetail(); // checks "Delete 1 Record?"
+    });
+    await test.step("Step 3", async () => {
+      await dtPage.confirmDialog("Delete");
+      await dtPage.open();
+      await dtPage.expectNotInList(shelf);
+      data.removedByTest("DS-MOM189-08");
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-027 Step 3 List view after Delete"));
+    });
+    await test.step("Step 4", async () => {
+      await dtPage.showInactiveOnly(); // deleted, not set inactive
+      await dtPage.expectNotInList(shelf);
 
-      await test.step("Step 3-4", async () => {
-        await slPage.tryDelete([gone, kept]);
-        await slPage.expectDialogWithTitle(
-          STD_DIALOGS.deleted.title,
-          STD_DIALOGS.deleted.text,
-        );
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-038 Step 4 List view after Delete refused"),
-        );
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-027 Step 4 List view after Delete"));
+    });
+  });
 
-        await slPage.open();
-        await slPage.expectNotInList(gone);
-        await slPage.expectInList(kept); // all or none: nothing is deleted
+  test("TC-MOM189-028 Delete an unused digi tag from the list", { tag: ["@positive", "@TC-MOM189-028"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    const shelf = shelfOf(data, "DS-MOM189-08");
 
-        await attachScreenshot(page, testInfo, shot("TC-MOM113-038 List view"));
-      });
-    },
-  );
+    await test.step("Step 1-2", async () => {
+      await dtPage.open();
+      await dtPage.delete([shelf]); // checks "Delete 1 Record?"
+      data.removedByTest("DS-MOM189-08");
 
-  test(
-    "TC-MOM113-039 Delete fails",
-    {
-      tag: ["@negative", "@TC-MOM113-039"],
-      annotation: { type: "tc-version", description: "1" },
-    },
-    async ({ page, data }, testInfo) => {
-      const name = nameOf(data, "DS-MOM113-09");
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-028 List view after Delete"));
+    });
+  });
 
-      await test.step("Step 1", async () => {
-        await slPage.openDetail(name);
-      });
-      await test.step("Step 2", async () => {
-        // Delete may be sent as DELETE or as POST (several ids): fail both.
-        const stop = await failApi(page, SL_API, ["DELETE", "POST"]);
-        await slPage.clickDetailDelete();
-        await slPage.confirmDialog("Delete");
-        await slPage.expectMessage(SL_MESSAGES.saveFailed);
-        await attachScreenshot(
-          page,
-          testInfo,
-          shot("TC-MOM113-039 Detail view after Delete failed"),
-        );
+  test("TC-MOM189-029 Cancel the delete confirmation", { tag: ["@positive", "@TC-MOM189-029"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    const shelf = shelfOf(data, "DS-MOM189-08");
 
-        await stop();
-        await slPage.open();
-        await slPage.expectInList(name); // nothing is deleted
+    await test.step("Step 1", async () => {
+      await dtPage.openDetail(shelf);
+    });
+    await test.step("Step 2", async () => {
+      await dtPage.askDeleteFromDetail();
+    });
+    await test.step("Step 3", async () => {
+      await dtPage.confirmDialog("Cancel");
+      await dtPage.open();
+      await dtPage.expectInList(shelf);
 
-        await attachScreenshot(page, testInfo, shot("TC-MOM113-039 List view"));
-      });
-    },
-  );
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-029 List view after Cancel Delete"));
+    });
+  });
+
+  test("TC-MOM189-031 A digi tag used by an inactive bin cannot be deleted", { tag: ["@negative", "@TC-MOM189-031"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    const shelf = shelfOf(data, "DS-MOM189-10");
+
+    await test.step("Step 1", async () => {
+      await dtPage.openDetail(shelf);
+    });
+    await test.step("Step 2", async () => {
+      await dtPage.askDeleteFromDetail();
+      await dtPage.confirmDialog("Delete");
+      await dtPage.expectToast(STD_MESSAGES.deleteInUse); // used by inactive bin DS-MOM189-14
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-031 Detail view after Delete refused"));
+
+      await dtPage.open();
+      await dtPage.expectInList(shelf); // nothing is deleted
+    });
+  });
+
+  test("TC-MOM189-032 Delete a digi tag that another user deleted", { tag: ["@negative", "@TC-MOM189-032"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+    const shelf = shelfOf(data, "DS-MOM189-08");
+
+    await test.step("Step 1", async () => {
+      await dtPage.openDetail(shelf);
+    });
+    await test.step("Step 2", async () => {
+      await data.remove("DS-MOM189-08", await asUser(OTHER_USER)); // another user (own login), by record number
+    });
+    await test.step("Step 3", async () => {
+      await dtPage.askDeleteFromDetail();
+      await dtPage.confirmDialog("Delete");
+      await dtPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-032 Step 3 Detail view after Delete refused"));
+    });
+    await test.step("Step 4", async () => {
+      await dtPage.confirmDialog("Back to List");
+      await dtPage.expectTableLoaded();
+      await dtPage.expectNotInList(shelf);
+
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-032 Step 4 List view"));
+    });
+  });
+
+  test("TC-MOM189-033 Delete fails", { tag: ["@negative", "@TC-MOM189-033"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    const shelf = shelfOf(data, "DS-MOM189-08");
+
+    await test.step("Step 1", async () => {
+      await dtPage.openDetail(shelf);
+    });
+    await test.step("Step 2", async () => {
+      // Delete may be sent as DELETE or as POST (several ids): fail both.
+      const stop = await failApi(page, DTM_API, ["DELETE", "POST"]);
+      await dtPage.askDeleteFromDetail();
+      await dtPage.confirmDialog("Delete");
+      await dtPage.expectMessage(DTM_MESSAGES.saveFailed);
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-033 Detail view after Delete failed"));
+
+      await stop();
+      await dtPage.open();
+      await dtPage.expectInList(shelf); // nothing is deleted
+
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-033 List view"));
+    });
+  });
+
+  // ---------- 9.2.6 Authorization ----------
+  // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
+
+  test("TC-MOM189-034 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM189-034"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+    const home = homePathOf("noread");
+    requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
+
+    await test.step("Control: a user with Read sees the menu", async () => {
+      await dtPage.open();
+      await new AccessPage(page).expectMenuShown(dtMenu(), true);
+    });
+
+    await test.step("Step 1", async () => {
+      const noReadPage = await asUser("noread"); // no Read on Digi Tag Masters
+      await noReadPage.goto(home);
+      await new AccessPage(noReadPage).expectMenuShown(dtMenu(), false);
+
+      await attachScreenshot(noReadPage, testInfo, shot("TC-MOM189-034 Step 1 Burger menu without Read"));
+    });
+  });
+
+  test("TC-MOM189-035 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM189-035"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+    partial(LIST_DELETE_PARTIAL);
+    partial("Step 2 (Save not shown) is not checked separately: Save shows only in edit mode, which needs Edit (checked hidden).");
+    const shelf = shelfOf(data, "DS-MOM189-04");
+    const admin = new AccessPage(page);
+
+    await test.step("Control: a user with every action sees the buttons", async () => {
+      await dtPage.open();
+      await admin.expectNewAction(true);
+      await admin.expectListDeleteAction(true, "Shelf ID", shelf);
+      await dtPage.openDetail(shelf);
+      await admin.expectEditAction(true);
+      await admin.expectDetailDeleteAction(true);
+    });
+
+    const readOnlyPage = await asUser("readonly");
+    const readOnlyDt = new DigiTagMastersPage(readOnlyPage);
+    const readOnly = new AccessPage(readOnlyPage);
+
+    await test.step("Step 1", async () => {
+      await readOnlyDt.open();
+      await readOnly.expectNewAction(false);
+      await readOnly.expectListDeleteAction(false, "Shelf ID", shelf);
+
+      await attachScreenshot(readOnlyPage, testInfo, shot("TC-MOM189-035 Step 1 List view (Read only)"));
+    });
+
+    await test.step("Step 2", async () => {
+      await readOnlyDt.openDetail(shelf);
+      await readOnly.expectEditAction(false);
+      await readOnly.expectDetailDeleteAction(false);
+
+      await attachScreenshot(readOnlyPage, testInfo, shot("TC-MOM189-035 Step 2 Detail view (Read only)"));
+    });
+  });
+
+  // ---------- 9.2.7 Changes Seen by Other Menus ----------
+
+  test("TC-MOM189-039 Change the area of a digi tag that a bin uses", { tag: ["@positive", "@TC-MOM189-039"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    const shelf = shelfOf(data, "DS-MOM189-11");
+    const newArea = nameOf(data, "DS-MOM189-02");
+    const bmPage = new BinMastersPage(page);
+
+    await test.step("Step 1", async () => {
+      await dtPage.open();
+      await dtPage.update(shelf, { area: newArea }); // not refused (confirmed 04 Dec 2026)
+      await dtPage.expectDetail({ area: newArea });
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-039 Step 1 Detail view after Update"));
+    });
+    await test.step("Step 2", async () => {
+      await bmPage.openDetail(nameOf(data, "DS-MOM189-16"));
+      await bmPage.clickEdit(); // Rack and Digi Tag not changed
+      await bmPage.fill({ remark: "Checked" });
+    });
+    await test.step("Step 3", async () => {
+      await bmPage.trySave();
+      await bmPage.expectMessage(BM_MESSAGES.digiTagArea(
+        [dtOpt(data, "DS-MOM189-11"), shelf], // option text or Shelf ID (not confirmed)
+        newArea,
+        nameOf(data, "DS-MOM189-13"),
+        nameOf(data, "DS-MOM189-01"),
+      ));
+      await bmPage.expectFormStillOpen(); // nothing is saved
+
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-039 Step 3 Bin Masters detail view after Update refused"));
+    });
+  });
 });

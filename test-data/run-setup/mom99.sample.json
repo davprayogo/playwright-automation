@@ -12,20 +12,39 @@
         "Factory",
         "Name"
       ]
+    },
+    "DS-MOM98-03": {
+      "menu": "Area Masters",
+      "role": "setup",
+      "state": "active",
+      "identityKey": [
+        "Factory",
+        "Name"
+      ],
+      "dependsOn": {
+        "DS-MOM98-01": "Name"
+      }
     }
   },
   "testCases": {
-    "TC-MOM98-016": {
+    "TC-MOM98-038": {
       "data": {
         "DS-MOM98-01": {
           "source": "dummy",
           "values": {
-            "Factory": "FRNFSR1",
-            "Name": "AREA RNFSR1",
+            "Factory": "F0DC408",
+            "Name": "AREA 0DC408",
             "Floor": "1",
             "Division": "SMT",
-            "Description": "Line RNFSR1",
+            "Description": "Line 0DC408",
             "Remark": "Main"
+          }
+        },
+        "DS-MOM98-03": {
+          "source": "dummy",
+          "values": {
+            "Factory": "G0DC408",
+            "Name": "AREA 0DC408"
           }
         }
       }

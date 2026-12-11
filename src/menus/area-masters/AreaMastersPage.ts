@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { BasePage, type DetailFieldMap } from "@core/BasePage";
+import type { MenuRef } from "@core/AccessPage";
 import { deleteConfirmMessage, duplicateRecordMessage } from "@core/constants";
 import type { AreaMaster } from "./area-master.data";
 
@@ -17,6 +18,11 @@ export const AM_MAX_LENGTH: Record<AreaField, number> = {
   description: 255,
   remark: 255,
 };
+
+const AM_PATH = "/master-data/plant-structures/area-masters";
+
+/** This menu in the burger menu (FSD Section 7.4: Master Data > Plant Structures > Area Masters). */
+export const AM_MENU: MenuRef = { group: "Plant Structures", path: AM_PATH };
 
 /** Field shown as the detail view H6 title — it has no label/value row. */
 const DETAIL_TITLE_FIELD = "name" as const;
@@ -50,6 +56,7 @@ const DETAIL_FIELDS: DetailFieldMap<AreaMaster> = {
  * (modal, STD_DIALOGS), delete confirmation (deleteConfirmMessage — replaces the FR-80
  * "Delete {N} areas?" / "Delete area {Name}?" texts), list / area page load failed
  * (BasePage.expectLoadFailed — replaces the FR-10 / FR-20 texts).
+ * Menu and button visibility (authorization): @core/AccessPage, not this Page.
  */
 export const AM_MESSAGES = {
   /** FR-30, FR-60, FR-80, Section 8.3 check 8. Place on the page not in the FSD (rules 10.3). */
@@ -58,7 +65,7 @@ export const AM_MESSAGES = {
 } as const;
 
 export class AreaMastersPage extends BasePage {
-  readonly path = "/master-data/plant-structures/area-masters";
+  readonly path = AM_PATH;
 
   // Rule: {prefix-menu}-{field-name}-input  (Area Masters -> "am").
   // The field wrapper has the id without "-input"; inline errors show inside it

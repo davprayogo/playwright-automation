@@ -16,8 +16,16 @@
  *             failure are deleted (dataMode delete), so the same run setup can be run again.
  * Data after the run (FR-165): `delete` cleans up, `keep` keeps everything, `prepare` runs
  * only the setup, keeps it, and skips the test body ("Prepare data only" -> Prepared).
+ *
+ * Users: `page` is the default user (src/core/users.ts DEFAULT_USER). The data provider
+ * (setup and cleanup) always works with `page`. Another user:
+ *   const viewer = await asUser("readonly");   // a Page logged in as that user
+ * Each call opens a new browser context with that user's saved session (tests/auth.setup.ts),
+ * closed after the test. No session (credentials not set, login failed) -> Blocked, not Fail.
  */
-import { test as base, expect } from "@playwright/test";
+import { existsSync, readFileSync } from "node:fs";
+import { test as base, expect, type BrowserContext, type Page } from "@playwright/test";
+import { authErrorFile, authFile, type UserName } from "@core/Users";
 import { DataProvider } from "./dataProvider";
 import { SETUP_ERROR_MARK, SetupError } from "./errors";
 import { loadRunSetup } from "./runSetup";
@@ -61,6 +69,12 @@ type Fixtures = {
   tcmsProvider: DataProvider;
   /** The test data of this test case. Use `data.get("DS-...")`. */
   data: DataProvider;
+  /**
+   * A page logged in as another test user (src/core/users.ts), in its own browser context.
+   * Video and screenshot-on-failure of the config cover `page` only: take the evidence of
+   * this page with attachScreenshot().
+   */
+  asUser: (user: UserName) => Promise<Page>;
 };
 
 /**
@@ -72,6 +86,24 @@ export const tcIdOf = (tags: readonly string[]) => tags.find((t) => /^@(TC|QA)-/
 
 export const test = base.extend<Options & Fixtures>({
   runSetupFile: [process.env.RUN_SETUP_FILE ?? "", { option: true }],
+
+  asUser: async ({ browser, baseURL }, use) => {
+    const contexts: BrowserContext[] = [];
+    await use(async (user) => {
+      const file = authFile(user);
+      if (!existsSync(file)) {
+        const reason = existsSync(authErrorFile(user))
+          ? readFileSync(authErrorFile(user), "utf8")
+          : "the login setup (tests/auth.setup.ts) did not run";
+        throw new SetupError(`No login session for user "${user}": ${reason}`);
+      }
+      // baseURL is not taken over by browser.newContext(): pass it.
+      const context = await browser.newContext({ storageState: file, baseURL });
+      contexts.push(context);
+      return context.newPage();
+    });
+    for (const context of contexts) await context.close();
+  },
 
   tcmsProvider: [
     async ({ page, runSetupFile }, use, testInfo) => {
