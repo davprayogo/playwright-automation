@@ -33,7 +33,7 @@ export default defineConfig({
   use: {
     baseURL: process.env.BASE_URL || "https://lumina.dev.ops.satnusa.com",
     channel: process.env.BROWSER_CHANNEL || undefined,
-    headless: false, // agent Jenkins umumnya tanpa layar
+    headless: true, // agent Jenkins umumnya tanpa layar
     screenshot: "only-on-failure",
     video: "off",
     trace: "on",
