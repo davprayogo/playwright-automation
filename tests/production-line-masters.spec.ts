@@ -1,7 +1,9 @@
 /**
  * MOM-99 Production Line Masters — automation of FSD Section 9.2, run by TCMS (ZSN_ETCMS001).
- * Built from the MOM-99 FSD revision of 26 Nov 2026 (Section 9: DS-MOM99-01..33, TC-MOM99-001..051).
+ * Built from the MOM-99 FSD revision of 14 Dec 2026 (Section 9: DS-MOM99-01..34, TC-MOM99-001..052).
  * TC IDs follow the FSD: the same ID = the same test objective (TCMS key).
+ * Changed by the 14 Dec 2026 revision: 034 (an SMT configuration now blocks the delete,
+ * tc-version 2). New: 052 (text at the maximum length is saved).
  *
  * TEST DATA: only from the TCMS run setup file (RUN_SETUP_FILE), through `data.get("DS-MOM99-..")`.
  * The script makes no value: no uid(), no Date.now(). The provider (src/tcms/dataProvider.ts)
@@ -16,23 +18,25 @@
  *  A user whose credentials are not set ends the test Blocked (no session), not Fail.
  *
  * Tags: @positive / @negative (FSD Type) and @TC-MOM99-xxx (TCMS selects by ID).
- * Annotation tc-version = the MOM-99 test case version the script was built from. All "1":
- * raise it when TCMS raises the version of a test case and the script is adapted.
+ * Annotation tc-version = the MOM-99 test case version the script was built from. "1", except
+ * 034 ("2"): raise it when TCMS raises the version of a test case and the script is adapted.
  *
  * Variations (decided: in the script, from the TCMS values): lower case, spaces around, values
  * from another data set, a text added at the end. Each test that uses one says so in a
  * "variation" annotation.
  *
  * Automated:
- *  - @positive: 001, 005, 007, 012, 014, 015, 020, 021, 025, 026, 027, 028, 029, 034, 035, 045, 049
- *  - @negative: 003, 004, 006, 008, 010, 013, 016, 017, 018, 019, 022, 023, 024, 031, 032, 036,
- *               037, 039, 040, 047, 048, 050, 051
+ *  - @positive: 001, 005, 007, 012, 014, 015, 020, 021, 025, 026, 027, 028, 029, 035, 045, 049, 052
+ *  - @negative: 003, 004, 006, 008, 010, 013, 016, 017, 018, 019, 022, 023, 024, 031, 032, 034,
+ *               036, 037, 039, 040, 047, 048, 050, 051
  *  Partial (see the "partial" annotation in each test): 001, 005, 010, 016, 018, 022, 023, 032
  *  (when ADMIN2_FULL_NAME is not set), 034, 035, 037, 040.
  *  Blocked until a TCMS adapter (Page Object) exists for the menu of a data set (setup ends Blocked):
  *   - 020, 036 (DS-MOM99-25..27 Workstation Masters)
  *   - 034 (DS-MOM99-28 SMT Prod. Line Configurations)
  *   - 051 (DS-MOM99-29 Work Order Schedules, DS-MOM99-30 Material Allocations)
+ *  Blocked by requireData while the run setup copies the length descriptions of DS-MOM99-32 / 34
+ *  as text (AUTOMATION_RULES_TCMS 13.6, finding F04): 047, 052.
  *
  * Not automated (Manual in TCMS: no @TC tag):
  *  - 002 (edits Area Masters / Storage Locations: those Page Objects have no update yet)
@@ -439,6 +443,28 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
+  test("TC-MOM99-052 Text at the maximum length is saved", { tag: ["@positive", "@TC-MOM99-052"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    const line = lineInput(data, "DS-MOM99-34");
+    const externalCode = line.externalCode ?? "";
+    const length = { code: line.code.length, name: line.name.length, lineNo: line.lineNo.length, externalCode: externalCode.length };
+    // DS-MOM99-34 must be exactly at each limit, or the test proves nothing: Blocked, not Fail.
+    for (const [field, max] of Object.entries(PLM_MAX_LENGTH) as [keyof typeof PLM_MAX_LENGTH, number][]) {
+      requireData(length[field] === max, `DS-MOM99-34 ${field} has ${length[field]} characters, needs exactly ${max}.`);
+    }
+
+    await test.step("Step 1", async () => {
+      await plPage.open();
+      await plPage.startCreate(line, { typeText: true }); // typed key by key, as a user does
+    });
+    await test.step("Step 2", async () => {
+      await plPage.saveNew(line.code); // refused save (inline message) would not open the line page
+      await data.created("DS-MOM99-34");
+      await plPage.expectDetail({ code: line.code, name: line.name, lineNo: line.lineNo, externalCode }); // every character kept
+
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-052 Step 2 Detail view after Create"));
+    });
+  });
+
   // ---------- 9.2.3 Process Master, Storage Location and Repair Storage Location ----------
 
   test("TC-MOM99-010 Repair Storage Location is optional, but required for Auto Transfer to Repair", { tag: ["@negative", "@TC-MOM99-010"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
@@ -825,17 +851,18 @@ test.describe("MOM-99 Production Line Masters", () => {
 
   // ---------- 9.2.6 Delete ----------
 
-  test("TC-MOM99-034 Delete an unused line with an SMT configuration from its page", { tag: ["@positive", "@TC-MOM99-034"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-034 A line that an SMT configuration uses cannot be deleted", { tag: ["@negative", "@TC-MOM99-034"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
     // Setup needs DS-MOM99-28 (SMT Prod. Line Configurations): Blocked until that adapter exists.
-    partial("Step 4 (no SMT configuration left) is not automated: no SMT Prod. Line Configurations Page Object.");
+    partial("Step 4 (the SMT configuration still shows the line) is not automated: no SMT Prod. Line Configurations Page Object.");
     const code = data.get("DS-MOM99-20").value("Code");
 
     await test.step("Step 1-3", async () => {
-      await plPage.deleteFromDetail(code); // checks "Delete 1 Record?"
-      data.removedByTest("DS-MOM99-20");
-      data.removedByTest("DS-MOM99-28"); // deleted with the line (ON DELETE CASCADE)
+      await plPage.tryDeleteFromDetail(code); // step 2: checks "Delete 1 Record?"; step 3: Delete in the confirmation
+      await plPage.expectToast(STD_MESSAGES.deleteInUse); // ON DELETE RESTRICT: the SMT configuration blocks the delete
+      await attachScreenshot(page, testInfo, shot("TC-MOM99-034 Step 3 Detail view after Delete refused")); // right after the toast
 
-      await attachScreenshot(page, testInfo, shot("TC-MOM99-034 Step 3 List view after Delete"));
+      await plPage.open();
+      await plPage.expectInList(code); // nothing is deleted
     });
   });
 

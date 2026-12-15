@@ -17,15 +17,16 @@
  * Data after the run (FR-165): `delete` cleans up, `keep` keeps everything, `prepare` runs
  * only the setup, keeps it, and skips the test body ("Prepare data only" -> Prepared).
  *
- * Users: `page` is the default user (src/core/users.ts DEFAULT_USER). The data provider
+ * Users: `page` is the default user ("default" in test-data/users.json). The data provider
  * (setup and cleanup) always works with `page`. Another user:
  *   const viewer = await asUser("readonly");   // a Page logged in as that user
  * Each call opens a new browser context with that user's saved session (tests/auth.setup.ts),
- * closed after the test. No session (credentials not set, login failed) -> Blocked, not Fail.
+ * closed after the test. A user that is not in the users file, or has no session (credentials
+ * not set, login failed) -> Blocked, not Fail.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { test as base, expect, type BrowserContext, type Page } from "@playwright/test";
-import { authErrorFile, authFile, type UserName } from "@core/Users";
+import { USERS_FILE, authErrorFile, authFile, isUser, type UserName } from "@core/Users";
 import { DataProvider } from "./dataProvider";
 import { SETUP_ERROR_MARK, SetupError } from "./errors";
 import { loadRunSetup } from "./runSetup";
@@ -70,7 +71,7 @@ type Fixtures = {
   /** The test data of this test case. Use `data.get("DS-...")`. */
   data: DataProvider;
   /**
-   * A page logged in as another test user (src/core/users.ts), in its own browser context.
+   * A page logged in as another test user (test-data/users.json), in its own browser context.
    * Video and screenshot-on-failure of the config cover `page` only: take the evidence of
    * this page with attachScreenshot().
    */
@@ -90,6 +91,10 @@ export const test = base.extend<Options & Fixtures>({
   asUser: async ({ browser, baseURL }, use) => {
     const contexts: BrowserContext[] = [];
     await use(async (user) => {
+      // The name is checked when the test runs (users.json is configuration, not code).
+      if (!isUser(user)) {
+        throw new SetupError(`Test user "${user}" is not in ${USERS_FILE}: add it there, or fix the name in the spec.`);
+      }
       const file = authFile(user);
       if (!existsSync(file)) {
         const reason = existsSync(authErrorFile(user))

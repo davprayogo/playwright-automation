@@ -1,79 +1,138 @@
 /**
  * Test users of the Lumina automation (multi login). Rules: AUTOMATION_RULES_TCMS Section 13.10.
- * Accounts to create in Lumina: docs/TEST_USERS.md.
  *
- * The role (permissions) is set per user in Lumina, not by the way the user logs in.
- *  - SSO users: login via SSO. Lumina allows ONE SSO session per account ("Sign In and End
- *    Other Session"): two runs with the same SSO account (two Jenkins builds, Jenkins and a
- *    laptop) end each other's session. Tests of one run share the saved session: no conflict.
- *  - Key users: login via Operator Login Key. Several sessions at the same time are allowed,
- *    so parallel builds work.
- *  - When the SSO server is down, set SSO_DOWN=true: SSO users then log in with their
- *    Operator Login Key ({ENV}_LOGIN_KEY). Never automatic: a silent fallback would hide
- *    that SSO is down and change the login path without anyone knowing.
+ * The LIST of users is configuration, not code: test-data/users.json (or the file in USERS_FILE).
+ * Add, remove or change a user there; no TypeScript change is needed. Accounts to create in
+ * Lumina: docs/TEST_USERS.md.
  *
- * Decision 10 Dec 2026 (temporary, option A): the default user `admin` is the operator account
- * that was given admin access, logged in with its Operator Login Key, so Jenkins builds can run
- * in parallel. Known risks: the key is a credential without password and now has admin rights
- * (keep it only in Jenkins credentials / .env, replace it when it leaks); tests run with a role
- * no real user has. Target later: an SSO admin (+ disableConcurrentBuilds or an account pool).
- * To switch: change `admin` to { kind: "sso", env: "ADMIN" } and set ADMIN_USER / ADMIN_PASS.
+ *   { "default": "admin",
+ *     "users": { "readonly": { "login": "sso", "env": "READONLY", "description": "Read only." } } }
  *
- * Credentials come ONLY from env (.env locally, Jenkins credentials in CI), never from code.
+ *  - name (key of "users"): the name used in specs, e.g. asUser("readonly"). Letters, digits, _ and -.
+ *  - login: "sso" or "key". The role (permissions) is set per user in Lumina, not by the login.
+ *  - env: prefix of the env variables of this user. Upper case letters, digits and _. Unique.
+ *  - description: what the account may do (free text).
+ * Any other field is refused, so a credential can never be put in the file by mistake.
+ *
+ * Credentials come ONLY from env (.env locally, Jenkins credentials in CI), never from the file:
  *   {ENV}_USER, {ENV}_PASS     SSO login
  *   {ENV}_LOGIN_KEY            Operator Login Key (key users; backup of an SSO user when SSO is down)
  *   {ENV}_FULL_NAME            optional: checked on "Welcome, {Full_Name}!" so a wrong account fails,
  *                              and used where a message names the user (e.g. Data Outdated)
- *   NOREAD_HOME_PATH           path of the one page `noread` can open (see below)
+ *   {ENV}_HOME_PATH            optional: the page the user opens first, e.g. NOREAD_HOME_PATH
  *
- * Permissions are per menu and action (Read, Create, Update, Delete). Every user below holds
- * its role on EVERY menu under test (Area Masters, Storage Locations, Digi Tag Masters, ...), so
- * one account serves all menus. `noread` has NO Read on any menu under test; it has Read on one
- * menu that is not under test, in the Master Data module (its "home", NOREAD_HOME_PATH), so it
- * can open a page with the burger menu of that module.
+ *  - SSO users: Lumina allows ONE SSO session per account ("Sign In and End Other Session"): two
+ *    runs with the same SSO account (two Jenkins builds, Jenkins and a laptop) end each other's
+ *    session. Tests of one run share the saved session: no conflict.
+ *  - Key users: several sessions at the same time are allowed, so parallel builds work.
+ *  - SSO_DOWN=true: SSO users log in with {ENV}_LOGIN_KEY. Never automatic.
+ *
+ * Decision 10 Dec 2026 (temporary, option A): the default user `admin` is the operator account
+ * that was given admin access, logged in with its Operator Login Key, so Jenkins builds can run
+ * in parallel. To switch to an SSO admin: "login": "sso" in users.json and set ADMIN_USER / ADMIN_PASS.
+ *
+ * A broken users file stops the run at once with the reason (every spec imports this module).
  * A user without its credentials is skipped by the login setup; its tests end Blocked.
- *
- * Add a role: one line in USERS, its env variables in .env / Jenkins. Nothing else.
  */
-export const USERS = {
-  /** Default user of every spec (playwright.config `storageState`). Now: operator account with admin access. */
-  admin: { kind: "sso", env: "ADMIN" },
-  /** "Another user": Read, Create, Update, Delete. Must be a different account from admin (own name). */
-  admin2: { kind: "sso", env: "ADMIN2" },
-  /** Read only (no Create, Update, Delete). */
-  readonly: { kind: "sso", env: "READONLY" },
-  /** No Read on any menu under test; Read on its home menu only (NOREAD_HOME_PATH). */
-  noread: { kind: "sso", env: "NOREAD" },
-  /** Read + Create only. */
-  createOnly: { kind: "sso", env: "CREATE_ONLY" },
-  /** Read + Update only. */
-  updateOnly: { kind: "sso", env: "UPDATE_ONLY" },
-  /** Read + Delete only. */
-  deleteOnly: { kind: "sso", env: "DELETE_ONLY" },
-  /** Shop-floor operator with the operator role only: Operator Login Key. */
-  operator: { kind: "key", env: "OPERATOR" },
-} as const satisfies Record<string, { kind: "sso" | "key"; env: string }>;
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
-export type UserName = keyof typeof USERS;
+export type LoginKind = "sso" | "key";
+export type UserConfig = { login: LoginKind; env: string; description?: string };
+
+/** Name of a test user, as in users.json. Checked when the run starts, not by the compiler. */
+export type UserName = string;
+
+/** The users file: USERS_FILE, or test-data/users.json from the folder Playwright runs in. */
+export const USERS_FILE = resolve(process.env.USERS_FILE?.trim() || "test-data/users.json");
+
+const NAME = /^[A-Za-z][A-Za-z0-9_-]*$/;
+const ENV_PREFIX = /^[A-Z][A-Z0-9_]*$/;
+const FIELDS = new Set(["login", "env", "description"]);
+
+/** Reads and checks the users file. Exported for tests of the loader only. */
+export function parseUsers(text: string, source = USERS_FILE): { defaultUser: UserName; users: Record<UserName, UserConfig> } {
+  const fail = (why: string): never => {
+    throw new Error(`Users file ${source}: ${why}`);
+  };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (e) {
+    fail(`not valid JSON (${(e as Error).message})`);
+  }
+  const root = raw as { default?: unknown; users?: unknown };
+  if (!root || typeof root !== "object" || !root.users || typeof root.users !== "object" || Array.isArray(root.users)) {
+    fail(`needs an object "users"`);
+  }
+
+  const users: Record<UserName, UserConfig> = {};
+  const envs = new Map<string, string>();
+  for (const [name, value] of Object.entries(root.users as Record<string, unknown>)) {
+    if (!NAME.test(name)) fail(`user name "${name}" may have letters, digits, _ and - only, and starts with a letter`);
+    const u = value as Record<string, unknown>;
+    if (!u || typeof u !== "object" || Array.isArray(u)) fail(`user "${name}" must be an object`);
+    const extra = Object.keys(u).filter((k) => !FIELDS.has(k));
+    if (extra.length) fail(`user "${name}" has unknown field(s) ${extra.join(", ")}. Only login, env, description. Credentials belong in env, never in this file`);
+    if (u.login !== "sso" && u.login !== "key") fail(`user "${name}": login must be "sso" or "key"`);
+    if (typeof u.env !== "string" || !ENV_PREFIX.test(u.env)) fail(`user "${name}": env must be upper case letters, digits and _ (e.g. "READONLY")`);
+    const env = u.env as string;
+    if (envs.has(env)) fail(`users "${envs.get(env)}" and "${name}" have the same env "${env}"`);
+    envs.set(env, name);
+    if (u.description !== undefined && typeof u.description !== "string") fail(`user "${name}": description must be text`);
+    users[name] = { login: u.login as LoginKind, env, description: u.description as string | undefined };
+  }
+  if (Object.keys(users).length === 0) fail(`has no user`);
+
+  const defaultUser = root.default;
+  if (typeof defaultUser !== "string" || !users[defaultUser]) fail(`"default" must be one of the users (${Object.keys(users).join(", ")})`);
+  return { defaultUser: defaultUser as UserName, users };
+}
+
+function loadUsers() {
+  if (!existsSync(USERS_FILE)) {
+    throw new Error(`Users file not found: ${USERS_FILE}. Run Playwright from the automation folder, or set USERS_FILE.`);
+  }
+  return parseUsers(readFileSync(USERS_FILE, "utf8"));
+}
+
+const loaded = loadUsers();
+
+/** Every test user, from the users file. */
+export const USERS: Readonly<Record<UserName, UserConfig>> = loaded.users;
 
 /** User whose session every spec gets as `page` (playwright.config `use.storageState`). */
-export const DEFAULT_USER: UserName = "admin";
+export const DEFAULT_USER: UserName = loaded.defaultUser;
+
+/** True when the name is a user of the users file. */
+export const isUser = (name: string): name is UserName => Object.hasOwn(USERS, name);
+
+const configOf = (user: UserName): UserConfig => {
+  if (!isUser(user)) throw new Error(`Unknown test user "${user}": not in ${USERS_FILE} (${Object.keys(USERS).join(", ")}).`);
+  return USERS[user];
+};
 
 /** Saved session (storageState) of a user. The .auth/ folder must be in .gitignore. */
-export const authFile = (user: UserName) => `.auth/${user}.json`;
+export const authFile = (user: UserName) => {
+  configOf(user); // unknown name: clear error, and only checked names become file names
+  return `.auth/${user}.json`;
+};
 
 /** Why the setup has no session for a user (credentials missing or login failed). */
-export const authErrorFile = (user: UserName) => `.auth/${user}.error`;
+export const authErrorFile = (user: UserName) => {
+  configOf(user);
+  return `.auth/${user}.error`;
+};
 
 export type Login =
   | { method: "sso"; username: string; password: string; fullName?: string }
   | { method: "key"; key: string; fullName?: string };
 
 const envOf = (user: UserName, name: string) =>
-  process.env[`${USERS[user].env}_${name}`]?.trim() || undefined;
+  process.env[`${configOf(user).env}_${name}`]?.trim() || undefined;
 
 const usesKey = (user: UserName) =>
-  USERS[user].kind === "key" || process.env.SSO_DOWN === "true";
+  configOf(user).login === "key" || process.env.SSO_DOWN === "true";
 
 /** Full name of a user ({ENV}_FULL_NAME), or undefined when not set. */
 export const fullNameOf = (user: UserName) => envOf(user, "FULL_NAME");
@@ -99,6 +158,6 @@ export function loginOf(user: UserName): Login | undefined {
 
 /** Env variable names a user needs now (for error messages). */
 export function requiredEnv(user: UserName): string[] {
-  const { env } = USERS[user];
+  const { env } = configOf(user);
   return usesKey(user) ? [`${env}_LOGIN_KEY`] : [`${env}_USER`, `${env}_PASS`];
 }
