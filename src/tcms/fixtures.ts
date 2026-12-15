@@ -20,12 +20,17 @@
  * Users: `page` is the default user ("default" in test-data/users.json). The data provider
  * (setup and cleanup) always works with `page`. Another user:
  *   const viewer = await asUser("readonly");   // a Page logged in as that user
+ * The test must list that user in its `users` annotation, written literally in the spec
+ * (AUTOMATION_RULES_TCMS 13.10.7):
+ *   annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }]
+ * asUser() of a user that is not listed fails the test (a script error). tools/test-users.mjs
+ * checks and writes the annotation from the asUser() calls.
  * Each call opens a new browser context with that user's saved session (tests/auth.setup.ts),
  * closed after the test. A user that is not in the users file, or has no session (credentials
  * not set, login failed) -> Blocked, not Fail.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { test as base, expect, type BrowserContext, type Page } from "@playwright/test";
+import { test as base, expect, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
 import { USERS_FILE, authErrorFile, authFile, isUser, type UserName } from "@core/Users";
 import { DataProvider } from "./dataProvider";
 import { SETUP_ERROR_MARK, SetupError } from "./errors";
@@ -36,6 +41,8 @@ export { expect };
 /** Annotation types read by tcms/reporter.ts. */
 export const TCMS_ANNOTATION = {
   version: "tc-version",
+  /** Users the test logs in as with asUser(), besides the default user. Comma separated. */
+  users: "users",
   setup: "tcms-setup",
   prepared: "tcms-prepared",
   notInRun: "tcms-not-in-run",
@@ -43,6 +50,14 @@ export const TCMS_ANNOTATION = {
 } as const;
 
 export const PREPARE_SKIP_REASON = "Prepare data only";
+
+/** Users listed in the `users` annotation of a test ("admin2, readonly" -> ["admin2", "readonly"]). */
+export const declaredUsers = (testInfo: TestInfo): string[] =>
+  testInfo.annotations
+    .filter((a) => a.type === TCMS_ANNOTATION.users)
+    .flatMap((a) => (a.description ?? "").split(","))
+    .map((u) => u.trim())
+    .filter(Boolean);
 
 type Options = {
   /** Path of run-setup.json. From RUN_SETUP_FILE, or set in playwright.config `use`. */
@@ -72,8 +87,8 @@ type Fixtures = {
   data: DataProvider;
   /**
    * A page logged in as another test user (test-data/users.json), in its own browser context.
-   * Video and screenshot-on-failure of the config cover `page` only: take the evidence of
-   * this page with attachScreenshot().
+   * The user must be in the test's `users` annotation. Video and screenshot-on-failure of the
+   * config cover `page` only: take the evidence of this page with attachScreenshot().
    */
   asUser: (user: UserName) => Promise<Page>;
 };
@@ -88,9 +103,18 @@ export const tcIdOf = (tags: readonly string[]) => tags.find((t) => /^@(TC|QA)-/
 export const test = base.extend<Options & Fixtures>({
   runSetupFile: [process.env.RUN_SETUP_FILE ?? "", { option: true }],
 
-  asUser: async ({ browser, baseURL }, use) => {
+  asUser: async ({ browser, baseURL }, use, testInfo) => {
     const contexts: BrowserContext[] = [];
+    const declared = declaredUsers(testInfo);
     await use(async (user) => {
+      // The "who must log in" list of the test must be complete: a user used but not listed
+      // is a script error (Fail), so the list TCMS reads from the spec can be trusted.
+      if (!declared.includes(user)) {
+        throw new Error(
+          `asUser("${user}") is not declared in the "${TCMS_ANNOTATION.users}" annotation of this test ` +
+            `(declared: ${declared.join(", ") || "none"}). Run: node tools/test-users.mjs --fix (AUTOMATION_RULES_TCMS 13.10.7).`,
+        );
+      }
       // The name is checked when the test runs (users.json is configuration, not code).
       if (!isUser(user)) {
         throw new SetupError(`Test user "${user}" is not in ${USERS_FILE}: add it there, or fix the name in the spec.`);

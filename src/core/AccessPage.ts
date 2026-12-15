@@ -24,7 +24,8 @@ export type MenuRef = { readonly group: string; readonly path: string };
  *   burger <... id="module-menu">, popper <... id="module-menu-popper">,
  *   group <button id="module-menu-item-{n}"> with the group text, item <a href="{path}">.
  * The menu is not in the page until the burger is clicked, and a group may be closed.
- * Lumina can show an item disabled (aria-disabled="true"): see expectMenuShown.
+ * Lumina shows the item of the page that is open as aria-disabled="true" (seen 15 Dec 2026, e.g.
+ * Production Line Masters while its list is open): see expectMenuShown.
  */
 export class AccessPage extends BasePage {
   private burger = () => this.page.getByTestId("module-menu");
@@ -37,12 +38,20 @@ export class AccessPage extends BasePage {
   private groupItems = (path: string): Locator =>
     this.menuPopper().locator(`a[href^="${path.slice(0, path.lastIndexOf("/") + 1)}"]`);
 
+  /** The page that is open belongs to this menu: its list ("/x/area-masters") or a record ("/x/area-masters/12"). */
+  private isOpenMenu(path: string): boolean {
+    const open = new URL(this.page.url()).pathname.replace(/\/+$/, "");
+    return open === path || open.startsWith(`${path}/`);
+  }
+
   // ---------- Menu ----------
 
   /**
    * The burger menu offers (shown) or does not offer a menu. The page must be inside the
    * module of the menu (any page of it the user can open).
-   * - shown: the item is visible and not aria-disabled.
+   * - shown: the item is visible. It must also be enabled, EXCEPT when the page that is open is
+   *   that menu: Lumina disables the item of the current page (you are already there), so there
+   *   aria-disabled="true" still means the menu is offered.
    * - not shown: no item at all (FSD 8.2: "Without it, the menu is hidden"). An item that shows
    *   disabled fails: it differs from the FSD (a finding), not a pass. When the user has no menu
    *   in the group, the group itself is missing: that also means not shown.
@@ -62,8 +71,10 @@ export class AccessPage extends BasePage {
     await expect(this.groupItems(menu.path).first(), `Group "${menu.group}" shows no menu`).toBeVisible();
 
     if (shown) {
-      await expect(item).toBeVisible();
-      await expect(item).not.toHaveAttribute("aria-disabled", "true");
+      await expect(item, `${menu.path} is not in the burger menu`).toBeVisible();
+      if (!this.isOpenMenu(menu.path)) {
+        await expect(item, `${menu.path} is in the burger menu but disabled`).not.toHaveAttribute("aria-disabled", "true");
+      }
     } else {
       await expect(item, `${menu.path} is in the burger menu (shown or disabled); FSD 8.2: hidden without Read`).toHaveCount(0);
     }

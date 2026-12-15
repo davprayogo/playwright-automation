@@ -856,7 +856,7 @@ test.describe("MOM-98 Area Masters", () => {
     "TC-MOM98-025 Edit an area that another user deleted",
     {
       tag: ["@negative", "@TC-MOM98-025"],
-      annotation: { type: "tc-version", description: "2" },
+      annotation: [{ type: "tc-version", description: "2" }, { type: "users", description: "admin2" }],
     },
     async ({ page, data, asUser }, testInfo) => {
       const { name } = area(data, "DS-MOM98-01");
@@ -899,7 +899,7 @@ test.describe("MOM-98 Area Masters", () => {
     "TC-MOM98-026 Edit an area that another user changed",
     {
       tag: ["@negative", "@TC-MOM98-026"],
-      annotation: { type: "tc-version", description: "2" },
+      annotation: [{ type: "tc-version", description: "2" }, { type: "users", description: "admin2" }],
     },
     async ({ page, data, asUser }, testInfo) => {
       partial(
@@ -1244,7 +1244,7 @@ test.describe("MOM-98 Area Masters", () => {
     "TC-MOM98-038 Delete an area that another user deleted",
     {
       tag: ["@negative", "@TC-MOM98-038"],
-      annotation: { type: "tc-version", description: "2" },
+      annotation: [{ type: "tc-version", description: "2" }, { type: "users", description: "admin2" }],
     },
     async ({ page, data, asUser }, testInfo) => {
       partial(
@@ -1315,7 +1315,7 @@ test.describe("MOM-98 Area Masters", () => {
     "TC-MOM98-040 The menu is hidden without the Read action",
     {
       tag: ["@negative", "@TC-MOM98-040"],
-      annotation: { type: "tc-version", description: "1" },
+      annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "noread" }],
     },
     async ({ page, data: _noDataSets, asUser }, testInfo) => {
       const home = homePathOf("noread");
@@ -1347,7 +1347,7 @@ test.describe("MOM-98 Area Masters", () => {
     "TC-MOM98-041 Buttons are hidden with the Read action only",
     {
       tag: ["@negative", "@TC-MOM98-041"],
-      annotation: { type: "tc-version", description: "1" },
+      annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }],
     },
     async ({ page, data, asUser }, testInfo) => {
       partial(LIST_DELETE_PARTIAL);

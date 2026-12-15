@@ -381,7 +381,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-017 A selected storage location that becomes inactive before Save is refused", { tag: ["@negative", "@TC-MOM95-017"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-017 A selected storage location that becomes inactive before Save is refused", { tag: ["@negative", "@TC-MOM95-017"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     const rack = rackInput(data, "DS-MOM95-20", { storageLocation: option(data, "DS-MOM95-07", "DS-MOM95-01") });
 
     await test.step("Step 1", async () => {
@@ -401,7 +401,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-018 A selected storage location that is deleted before Save is refused", { tag: ["@negative", "@TC-MOM95-018"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-018 A selected storage location that is deleted before Save is refused", { tag: ["@negative", "@TC-MOM95-018"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     const rack = rackInput(data, "DS-MOM95-20", { storageLocation: option(data, "DS-MOM95-07", "DS-MOM95-01") });
 
     await test.step("Step 1", async () => {
@@ -525,7 +525,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-024 A changed storage location that becomes inactive before Save is refused", { tag: ["@negative", "@TC-MOM95-024"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-024 A changed storage location that becomes inactive before Save is refused", { tag: ["@negative", "@TC-MOM95-024"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     const name = nameOf(data, "DS-MOM95-11");
 
     await test.step("Step 1", async () => {
@@ -589,7 +589,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-027 Save a rack that another user deleted", { tag: ["@negative", "@TC-MOM95-027"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-027 Save a rack that another user deleted", { tag: ["@negative", "@TC-MOM95-027"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     const name = nameOf(data, "DS-MOM95-11");
 
     await test.step("Step 1", async () => {
@@ -616,7 +616,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-028 Save a rack that another user changed after it was opened", { tag: ["@negative", "@TC-MOM95-028"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-028 Save a rack that another user changed after it was opened", { tag: ["@negative", "@TC-MOM95-028"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     const otherName = fullNameOf(OTHER_USER);
     if (!otherName) {
       partial(`Step 3 ({User} is the other user) is not checked: ${OTHER_USER.toUpperCase()}_FULL_NAME is not set.`);
@@ -656,7 +656,7 @@ test.describe("MOM-95 Rack Masters", () => {
 
   // ---------- 9.2.4 Active and Child Records ----------
 
-  test("TC-MOM95-029 An inactive rack cannot be selected in other menus, and existing records keep it", { tag: ["@positive", "@TC-MOM95-029"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-029 An inactive rack cannot be selected in other menus, and existing records keep it", { tag: ["@positive", "@TC-MOM95-029"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     const rack = nameOf(data, "DS-MOM95-09");
     const rackText = rackOption(nameOf(data, "DS-MOM95-03"), rack); // Bin Masters option "{Storage Location} - {Rack}"
     const bmPage = new BinMastersPage(page);
@@ -760,7 +760,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-035 Delete from the list a rack that another user deleted", { tag: ["@negative", "@TC-MOM95-035"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-035 Delete from the list a rack that another user deleted", { tag: ["@negative", "@TC-MOM95-035"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     partial("The modal button that closes Record Deleted is not known: the list is reloaded by the script, so the automatic list refresh is not checked.");
     const gone = nameOf(data, "DS-MOM95-11");
     const kept = nameOf(data, "DS-MOM95-12");
@@ -810,7 +810,7 @@ test.describe("MOM-95 Rack Masters", () => {
   // ---------- 9.2.7 Authorization ----------
   // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
 
-  test("TC-MOM95-038 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM95-038"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+  test("TC-MOM95-038 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM95-038"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "noread" }] }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
     const home = homePathOf("noread");
     requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
 
@@ -828,7 +828,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-039 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM95-039"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-039 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM95-039"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }] }, async ({ page, data, asUser }, testInfo) => {
     partial(LIST_DELETE_PARTIAL);
     partial("Step 1 (Export not shown) is not automated: the Export button locator is not known yet (no BasePage function).");
     partial("Step 2 (Save not shown) is not checked separately: Save shows only in edit mode, which needs Edit (checked hidden).");
