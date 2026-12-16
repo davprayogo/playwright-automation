@@ -107,6 +107,13 @@ export class AccessPage extends BasePage {
     await this.expectMoreOffersDelete(this.page.getByTestId("record-action-btn-more"), shown);
   }
 
+  /** Import on the list (Import action, MOM-0029): im-btn-open-import, same locator as BasePage.openImport. The list must be open. */
+  async expectImportAction(shown: boolean) {
+    const button = this.importButton();
+    if (shown) await expect(button).toBeVisible();
+    else await expect(button).toBeHidden();
+  }
+
   /** Edit on the record page (Update action). The record page must be open. */
   async expectEditAction(shown: boolean) {
     const button = this.page.getByTestId("btn-detail-edit");

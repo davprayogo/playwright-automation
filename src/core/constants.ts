@@ -28,7 +28,7 @@ export const CF_INACTIVE_ONLY = { field: "Active", operator: "=", value: "FALSE"
 
 /** The Active column shows a badge with text instead of an icon. */
 export const LIST_ACTIVE_COLUMN = "Active";
-export const LIST_ACTIVE_BADGE = { true: "Active", false: "Non Active" } as const;
+export const LIST_ACTIVE_BADGE = { true: "Active", false: "Inactive" } as const;
 
 /**
  * MOM-0029 standard messages, used for generic checks instead of the feature
@@ -161,3 +161,54 @@ export const STD_DIALOGS = {
  * Raise quietMs (not a fixed sleep) when the app needs longer between two requests.
  */
 export const PROCESSING_WAIT = { quietMs: 700, maxMs: 20_000 } as const;
+
+/**
+ * MOM-0029 standard import (BasePage Section "Import", first used by Master Plants, 15 Dec 2026).
+ * After Import, the modal "Preview Import" lists EVERY row of the file with its Import Status
+ * (Insert, or the error of the row), and nothing is saved until Start Import.
+ * Row No counts like a spreadsheet: the header is row 1, the first data row is row 2
+ * (confirmed 16 Dec 2026: one data row shows Row No 2). Tests always give the DATA row number
+ * (1 = first row under the header); this offset maps it to the Row No shown.
+ */
+export const IMPORT_ROW_OFFSET = 1;
+
+/**
+ * Texts of the "Preview Import" modal, confirmed in the UI (16 Dec 2026): title,
+ * "{n} data to import", "{n} will be created", "{n} will be updated", "1 error", and the Import
+ * Status "Insert" (new record) / "Update" (row matches an existing record).
+ * While a row fails, Start Import is disabled (confirmed). ASSUMED: the plural "{n} errors".
+ * Change only here.
+ */
+export const IMPORT_PREVIEW = {
+  title: "Preview Import",
+  total: (n: number) => `${n} data to import`,
+  created: (n: number) => `${n} will be created`,
+  updated: (n: number) => `${n} will be updated`,
+  errors: (n: number) => (n === 1 ? "1 error" : `${n} errors`),
+  status: { insert: "Insert", update: "Update" },
+} as const;
+
+/**
+ * Import Status of a row with an empty mandatory column (confirmed 16 Dec 2026): "'Name' is required".
+ *   field : the preview column name (form label, e.g. "Name", not the template "Plant Name").
+ * Not STD_MESSAGES.required ("This field is required"): that one is the inline form message.
+ * Returns an exact (anchored) pattern; straight or curly apostrophes.
+ */
+export function importRequiredMessage(field: string): RegExp {
+  return new RegExp(`^\\s*${escapeRegExp(`'${field}' is required`).replace(/'/g, "['’]")}\\s*$`);
+}
+
+/**
+ * Import Status of a row whose unique value is already in an EARLIER row of the same file
+ * (confirmed 16 Dec 2026): "Duplicate 'Code' in file - same as row 2".
+ *   field     : the preview column name (form label, e.g. "Code", not the template "Plant Code")
+ *   sameAsRow : DATA row number of the earlier row (1 = first row under the header); the message
+ *               shows its Row No (IMPORT_ROW_OFFSET applied).
+ * Not the FR-480 duplicate text: that one is for a value that exists in the database.
+ * Returns an exact (anchored) pattern, so "row 2" never matches "row 21".
+ */
+export function importDuplicateInFileMessage(field: string, sameAsRow: number): RegExp {
+  const text = `Duplicate '${field}' in file - same as row ${sameAsRow + IMPORT_ROW_OFFSET}`;
+  // Straight or curly apostrophes around the field name (one pass: the class itself holds a ').
+  return new RegExp(`^\\s*${escapeRegExp(text).replace(/'/g, "['’]")}\\s*$`);
+}

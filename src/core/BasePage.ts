@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { Page, Locator, Request, expect } from "@playwright/test";
 import {
   clickRowByColumnValue,
@@ -6,6 +7,8 @@ import {
 import {
   CF_INACTIVE_ONLY,
   DETAIL_EMPTY_DISPLAY,
+  IMPORT_PREVIEW,
+  IMPORT_ROW_OFFSET,
   LIST_ACTIVE_BADGE,
   LIST_ACTIVE_COLUMN,
   LIST_BOOLEAN_ICON,
@@ -25,6 +28,9 @@ export type DetailFieldMap<T> = {
   titleField?: keyof T;
   labels: Partial<Record<keyof T, string>>;
 };
+
+/** One failed row of the import error modal: DATA row number (1 = first row under the header) and message. */
+export type ImportRowError = { row: number; message: string | RegExp };
 
 /** A string as an XPath 1.0 literal, also when it holds both ' and " (e.g. a label "Line's No"). */
 function xpathLiteral(text: string): string {
@@ -121,13 +127,24 @@ export abstract class BasePage {
   }
 
   /**
-   * List header cell. Lumina <th> is sortable & draggable: it has role="button"
-   * (not "columnheader"), and the label sits in <button id="table-sort-btn">.
+   * Label of a list header inside `scope`. Two Lumina header layouts (both seen 16 Dec 2026):
+   *   - sortable column:     <th role="button">…<button id="table-sort-btn">Plant Code</button></th>
+   *   - not sortable column: <th role="button">…<div>Remark</div></th>  (no inner button)
+   * So the label is the inner sort button OR an element whose whole text is the column name.
+   * Exact text: "Code" never matches "Plant Code". The drag icon has only an aria-label, no text.
+   */
+  private headerLabel(scope: Locator | Page, column: string): Locator {
+    return scope
+      .getByRole("button", { name: column, exact: true })
+      .or(scope.getByText(column, { exact: true }));
+  }
+
+  /**
+   * List header cell. Lumina <th> is draggable: it has role="button" (not "columnheader").
+   * Found by its label, sortable or not (headerLabel).
    */
   protected listHeader(column: string): Locator {
-    return this.page.locator("thead th").filter({
-      has: this.page.getByRole("button", { name: column, exact: true }),
-    });
+    return this.page.locator("thead th").filter({ has: this.headerLabel(this.page, column) });
   }
 
   /** Columns from FSD Section 7.5.1. Checks presence only: users can drag to reorder. */
@@ -147,10 +164,7 @@ export abstract class BasePage {
     const headers = this.page.locator("thead th");
     const count = await headers.count();
     for (let i = 0; i < count; i++) {
-      const hit = await headers
-        .nth(i)
-        .getByRole("button", { name: column, exact: true })
-        .count();
+      const hit = await this.headerLabel(headers.nth(i), column).count();
       if (hit > 0) return i;
     }
     throw new Error(`List column "${column}" not found.`);
@@ -813,6 +827,162 @@ export abstract class BasePage {
         ? this.toastScope().getByText(message, { exact: true })
         : this.toastScope().getByText(message);
     await expect(toast.first()).toBeVisible();
+  }
+
+  // =====================================================================
+  // Import (MOM-0029 standard import, list view)
+  // =====================================================================
+  // Same flow in every menu that offers Import, so it lives here (rules 5.1). First menu:
+  // Master Plants. Flow (confirmed by QA, 16 Dec 2026):
+  //   1. list: Import (im-btn-open-import) -> dialog "Import Records"
+  //   2. Download Template (im-btn-download-template); upload into the hidden
+  //      <input type="file" id="im-uploader-file-input"> (drop zone im-uploader-file)
+  //   3. dialog buttons "Cancel" / "Import" (no id: by role and exact name). Import opens:
+  //   4. modal "Preview Import": summary ("{n} data to import", "{n} will be created"), a table
+  //      with EVERY file row (td data-col-key: rowNumber, code, name, remark, errors = Import
+  //      Status), buttons im-btn-reupload, im-btn-cancel, im-btn-start-import.
+  //   5. Start Import saves. Nothing is saved before it.
+  // Confirmed too: a failed row shows its error in Import Status (e.g. "Duplicate 'Code' in
+  // file - same as row 2", importDuplicateInFileMessage), the summary adds "{n} error", and Start
+  // Import is disabled while a row fails. Not seen yet: the text for a value that already exists
+  // in the database (TC-MOM0001-092 still uses the FR-480 text, ASSUMED).
+  // Files: build them with @utils/import-file from the downloaded template.
+
+  /** Import on the list. Also used by AccessPage (Import action shown or not). */
+  protected importButton(): Locator {
+    return this.page.getByTestId("im-btn-open-import");
+  }
+
+  /** Click Import on the list: the import dialog opens. The list must be open. */
+  async openImport() {
+    await this.importButton().click();
+    await expect(this.dialog()).toBeVisible();
+  }
+
+  /**
+   * Download the template from the open import dialog into `folder` (e.g. testInfo.outputPath()),
+   * under the file name Lumina gives it. Returns the saved path.
+   */
+  async downloadImportTemplate(folder: string): Promise<string> {
+    const [download] = await Promise.all([
+      this.page.waitForEvent("download"),
+      this.page.getByTestId("im-btn-download-template").click(),
+    ]);
+    const file = join(folder, download.suggestedFilename());
+    await download.saveAs(file);
+    return file;
+  }
+
+  /**
+   * Put a file in the open import dialog. Does not send it. The file input is visually hidden
+   * (the drop zone im-uploader-file is what users click): setInputFiles works on it directly,
+   * so the OS file dialog is never opened.
+   */
+  async uploadImportFile(file: string) {
+    await this.page.getByTestId("im-uploader-file-input").setInputFiles(file);
+  }
+
+  /**
+   * Click Import in the "Import Records" dialog (buttons: Cancel, Import) and wait until the app
+   * has read the file (clickAndWaitForProcessing, rules 7.1): the modal "Preview Import" opens.
+   * Nothing is saved yet: see startImport().
+   */
+  async submitImport() {
+    await this.clickAndWaitForProcessing(this.dialog().getByRole("button", { name: "Import", exact: true }));
+    await expect(this.importPreview()).toBeVisible();
+  }
+
+  /** Click Cancel in the "Import Records" dialog: it closes, nothing is sent. */
+  async cancelImport() {
+    await this.confirmDialog("Cancel");
+  }
+
+  /** The modal "Preview Import" (title from IMPORT_PREVIEW). */
+  protected importPreview(): Locator {
+    return this.page.getByRole("dialog", { name: IMPORT_PREVIEW.title });
+  }
+
+  /**
+   * Summary of the preview. Only the given counts are checked, e.g. { total: 2, created: 1, errors: 1 }.
+   * Texts: IMPORT_PREVIEW (the plural "{n} errors" is ASSUMED).
+   */
+  async expectImportPreview(counts: { total?: number; created?: number; updated?: number; errors?: number }) {
+    const preview = this.importPreview();
+    await expect(preview).toBeVisible();
+    for (const key of ["total", "created", "updated", "errors"] as const) {
+      const n = counts[key];
+      if (n !== undefined) await expect(preview.getByText(IMPORT_PREVIEW[key](n), { exact: true })).toBeVisible();
+    }
+  }
+
+  /**
+   * The preview row of this DATA row (1 = first row under the header). Row No is read from
+   * <td data-col-key="rowNumber"> (rules 8.4: cells have no id), with IMPORT_ROW_OFFSET applied.
+   */
+  protected importPreviewRow(row: number): Locator {
+    const shown = String(row + IMPORT_ROW_OFFSET);
+    return this.importPreview()
+      .locator("tbody > tr")
+      .filter({ has: this.page.locator('td[data-col-key="rowNumber"]').getByText(shown, { exact: true }) });
+  }
+
+  /** Import Status cell (<td data-col-key="errors">) of a DATA row. */
+  protected importStatusCell(row: number): Locator {
+    return this.importPreviewRow(row).locator('td[data-col-key="errors"]');
+  }
+
+  /** Import Status of a valid row: exactly this text, e.g. IMPORT_PREVIEW.status.insert ("Insert"). */
+  async expectImportRowStatus(row: number, status: string) {
+    await expect(this.importPreviewRow(row), `Preview row ${row}`).toHaveCount(1);
+    await expect(this.importStatusCell(row)).toHaveText(status);
+  }
+
+  /**
+   * Each given row shows its error in Import Status. The error DOM is not confirmed yet, so a
+   * string is matched as a part of the cell text (the cell may add the column name or several
+   * errors), and a RegExp must match one element of the cell (e.g. duplicateRecordMessage()).
+   */
+  async expectImportRowErrors(errors: readonly ImportRowError[]) {
+    await expect(this.importPreview()).toBeVisible();
+    for (const { row, message } of errors) {
+      await expect(this.importPreviewRow(row), `Preview row ${row}`).toHaveCount(1);
+      await expect(this.importStatusCell(row).getByText(message).first(), `Import error of row ${row}`).toBeVisible();
+    }
+  }
+
+  /** While a row fails, Start Import is disabled (confirmed 16 Dec 2026): nothing can be saved. */
+  async expectStartImportDisabled() {
+    await expect(this.page.getByTestId("im-btn-start-import")).toBeDisabled();
+  }
+
+  /** Click Start Import and wait until the app has saved: the preview closes. */
+  async startImport() {
+    await this.clickAndWaitForProcessing(this.page.getByTestId("im-btn-start-import"));
+    await expect(this.importPreview()).toBeHidden();
+  }
+
+  /**
+   * For a file with a failed row (all or nothing, FR-120 of the menu): click Start Import only if
+   * it is enabled, then close the preview with Cancel if it is still open. The caller then checks
+   * the list: no row may be saved, whether the app disables Start Import or refuses it.
+   */
+  async tryStartImportAndClose() {
+    const start = this.page.getByTestId("im-btn-start-import");
+    if (await start.isEnabled()) await this.clickAndWaitForProcessing(start);
+    await this.closeImportPreview();
+  }
+
+  /** Click Cancel in the preview (im-btn-cancel) when it is open: nothing is saved. */
+  async closeImportPreview() {
+    if (await this.importPreview().isVisible()) {
+      await this.page.getByTestId("im-btn-cancel").click();
+      await expect(this.importPreview()).toBeHidden();
+    }
+  }
+
+  /** The import was saved: no dialog stays open. */
+  async expectImportDone() {
+    await expect(this.dialog()).toHaveCount(0);
   }
 
   // =====================================================================

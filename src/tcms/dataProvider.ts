@@ -120,6 +120,24 @@ export class DataProvider {
     return menuAdapter(this.def(ds).menu);
   }
 
+  /**
+   * State of a record this run just created: active, or none when the menu has no
+   * Active/Inactive status (adapter hasStatus: false, e.g. Master Servers).
+   */
+  private newState(ds: string): "active" | undefined {
+    return this.adapter(ds).hasStatus === false ? undefined : "active";
+  }
+
+  /** A State in Section 9.1 for a menu with no status cannot be checked or set. */
+  private checkState(ds: string) {
+    const def = this.def(ds);
+    if (def.state && this.adapter(ds).hasStatus === false) {
+      throw new SetupError(
+        `${ds}: State is ${def.state}, but ${def.menu} has no Active/Inactive status. Leave State empty in Section 9.1.`,
+      );
+    }
+  }
+
   private say(line: string) {
     this.log.push(`${new Date().toISOString()} ${line}`);
   }
@@ -136,6 +154,7 @@ export class DataProvider {
    * Input data sets are not created: the test steps create them.
    */
   async runSetup() {
+    for (const ds of this.ordered()) this.checkState(ds);
     for (const ds of this.ordered()) {
       if (this.entry(ds).source === "existing") await this.findExisting(ds);
     }
@@ -207,7 +226,7 @@ export class DataProvider {
     const rec = this.state(ds);
     rec.recordNo = recordNo;
     rec.owned = true;
-    rec.state = "active";
+    rec.state = this.newState(ds);
     rec.values = { ...values };
     if (!this.createdOrder.includes(ds)) this.createdOrder.push(ds);
   }
@@ -218,7 +237,8 @@ export class DataProvider {
     const def = this.def(ds);
     const adapter = this.adapter(ds);
     const key = rec.sent as FieldValues;
-    const want = def.state ?? "active";
+    // No State in Section 9.1 (menu without status): no state filter, the list shows every record.
+    const want = def.state;
     const keyText = Object.values(key).join(" / ");
     const env = this.setup.environment.toUpperCase();
     const where = new RecordPage(this.page, adapter.path);
@@ -229,7 +249,7 @@ export class DataProvider {
     const rows = await where.findRows(cells, want === "inactive");
     const count = await rows.count();
     if (count !== 1) {
-      const other = await (await where.findRows(cells, want !== "inactive")).count();
+      const other = want && count === 0 ? await (await where.findRows(cells, want !== "inactive")).count() : 0;
       if (count === 0 && other > 0) {
         throw new SetupError(`${ds} (existing): ${adapter.menu} ${keyText} in ${env} is not in state ${want === "active" ? "Active" : "Inactive"}.`);
       }
@@ -303,7 +323,7 @@ export class DataProvider {
     rec.recordNo = new RecordPage(this.page, adapter.path).recordNoFromUrl();
     rec.owned = true;
     rec.gone = false;
-    rec.state = "active";
+    rec.state = this.newState(ds);
     rec.values ??= { ...(rec.sent as FieldValues) };
     if (!this.createdOrder.includes(ds)) this.createdOrder.push(ds);
     this.say(`test: ${ds} created as record ${rec.recordNo}`);
@@ -312,6 +332,9 @@ export class DataProvider {
   /** Set an owned record to inactive. `on`: another page, as "another user". */
   async deactivate(ds: string, on: Page = this.page) {
     const rec = this.owned(ds, "deactivate");
+    if (this.adapter(ds).hasStatus === false) {
+      throw new SetupError(`${ds}: ${rec.menu} has no Active/Inactive status, so it cannot be set to inactive.`);
+    }
     await new RecordPage(on, this.adapter(ds).path).deactivateRecord(rec.recordNo!);
     rec.state = "inactive";
     this.say(`${ds}: record ${rec.recordNo} set to inactive`);

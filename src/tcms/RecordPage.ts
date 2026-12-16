@@ -3,13 +3,14 @@
  * data-set provider (find by identity key, open / delete / deactivate by record number,
  * read the detail view). No menu-specific code.
  *
- * Record number: read from the detail URL `{path}/{id}` (FSD ZSN_ETCMS001 8.2.10). The route
- * pattern is assumed from the hyperlink seen in Production Lines
- * (".../production-lines/70/process-masters/46"): confirm it per menu (finding TCMS-F06).
+ * Record number: read from the detail URL `{path}/{id}` (FSD ZSN_ETCMS001 8.2.10). The id is
+ * whatever the menu uses: a number (Production Lines ".../production-lines/70") or a UUID
+ * (Master Plants ".../master-plants/01a27d76-6841-7706-96b8-12d80562b061", seen 16 Dec 2026).
+ * Confirm the route per menu (finding TCMS-F06).
  */
 import { expect, type Locator, type Page } from "@playwright/test";
 import { BasePage } from "@core/BasePage";
-import { DETAIL_EMPTY_DISPLAY, deleteConfirmMessage } from "@core/constants";
+import { DETAIL_EMPTY_DISPLAY, deleteConfirmMessage, escapeRegExp } from "@core/constants";
 import { SetupError } from "./errors";
 import type { FieldValues } from "./runSetup";
 
@@ -18,14 +19,21 @@ export class RecordPage extends BasePage {
     super(page);
   }
 
-  /** Record number of the open detail view, from the URL `{path}/{id}`. */
+  /** Path segments right after `{path}/` that are pages, not record ids. */
+  private static readonly NOT_AN_ID = new Set(["new", "create", "edit"]);
+
+  /**
+   * Record number of the open detail view, from the URL `{path}/{id}`: the whole path segment
+   * after the menu path, a number or a UUID (or any other id the menu uses).
+   */
   recordNoFromUrl(): string {
     const url = new URL(this.page.url());
-    const match = url.pathname.match(new RegExp(`${this.path}/(\\d+)(?:/|$)`));
-    if (!match) {
+    const match = url.pathname.match(new RegExp(`^${escapeRegExp(this.path)}/([^/]+)(?:/|$)`));
+    const id = match ? decodeURIComponent(match[1]) : undefined;
+    if (!id || RecordPage.NOT_AN_ID.has(id.toLowerCase())) {
       throw new SetupError(`No record number in the URL ${url.pathname} (expected ${this.path}/{id}).`);
     }
-    return match[1];
+    return id;
   }
 
   async openRecord(recordNo: string) {

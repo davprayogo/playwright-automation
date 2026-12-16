@@ -21,6 +21,11 @@ export interface MenuAdapter {
    * matched in the list (Storage Locations: Factory, finding TCMS-F07).
    */
   listKeyFields: readonly string[];
+  /**
+   * false = the menu has no Active/Inactive status (e.g. Master Servers): the list shows every
+   * record, and a data set of this menu must have an empty State. Default true.
+   */
+  hasStatus?: boolean;
   /** Create with exactly the given values. Ends on the detail view of the new record. */
   create(page: Page, values: FieldValues): Promise<void>;
 }

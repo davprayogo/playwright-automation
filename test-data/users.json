@@ -37,6 +37,11 @@
       "env": "DELETE_ONLY",
       "description": "Read + Delete only."
     },
+    "importOnly": {
+      "login": "sso",
+      "env": "IMPORT_ONLY",
+      "description": "Not in the Superuser group. Read + Import on Master Plants only (TC-MOM0001-094)."
+    },
     "operator": {
       "login": "key",
       "env": "OPERATOR",
