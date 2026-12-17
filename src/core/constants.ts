@@ -28,7 +28,7 @@ export const CF_INACTIVE_ONLY = { field: "Active", operator: "=", value: "FALSE"
 
 /** The Active column shows a badge with text instead of an icon. */
 export const LIST_ACTIVE_COLUMN = "Active";
-export const LIST_ACTIVE_BADGE = { true: "Active", false: "Inactive" } as const;
+export const LIST_ACTIVE_BADGE = { true: "Active", false: "Non Active" } as const;
 
 /**
  * MOM-0029 standard messages, used for generic checks instead of the feature
