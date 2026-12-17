@@ -47,8 +47,8 @@
         "DS-MOM0001-10": {
           "source": "input",
           "values": {
-            "Plant Code": "PXZS8RM9",
-            "Plant Name": "PLANT IMP ZS8RM9",
+            "Plant Code": "PXL5UUNW",
+            "Plant Name": "PLANT IMP L5UUNW",
             "Remark": "Imported"
           }
         }
@@ -59,16 +59,16 @@
         "DS-MOM0001-09": {
           "source": "dummy",
           "values": {
-            "Code": "PUKR4TUF",
-            "Name": "PLANT UPD KR4TUF",
+            "Code": "PU8GAQKU",
+            "Name": "PLANT UPD 8GAQKU",
             "Remark": "Before import"
           }
         },
         "DS-MOM0001-11": {
           "source": "input",
           "values": {
-            "Plant Code": "PUKR4TUF",
-            "Plant Name": "PLANT UPD NEW KR4TUF",
+            "Plant Code": "PU8GAQKU",
+            "Plant Name": "PLANT UPD NEW 8GAQKU",
             "Remark": "Updated by import"
           }
         }
@@ -79,16 +79,16 @@
         "DS-MOM0001-10": {
           "source": "input",
           "values": {
-            "Plant Code": "PXGMOWZN",
-            "Plant Name": "PLANT IMP GMOWZN",
+            "Plant Code": "PXHCYHRN",
+            "Plant Name": "PLANT IMP HCYHRN",
             "Remark": "Imported"
           }
         },
         "DS-MOM0001-12": {
           "source": "input",
           "values": {
-            "Plant Code": "PYGMOWZN",
-            "Plant Name": "PLANT IMP2 GMOWZN",
+            "Plant Code": "PYHCYHRN",
+            "Plant Name": "PLANT IMP2 HCYHRN",
             "Remark": "Imported 2"
           }
         }
@@ -99,16 +99,16 @@
         "DS-MOM0001-01": {
           "source": "dummy",
           "values": {
-            "Code": "PAIP2RK4",
-            "Name": "PLANT A IP2RK4",
+            "Code": "PA125VGT",
+            "Name": "PLANT A 125VGT",
             "Remark": "Main plant"
           }
         },
         "DS-MOM0001-10": {
           "source": "input",
           "values": {
-            "Plant Code": "PXIP2RK4",
-            "Plant Name": "PLANT IMP IP2RK4",
+            "Plant Code": "PX125VGT",
+            "Plant Name": "PLANT IMP 125VGT",
             "Remark": "Imported"
           }
         }
@@ -119,16 +119,16 @@
         "DS-MOM0001-10": {
           "source": "input",
           "values": {
-            "Plant Code": "PX46356I",
-            "Plant Name": "PLANT IMP 46356I",
+            "Plant Code": "PXWDYFQ5",
+            "Plant Name": "PLANT IMP WDYFQ5",
             "Remark": "Imported"
           }
         },
         "DS-MOM0001-12": {
           "source": "input",
           "values": {
-            "Plant Code": "PY46356I",
-            "Plant Name": "PLANT IMP2 46356I",
+            "Plant Code": "PYWDYFQ5",
+            "Plant Name": "PLANT IMP2 WDYFQ5",
             "Remark": "Imported 2"
           }
         }
@@ -139,8 +139,8 @@
         "DS-MOM0001-10": {
           "source": "input",
           "values": {
-            "Plant Code": "PXZIU2KB",
-            "Plant Name": "PLANT IMP ZIU2KB",
+            "Plant Code": "PXXZG56Q",
+            "Plant Name": "PLANT IMP XZG56Q",
             "Remark": "Imported"
           }
         }
@@ -151,8 +151,8 @@
         "DS-MOM0001-10": {
           "source": "input",
           "values": {
-            "Plant Code": "PX63R474",
-            "Plant Name": "PLANT IMP 63R474",
+            "Plant Code": "PXIZ73BA",
+            "Plant Name": "PLANT IMP IZ73BA",
             "Remark": "Imported"
           }
         }

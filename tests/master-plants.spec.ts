@@ -15,10 +15,14 @@
  *  - Every import test downloads the template from Lumina first and writes its rows into THAT
  *    file (fillImportTemplate). Sheet, header and file format are Lumina's own; a renamed or
  *    added column fails the test instead of sending a file Lumina never made.
+ *  - The template must have no data row under the header (fillImportTemplate refuses it, 088
+ *    checks it): an example row would be mixed into the test rows.
  *  - Row values come from the import-row data sets DS-MOM0001-10..12 (labels = template columns).
  *  - The uploaded file is attached to the report (evidence of what was sent).
  *  - Records added by an import are handed to cleanup like form records: open the plant page,
  *    then data.created(ds).
+ *  - "Nothing is saved" (076, 090, 091, 092, 093): expectNothingSaved. A plant saved anyway (an
+ *    app bug) is handed to cleanup first, then the test fails, so it does not stay in Lumina.
  *  - Flow (confirmed 16 Dec 2026): Import -> upload -> Import -> modal "Preview Import" (every row
  *    with its Import Status) -> Start Import saves. Nothing is saved before Start Import.
  *  - Rows are given by DATA row number (1 = first row under the header); the preview shows
@@ -99,7 +103,7 @@ import {
 } from "@core/constants";
 import { fullNameOf, homePathOf, type UserName } from "@core/Users";
 import { attachScreenshot } from "@utils/screenshot";
-import { fillImportTemplate, importFileType, readImportHeaders } from "@utils/import-file";
+import { countImportRows, fillImportTemplate, importFileType, readImportHeaders } from "@utils/import-file";
 
 /** "Another user" of 075, 080, 085: a second account, not a second page of the same login. */
 const OTHER_USER: UserName = "admin2";
@@ -135,6 +139,24 @@ test.describe("MOM-0001 Master Plants", () => {
   const ownByCode = async (data: DataProvider, ds: string, code: string) => {
     await mpPage.openDetail(code);
     await data.created(ds);
+  };
+
+  /**
+   * "Nothing is saved": no plant with these Codes is in the list. A plant that WAS saved (an app
+   * bug, the very thing the test looks for) is handed to cleanup first, then the test fails:
+   * otherwise it would stay in Lumina. `plants`: [data set, Code] of each plant that must not exist.
+   * Leaves the list open.
+   */
+  const expectNothingSaved = async (data: DataProvider, plants: readonly (readonly [ds: string, code: string])[]) => {
+    const saved: string[] = [];
+    for (const [ds, code] of plants) {
+      if ((await mpPage.countInList(code)) > 0) {
+        await ownByCode(data, ds, code);
+        saved.push(code);
+      }
+    }
+    await mpPage.open();
+    expect(saved, "Plants saved although nothing may be saved (handed to cleanup)").toEqual([]);
   };
 
   /**
@@ -359,8 +381,7 @@ test.describe("MOM-0001 Master Plants", () => {
       await mpPage.expectFormStillOpen(); // the form stays open with the entered values
       await attachScreenshot(page, testInfo, shot("TC-MOM0001-076 Step 2 Detail view after Cancel"));
 
-      await mpPage.open();
-      await mpPage.expectNotInList(value.code); // nothing is saved
+      await expectNothingSaved(data, [["DS-MOM0001-07", value.code]]);
     });
   });
 
@@ -584,6 +605,8 @@ test.describe("MOM-0001 Master Plants", () => {
       await testInfo.attach("template", { path: template, contentType: importFileType(template) });
       // Exactly the three columns, in this order, and no Active column (FR-90).
       expect(await readImportHeaders(template)).toEqual([...MP_IMPORT_COLUMNS]);
+      // An empty template: an example row would be mixed into every import test (@utils/import-file).
+      expect(await countImportRows(template), "Data rows under the header of the template").toBe(0);
 
       await attachScreenshot(page, testInfo, shot("TC-MOM0001-088 Step 2 Import dialog"));
     });
@@ -630,8 +653,7 @@ test.describe("MOM-0001 Master Plants", () => {
       await mpPage.expectImportRowStatus(1, IMPORT_PREVIEW.status.update);
       await attachScreenshot(page, testInfo, shot("TC-MOM0001-090 Step 2 Preview Import"));
       await finishImport(mpPage);
-      await mpPage.open();
-      await mpPage.expectNotInList(row.code); // no new plant with the lower-case code
+      await expectNothingSaved(data, [["DS-MOM0001-11", row.code]]); // no new plant with the lower-case code
       await attachScreenshot(page, testInfo, shot("TC-MOM0001-090 Step 2 List view after Import"));
     });
     await test.step("Step 3", async () => {
@@ -663,9 +685,8 @@ test.describe("MOM-0001 Master Plants", () => {
       await attachScreenshot(page, testInfo, shot("TC-MOM0001-091 Step 2 Preview Import with error"));
       await mpPage.tryStartImportAndClose();
 
-      await mpPage.open(); // all or nothing: the valid row 1 is not saved either
-      await mpPage.expectNotInList(first.code);
-      await mpPage.expectNotInList(second.code);
+      // All or nothing: the valid row 1 is not saved either.
+      await expectNothingSaved(data, [["DS-MOM0001-10", first.code], ["DS-MOM0001-12", second.code]]);
     });
 
     await test.step("Step 3", async () => {
@@ -702,8 +723,7 @@ test.describe("MOM-0001 Master Plants", () => {
       await attachScreenshot(page, testInfo, shot("TC-MOM0001-092 Step 2 Preview Import with error"));
       await mpPage.tryStartImportAndClose();
 
-      await mpPage.open();
-      await mpPage.expectNotInList(row.code); // nothing is saved
+      await expectNothingSaved(data, [["DS-MOM0001-10", row.code]]);
       await mpPage.expectRow(existing.code, { "Plant Name": existing.name }); // the other plant keeps its Name
       await attachScreenshot(page, testInfo, shot("TC-MOM0001-092 Step 2 List view after Import refused"));
     });
@@ -736,9 +756,8 @@ test.describe("MOM-0001 Master Plants", () => {
       await attachScreenshot(page, testInfo, shot("TC-MOM0001-093 Step 2 Preview Import with error"));
       await mpPage.tryStartImportAndClose();
 
-      await mpPage.open(); // nothing is saved after both steps
-      await mpPage.expectNotInList(first.code);
-      await mpPage.expectNotInList(second.code);
+      // Nothing is saved after both steps.
+      await expectNothingSaved(data, [["DS-MOM0001-10", first.code], ["DS-MOM0001-12", second.code]]);
       await attachScreenshot(page, testInfo, shot("TC-MOM0001-093 Step 2 List view after Import refused"));
     });
   });

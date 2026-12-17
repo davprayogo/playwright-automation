@@ -173,6 +173,16 @@ export class MasterPlantsPage extends BasePage {
     await this.expectRowNotInList(code);
   }
 
+  /**
+   * Rows with this Code (exact, case-sensitive) in the list, WITHOUT asserting. Opens the list.
+   * For "nothing may be saved" checks: a plant saved by mistake (an app bug) must be handed to
+   * cleanup before the test fails, or it stays in Lumina (spec helper expectNothingSaved).
+   */
+  async countInList(code: string): Promise<number> {
+    await this.open();
+    return this.rowByCells(code).count();
+  }
+
   /** The row of `code` shows these list values (text, or a boolean for Active). */
   async expectRow(code: string, values: MpListValues) {
     await this.expectListValues(code, values);
