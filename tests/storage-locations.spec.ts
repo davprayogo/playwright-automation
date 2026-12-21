@@ -399,7 +399,7 @@ test.describe("MOM-113 Storage Locations", () => {
     });
   });
 
-  test("TC-MOM113-018 A selected area that is deleted before Save is refused", { tag: ["@negative", "@TC-MOM113-018"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM113-018 A selected area that is deleted before Save is refused", { tag: ["@negative", "@TC-MOM113-018"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     const sl = slInput(data, "DS-MOM113-28", { area: nameOf(data, "DS-MOM113-04") });
 
     await test.step("Step 1", async () => {
@@ -549,7 +549,7 @@ test.describe("MOM-113 Storage Locations", () => {
     });
   });
 
-  test("TC-MOM113-023 A changed area that becomes inactive before Save is refused", { tag: ["@negative", "@TC-MOM113-023"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM113-023 A changed area that becomes inactive before Save is refused", { tag: ["@negative", "@TC-MOM113-023"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     const name = nameOf(data, "DS-MOM113-09");
 
     await test.step("Step 1", async () => {
@@ -619,7 +619,7 @@ test.describe("MOM-113 Storage Locations", () => {
     });
   });
 
-  test("TC-MOM113-026 Save a storage location that another user deleted", { tag: ["@negative", "@TC-MOM113-026"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM113-026 Save a storage location that another user deleted", { tag: ["@negative", "@TC-MOM113-026"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     const name = nameOf(data, "DS-MOM113-10");
 
     await test.step("Step 1", async () => {
@@ -646,7 +646,7 @@ test.describe("MOM-113 Storage Locations", () => {
     });
   });
 
-  test("TC-MOM113-027 Save a storage location that another user changed after it was opened", { tag: ["@negative", "@TC-MOM113-027"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM113-027 Save a storage location that another user changed after it was opened", { tag: ["@negative", "@TC-MOM113-027"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     const otherName = fullNameOf(OTHER_USER);
     if (!otherName) {
       partial(`Step 3 ({User} is the other user) is not checked: ${OTHER_USER.toUpperCase()}_FULL_NAME is not set.`);
@@ -856,7 +856,7 @@ test.describe("MOM-113 Storage Locations", () => {
     });
   });
 
-  test("TC-MOM113-038 Delete from the list a storage location that another user deleted", { tag: ["@negative", "@TC-MOM113-038"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM113-038 Delete from the list a storage location that another user deleted", { tag: ["@negative", "@TC-MOM113-038"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     partial("Record Deleted is a toast and the page stays: the list is reloaded by the script, so an automatic list refresh is not checked.");
     const gone = nameOf(data, "DS-MOM113-09");
     const kept = nameOf(data, "DS-MOM113-10");
@@ -906,7 +906,7 @@ test.describe("MOM-113 Storage Locations", () => {
   // ---------- 9.2.8 Authorization ----------
   // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
 
-  test("TC-MOM113-041 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM113-041"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+  test("TC-MOM113-041 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM113-041"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "noread" }] }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
     const home = homePathOf("noread");
     requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
 
@@ -924,7 +924,7 @@ test.describe("MOM-113 Storage Locations", () => {
     });
   });
 
-  test("TC-MOM113-042 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM113-042"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM113-042 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM113-042"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }] }, async ({ page, data, asUser }, testInfo) => {
     partial(LIST_DELETE_PARTIAL);
     partial("Step 1 (Export not shown) is not automated: the Export button locator is not known yet (no BasePage function).");
     partial("Step 2 (Save not shown) is not checked separately: Save shows only in edit mode, which needs Edit (checked hidden).");

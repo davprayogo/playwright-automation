@@ -518,7 +518,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-025 Edit an area that another user deleted", { tag: ["@negative", "@TC-MOM98-025"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM98-025 Edit an area that another user deleted", { tag: ["@negative", "@TC-MOM98-025"], annotation: [{ type: "tc-version", description: "2" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     const { name } = area(data, "DS-MOM98-01");
 
     await test.step("Precondition", async () => {
@@ -543,7 +543,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-026 Edit an area that another user changed", { tag: ["@negative", "@TC-MOM98-026"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM98-026 Edit an area that another user changed", { tag: ["@negative", "@TC-MOM98-026"], annotation: [{ type: "tc-version", description: "2" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     partial("Step 1 (\"No overwrite option is offered\") is not automated: no BasePage function checks that a dialog has no such button.");
     const otherName = fullNameOf(OTHER_USER);
     if (!otherName) {
@@ -738,7 +738,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-038 Delete an area that another user deleted", { tag: ["@negative", "@TC-MOM98-038"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM98-038 Delete an area that another user deleted", { tag: ["@negative", "@TC-MOM98-038"], annotation: [{ type: "tc-version", description: "2" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     partial("Steps 1-2 (the list refreshes by itself after the message) are not automated: Record Deleted is a toast and the page stays, so the script opens the list again.");
     const gone = area(data, "DS-MOM98-01");
     const kept = area(data, "DS-MOM98-03"); // same Name: picked by Factory
@@ -779,7 +779,7 @@ test.describe("MOM-98 Area Masters", () => {
   // ---------- 9.2.6 Authorization ----------
   // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
 
-  test("TC-MOM98-040 The menu is hidden without the Read action", { tag: ["@negative", "@TC-MOM98-040"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+  test("TC-MOM98-040 The menu is hidden without the Read action", { tag: ["@negative", "@TC-MOM98-040"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "noread" }] }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
     const home = homePathOf("noread");
     requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
 
@@ -797,7 +797,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-041 Buttons are hidden with the Read action only", { tag: ["@negative", "@TC-MOM98-041"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM98-041 Buttons are hidden with the Read action only", { tag: ["@negative", "@TC-MOM98-041"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }] }, async ({ page, data, asUser }, testInfo) => {
     partial(LIST_DELETE_PARTIAL);
     const { name } = area(data, "DS-MOM98-01");
     const admin = new AccessPage(page);

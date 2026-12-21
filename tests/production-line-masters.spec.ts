@@ -690,7 +690,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-048 A selected storage location deleted before Save is refused", { tag: ["@negative", "@TC-MOM99-048"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM99-048 A selected storage location deleted before Save is refused", { tag: ["@negative", "@TC-MOM99-048"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     const line = lineInput(data, "DS-MOM99-31", { storageLocation: data.get("DS-MOM99-10").value("Name") });
     await test.step("Step 1", async () => {
       await plPage.open();
@@ -783,7 +783,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-031 Save a line that another user deleted", { tag: ["@negative", "@TC-MOM99-031"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM99-031 Save a line that another user deleted", { tag: ["@negative", "@TC-MOM99-031"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     const code = data.get("DS-MOM99-21").value("Code");
 
     await test.step("Step 1", async () => {
@@ -811,7 +811,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-032 Save a line that another user changed after it was opened", { tag: ["@negative", "@TC-MOM99-032"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM99-032 Save a line that another user changed after it was opened", { tag: ["@negative", "@TC-MOM99-032"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     variation("Another user changes Name to the Name of DS-MOM99-21 with \" B\" added.");
     const otherName = fullNameOf(OTHER_USER);
     if (!otherName) {
@@ -905,7 +905,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-037 Delete from the list a line that another user deleted", { tag: ["@negative", "@TC-MOM99-037"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM99-037 Delete from the list a line that another user deleted", { tag: ["@negative", "@TC-MOM99-037"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
     partial("Record Deleted is a toast and the page stays: the list is reloaded by the script, so an automatic list refresh is not checked.");
     const gone = data.get("DS-MOM99-21").value("Code");
     const kept = data.get("DS-MOM99-20").value("Code");
@@ -981,7 +981,7 @@ test.describe("MOM-99 Production Line Masters", () => {
   // ---------- 9.2.8 Authorization ----------
   // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
 
-  test("TC-MOM99-003 A user without the Read action cannot open the menu", { tag: ["@negative", "@TC-MOM99-003"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+  test("TC-MOM99-003 A user without the Read action cannot open the menu", { tag: ["@negative", "@TC-MOM99-003"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "noread" }] }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
     const home = homePathOf("noread");
     requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
 
@@ -999,7 +999,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-040 Buttons and row checkboxes are hidden for a Read only user", { tag: ["@negative", "@TC-MOM99-040"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM99-040 Buttons and row checkboxes are hidden for a Read only user", { tag: ["@negative", "@TC-MOM99-040"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }] }, async ({ page, data, asUser }, testInfo) => {
     partial(LIST_DELETE_PARTIAL);
     partial("Step 1 (Export and the row checkboxes not shown) is not automated: the Export button and row checkbox locators are not in BasePage / AccessPage yet.");
     partial("Step 2 (Save not shown) is not checked separately: Save shows only in edit mode, which needs Edit (checked hidden).");
