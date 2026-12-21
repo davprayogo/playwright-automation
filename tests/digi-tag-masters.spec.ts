@@ -49,6 +49,8 @@
  *  - List / detail fails to load: the standard text (expectLoadFailed), not FR-10 / FR-20.
  *  - Save / delete failed: place of the message not in the FSD (expectMessage).
  *  - H6 title of the detail view assumed to be the Shelf ID (FSD does not name it).
+ *  - Record Deleted (023, 032): toast with a title (expectToastWithTitle, confirmed 21 Dec 2026;
+ *    FSD: modal). The page stays where it was (no "Back to List").
  * Server errors: simulated with failApi(). Retries must be 0 in TCMS runs.
  */
 import { test } from "@tcms/fixtures";
@@ -67,6 +69,7 @@ import { AccessPage, LIST_DELETE_PARTIAL, type MenuRef } from "@core/AccessPage"
 import {
   STD_DIALOGS,
   STD_MESSAGES,
+  STD_TOASTS,
   duplicateRecordMessage,
   maxLengthMessage,
 } from "@core/constants";
@@ -514,7 +517,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-023 Save a digi tag that another user deleted", { tag: ["@negative", "@TC-MOM189-023"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM189-023 Save a digi tag that another user deleted", { tag: ["@negative", "@TC-MOM189-023"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
     const shelf = shelfOf(data, "DS-MOM189-08");
 
     await test.step("Step 1", async () => {
@@ -527,19 +530,19 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     await test.step("Step 3", async () => {
       await dtPage.fill({ remark: "By tester" });
       await dtPage.trySave();
-      await dtPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
-      await attachScreenshot(page, testInfo, shot("TC-MOM189-023 Step 3 Detail view after Update refused"));
+      await dtPage.expectToastWithTitle(STD_TOASTS.deleted.title, STD_TOASTS.deleted.text);
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-023 Step 3 Detail view after Update refused")); // right after the toast
     });
     await test.step("Step 4", async () => {
-      await dtPage.confirmDialog("Back to List");
-      await dtPage.expectTableLoaded();
+      await dtPage.expectFormStillOpen(); // toast: the page stays, no "Back to List"
+      await dtPage.open();
       await dtPage.expectNotInList(shelf);
 
       await attachScreenshot(page, testInfo, shot("TC-MOM189-023 Step 4 List view"));
     });
   });
 
-  test("TC-MOM189-024 Save a digi tag that another user changed after it was opened", { tag: ["@negative", "@TC-MOM189-024"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM189-024 Save a digi tag that another user changed after it was opened", { tag: ["@negative", "@TC-MOM189-024"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
     const otherName = fullNameOf(OTHER_USER);
     if (!otherName) {
       partial(`Step 3 ({User} is the other user) is not checked: ${OTHER_USER.toUpperCase()}_FULL_NAME is not set.`);
@@ -696,7 +699,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-032 Delete a digi tag that another user deleted", { tag: ["@negative", "@TC-MOM189-032"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM189-032 Delete a digi tag that another user deleted", { tag: ["@negative", "@TC-MOM189-032"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
     const shelf = shelfOf(data, "DS-MOM189-08");
 
     await test.step("Step 1", async () => {
@@ -708,12 +711,12 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     await test.step("Step 3", async () => {
       await dtPage.askDeleteFromDetail();
       await dtPage.confirmDialog("Delete");
-      await dtPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
-      await attachScreenshot(page, testInfo, shot("TC-MOM189-032 Step 3 Detail view after Delete refused"));
+      await dtPage.expectToastWithTitle(STD_TOASTS.deleted.title, STD_TOASTS.deleted.text);
+      await attachScreenshot(page, testInfo, shot("TC-MOM189-032 Step 3 Detail view after Delete refused")); // right after the toast
     });
     await test.step("Step 4", async () => {
-      await dtPage.confirmDialog("Back to List");
-      await dtPage.expectTableLoaded();
+      await dtPage.expectDetailOpened(shelf); // toast: the page stays, no "Back to List"
+      await dtPage.open();
       await dtPage.expectNotInList(shelf);
 
       await attachScreenshot(page, testInfo, shot("TC-MOM189-032 Step 4 List view"));
@@ -745,7 +748,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
   // ---------- 9.2.6 Authorization ----------
   // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
 
-  test("TC-MOM189-034 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM189-034"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "noread" }] }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+  test("TC-MOM189-034 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM189-034"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
     const home = homePathOf("noread");
     requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
 
@@ -763,7 +766,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-035 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM189-035"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM189-035 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM189-035"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
     partial(LIST_DELETE_PARTIAL);
     partial("Step 2 (Save not shown) is not checked separately: Save shows only in edit mode, which needs Edit (checked hidden).");
     const shelf = shelfOf(data, "DS-MOM189-04");

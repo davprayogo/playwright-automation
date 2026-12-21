@@ -144,7 +144,19 @@ export const STD_DIALOGS = {
       "Reload to continue editing with the latest data, or Discard to cancel your changes.",
     ],
   },
-  /** FR-500. Also shown when a Delete from the list hits a record another user deleted (MOM-99 rev. FR-160). */
+  // FR-500 "Record Deleted" is NOT a modal in the UI: it is a toast. Use STD_TOASTS.deleted.
+} as const;
+
+/**
+ * MOM-0029 standard messages that the UI shows as a TOAST with a title line
+ * (BasePage.expectToastWithTitle). Title + fixed text.
+ */
+export const STD_TOASTS = {
+  /**
+   * FR-500 (MOM-0029 writes a modal; the UI shows a toast, confirmed 21 Dec 2026).
+   * Save or Delete of a record another user deleted, also a Delete from the list
+   * (MOM-99 rev. FR-160). The page stays where it was: no "Back to List" button.
+   */
   deleted: {
     title: "Record Deleted",
     text: ["This record was deleted by another user after you opened it. Your changes have not been saved."],

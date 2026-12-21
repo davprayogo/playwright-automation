@@ -55,8 +55,8 @@ export type MpListValues = Partial<Record<"Plant Code" | "Plant Name" | "Remark"
  * Master Plants (FSD [LUMINA MES] MOM-0001 - Master Plants).
  * Generic checks use the core standards (AUTOMATION_RULES Section 10): required (inline,
  * STD_MESSAGES.required), duplicate Code / Name (toast, duplicateRecordMessage: FSD FR-30 / FR-40
- * write their own texts and Section 9 the "Duplicate Record" modal: finding), Data Outdated /
- * Record Deleted (modal, STD_DIALOGS), delete confirmation (deleteConfirmMessage).
+ * write their own texts and Section 9 the "Duplicate Record" modal: finding), Data Outdated
+ * (modal, STD_DIALOGS), Record Deleted (toast, STD_TOASTS), delete confirmation (deleteConfirmMessage).
  * Active is not on the form: a new plant is active; deactivate with BasePage.deactivateFromDetail.
  * Import: the MOM-0029 import of BasePage (Section "Import"); this Page only knows the columns.
  * Menu and button visibility: @core/AccessPage.

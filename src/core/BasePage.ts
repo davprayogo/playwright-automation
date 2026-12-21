@@ -842,6 +842,23 @@ export abstract class BasePage {
     await expect(toast.first()).toBeVisible();
   }
 
+  /**
+   * A toast with a title line and text, e.g. STD_TOASTS.deleted ("Record Deleted" + its sentence).
+   * Each part must show as an element with exactly that text, or all parts together in one
+   * element (title first, then the texts in order). The toast DOM is not confirmed, so both
+   * layouts are accepted. Same timing rule as expectToast: call it right after the action.
+   */
+  async expectToastWithTitle(title: string, texts: readonly string[] = []) {
+    const parts = [title, ...texts];
+    const whole = new RegExp(`^\\s*${parts.map((p) => escapeRegExp(p.trim())).join("\\s*")}\\s*$`);
+    for (const part of parts) {
+      const shown = this.toastScope()
+        .getByText(part, { exact: true })
+        .or(this.toastScope().getByText(whole));
+      await expect(shown.first(), `Toast "${title}": ${part}`).toBeVisible();
+    }
+  }
+
   // =====================================================================
   // Import (MOM-0029 standard import, list view)
   // =====================================================================

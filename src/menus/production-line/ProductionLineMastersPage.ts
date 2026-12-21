@@ -101,10 +101,7 @@ const DETAIL_FIELDS: DetailFieldMap<ProductionLineDetail> = {
   labels: DETAIL_LABELS,
 };
 
-type ReferenceField =
-  | "processMaster"
-  | "storageLocation"
-  | "repairStorageLocation";
+type ReferenceField = "processMaster" | "storageLocation" | "repairStorageLocation";
 
 /** Text and reference fields of the form (toggles excluded). */
 export type PlmTextOrRefField = TextField;
@@ -121,14 +118,14 @@ export const PLM_MAX_LENGTH = {
  * MOM-99 business-rule messages (FSD rev. Section 7.3 / 8.3). Generic checks use STD_MESSAGES:
  *  - Auto Transfer to Repair Yes without a repair storage location (FR-130): STD_MESSAGES.required
  *    under Repair Storage Location.
- *  - Delete of a line another user deleted (FR-160): STD_DIALOGS.deleted (modal).
+ *  - Save or delete of a line another user deleted (FR-160): STD_TOASTS.deleted (toast with a
+ *    title, BasePage.expectToastWithTitle; the page stays).
  *  - List or line page fails to load (FR-10, FR-20): LOAD_FAILED_TEXT, BasePage.expectLoadFailed().
  */
 export const PLM_MESSAGES = {
   /** FR-90, inline under Repair Storage Location. */
   repairSameAsStorage: "Must be different from Storage Location",
-  saveFailed:
-    "The change could not be saved. Please try again or contact IT support.",
+  saveFailed: "The change could not be saved. Please try again or contact IT support.",
 } as const;
 // List / line page load failed (FR-10, FR-20): standard text, BasePage.expectLoadFailed().
 
@@ -157,16 +154,13 @@ export class ProductionLineMastersPage extends BasePage {
     externalCode: "pl-external-code",
   };
   private input = (field: PlmTextOrRefField) =>
-    this.page.getByTestId(
-      `${ProductionLineMastersPage.FIELD_IDS[field]}-input`,
-    );
+    this.page.getByTestId(`${ProductionLineMastersPage.FIELD_IDS[field]}-input`);
   private inputCode = () => this.input("code");
   private inputName = () => this.input("name");
   private inputLineNo = () => this.input("lineNo");
   private inputProcessMaster = () => this.input("processMaster");
   private inputStorageLocation = () => this.input("storageLocation");
-  private inputRepairStorageLocation = () =>
-    this.input("repairStorageLocation");
+  private inputRepairStorageLocation = () => this.input("repairStorageLocation");
   private inputExternalCode = () => this.input("externalCode");
 
   /**
@@ -261,9 +255,7 @@ export class ProductionLineMastersPage extends BasePage {
    * Fill the form that is already open (New, or Edit after clickEdit), without saving.
    * Use saveNew(code) to save it: it works for New and Edit.
    */
-  async fill(
-    data: Partial<Omit<ProductionLineMaster, "code">> & { code?: string },
-  ) {
+  async fill(data: Partial<Omit<ProductionLineMaster, "code">> & { code?: string }) {
     await this.fillForm(data);
   }
 
@@ -326,8 +318,7 @@ export class ProductionLineMastersPage extends BasePage {
     expected: Partial<ProductionLineMaster> & ProductionLineDerived,
   ) {
     const text: Partial<ProductionLineDetail> = { ...expected };
-    for (const key of TOGGLE_KEYS)
-      delete (text as Record<string, unknown>)[key];
+    for (const key of TOGGLE_KEYS) delete (text as Record<string, unknown>)[key];
     await this.expectDetailFields(text, DETAIL_FIELDS);
   }
 
@@ -353,8 +344,7 @@ export class ProductionLineMastersPage extends BasePage {
    * Candidate for BasePage once a second menu needs it.
    */
   async expectColumnsHidden(columns: readonly string[]) {
-    for (const column of columns)
-      await expect(this.listHeader(column)).toHaveCount(0);
+    for (const column of columns) await expect(this.listHeader(column)).toHaveCount(0);
   }
 
   /**
@@ -371,35 +361,21 @@ export class ProductionLineMastersPage extends BasePage {
       index,
     );
     const found = shown.filter((code) => codes.includes(code));
-    expect(
-      found,
-      `Codes on the loaded page, in list order (all shown: ${shown.length})`,
-    ).toEqual([...codes]);
+    expect(found, `Codes on the loaded page, in list order (all shown: ${shown.length})`).toEqual([...codes]);
   }
 
   /** The same inline error shows under each field. */
   async expectFieldErrors(fields: PlmTextOrRefField[], message: string) {
     for (const field of fields) {
-      await this.expectFieldError(
-        ProductionLineMastersPage.FIELD_IDS[field],
-        message,
-      );
+      await this.expectFieldError(ProductionLineMastersPage.FIELD_IDS[field], message);
     }
   }
 
   /** One inline error per field, each with its own text. */
-  async expectFieldErrorsEach(
-    errors: Partial<Record<PlmTextOrRefField, string>>,
-  ) {
-    for (const [field, message] of Object.entries(errors) as [
-      PlmTextOrRefField,
-      string | undefined,
-    ][]) {
+  async expectFieldErrorsEach(errors: Partial<Record<PlmTextOrRefField, string>>) {
+    for (const [field, message] of Object.entries(errors) as [PlmTextOrRefField, string | undefined][]) {
       if (message !== undefined) {
-        await this.expectFieldError(
-          ProductionLineMastersPage.FIELD_IDS[field],
-          message,
-        );
+        await this.expectFieldError(ProductionLineMastersPage.FIELD_IDS[field], message);
       }
     }
   }

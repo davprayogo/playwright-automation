@@ -48,6 +48,8 @@
  *    FR-10 / FR-20 text.
  *  - Bin Managed is read from the toggle on the Edit form: its display on the detail view is
  *    not confirmed. The FR-90 message is checked anywhere on the page (place not in the FSD).
+ *  - Record Deleted (026, 038): toast with a title (expectToastWithTitle, confirmed 21 Dec 2026;
+ *    FSD: modal). The page stays where it was (no "Back to List").
  * Server errors: simulated with failApi(). Retries must be 0 in TCMS runs.
  */
 import { test } from "@tcms/fixtures";
@@ -67,6 +69,7 @@ import { AccessPage, LIST_DELETE_PARTIAL, type MenuRef } from "@core/AccessPage"
 import {
   STD_DIALOGS,
   STD_MESSAGES,
+  STD_TOASTS,
   duplicateRecordMessage,
   maxLengthMessage,
 } from "@core/constants";
@@ -630,13 +633,13 @@ test.describe("MOM-113 Storage Locations", () => {
     await test.step("Step 3", async () => {
       await slPage.fill({ remark: "By tester" });
       await slPage.trySave();
-      await slPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
-      await attachScreenshot(page, testInfo, shot("TC-MOM113-026 Step 3 Detail view after Update refused"));
+      await slPage.expectToastWithTitle(STD_TOASTS.deleted.title, STD_TOASTS.deleted.text);
+      await attachScreenshot(page, testInfo, shot("TC-MOM113-026 Step 3 Detail view after Update refused")); // right after the toast
     });
 
     await test.step("Step 4", async () => {
-      await slPage.confirmDialog("Back to List");
-      await slPage.expectTableLoaded();
+      await slPage.expectFormStillOpen(); // toast: the page stays, no "Back to List"
+      await slPage.open();
       await slPage.expectNotInList(name);
 
       await attachScreenshot(page, testInfo, shot("TC-MOM113-026 Step 4 List view"));
@@ -854,7 +857,7 @@ test.describe("MOM-113 Storage Locations", () => {
   });
 
   test("TC-MOM113-038 Delete from the list a storage location that another user deleted", { tag: ["@negative", "@TC-MOM113-038"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
-    partial("The modal button that closes Record Deleted is not known: the list is reloaded by the script, so the automatic list refresh is not checked.");
+    partial("Record Deleted is a toast and the page stays: the list is reloaded by the script, so an automatic list refresh is not checked.");
     const gone = nameOf(data, "DS-MOM113-09");
     const kept = nameOf(data, "DS-MOM113-10");
 
@@ -867,7 +870,7 @@ test.describe("MOM-113 Storage Locations", () => {
 
     await test.step("Step 3-4", async () => {
       await slPage.tryDelete([gone, kept]);
-      await slPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
+      await slPage.expectToastWithTitle(STD_TOASTS.deleted.title, STD_TOASTS.deleted.text);
       await attachScreenshot(page, testInfo, shot("TC-MOM113-038 Step 4 List view after Delete refused"));
 
       await slPage.open();

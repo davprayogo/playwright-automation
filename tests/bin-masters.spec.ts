@@ -8,6 +8,13 @@
  * before the test body and deletes what it created by record number after the test. A test that
  * creates an Input data set calls `data.created(ds)` on its bin page.
  *
+ * USERS (src/core/users.ts, docs/TEST_USERS.md, AUTOMATION_RULES_TCMS 13.10):
+ *  - `page` = default user (admin): setup, cleanup, every test without another user, and the
+ *    control step of the authorization tests.
+ *  - asUser("admin2"): "another user" of 019, 035, 036, 044, 056 (own account: Data Outdated names it).
+ *  - asUser("noread"): 047 (opens NOREAD_HOME_PATH first). asUser("readonly"): 048.
+ *  A user whose credentials are not set ends the test Blocked (no session), not Fail.
+ *
  * Tags: @positive / @negative (FSD Type) and @TC-MOM96-xxx (TCMS selects by ID).
  * Annotation tc-version = the MOM-96 test case version the script was built from. All "1".
  * Variations (lower case, spaces around, values from another data set, text added) are made in
@@ -16,8 +23,9 @@
  * Automated:
  *  - @positive: 001, 002, 005, 008, 009, 010, 011, 016, 025, 028, 031, 032, 038, 039, 040
  *  - @negative: 006, 007, 012, 013, 014, 017, 019, 020, 022, 023, 024, 027, 029, 033, 034,
- *               035, 036, 044, 045, 053, 054, 055, 056
- *  Partial (see the "partial" annotation in each test): 005, 008, 012, 023, 029, 039, 044.
+ *               035, 036, 044, 045, 047, 048, 053, 054, 055, 056
+ *  Partial (see the "partial" annotation in each test): 005, 008, 012, 023, 029, 036 (when
+ *  ADMIN2_FULL_NAME is not set), 039, 044, 048.
  *  010 and 014 end Blocked while the generator copies the boundary templates of DS-MOM96-33 / 34
  *  as text (finding F04, same as DS-MOM189-19 / 20).
  *  Digi tag data sets (DS-MOM96-13..18, 37) are made by the Digi Tag Masters adapter: its key for
@@ -33,7 +41,6 @@
  *  - 037, 041, 042, 043 (equipment in a bin: Equipment Masters data comes from Odoo and the
  *    menu that records Scan In / Scan Out is not in the FSD; no Page Object for either)
  *  - 046 (export download: no BasePage function yet)
- *  - 047, 048 (authorization: needs a second login without the action)
  *
  * Differences from the FSD Section 9 text (confirmed Lumina UI, AUTOMATION_RULES 7, 10.2, 10.3):
  *  - Delete confirmation "Delete 1 Record?" / "Delete {n} Records?" (FSD: "Delete bin {Name}?",
@@ -43,13 +50,13 @@
  *    until confirmed.
  *  - List / bin page fails to load: the standard text (expectLoadFailed), not FR-10 / FR-20.
  *  - FR-60 / FR-100 / save failed: place of the message not in the FSD (expectMessage).
+ *  - Record Deleted (035, 044): toast with a title (expectToastWithTitle, confirmed 21 Dec 2026;
+ *    FSD: modal). The page stays where it was (no "Back to List").
  *  - Rack option and Rack on the bin page: "{Rack} - {Storage Location}" (UI, 09 Dec 2026).
  *  - Digi Tag combobox: only the digi tags in the area of the selected rack (UI, 09 Dec 2026;
  *    FSD FR-80 / 7.5.2 say "active digi tags only"). FR-100 is checked through the API only (023).
- * "Another user": a second page in the same browser context (same login).
  * Server errors: simulated with failApi(). Retries must be 0 in TCMS runs.
  */
-import type { Page } from "@playwright/test";
 import { test } from "@tcms/fixtures";
 import type { DataProvider } from "@tcms/dataProvider";
 import { requireData } from "@tcms/errors";
@@ -65,17 +72,26 @@ import {
 } from "@menus/bin-masters/BinMastersPage";
 import { RackMastersPage, storageLocationOption } from "@menus/rack-masters/RackMastersPage";
 import { StorageLocationsPage } from "@menus/storage-locations/StorageLocationsPage";
+import { AccessPage, LIST_DELETE_PARTIAL, type MenuRef } from "@core/AccessPage";
 import {
   STD_DIALOGS,
   STD_MESSAGES,
+  STD_TOASTS,
   duplicateRecordMessage,
   maxLengthMessage,
 } from "@core/constants";
+import { fullNameOf, homePathOf, type UserName } from "@core/Users";
 import { attachScreenshot } from "@utils/screenshot";
 import { failApi } from "@utils/network";
 
 /** API calls of this menu. The page URL also matches, but failApi() skips page loads. */
 const BM_API = /bin/i;
+
+/** Burger menu group of this menu (FSD TC-MOM96-001: Master Data > Plant Structures > Bin Masters). */
+const BM_GROUP = "Plant Structures";
+
+/** "Another user": a second account, not a second page of the same login. */
+const OTHER_USER: UserName = "admin2";
 
 const shot = (step: string) => `Bin Masters - ${step}`;
 
@@ -83,7 +99,9 @@ type TextLimit = keyof typeof BM_MAX_LENGTH;
 
 test.describe("MOM-96 Bin Masters", () => {
   let bmPage: BinMastersPage;
-  let extraPages: Page[];
+
+  /** This menu in the burger menu: the group above, the path of the Page Object. */
+  const bmMenu = (): MenuRef => ({ group: BM_GROUP, path: bmPage.path });
 
   /** Name of a data set (area, storage location, rack, digi tag or bin). */
   const nameOf = (data: DataProvider, ds: string) => data.get(ds).value("Name");
@@ -134,24 +152,16 @@ test.describe("MOM-96 Bin Masters", () => {
   const variation = (description: string) =>
     test.info().annotations.push({ type: "variation", description });
 
-  /** A second page in the same login, used as "another user". */
-  const anotherUser = async (page: Page) => {
-    const other = await page.context().newPage();
-    extraPages.push(other);
-    return other;
-  };
-
   test.beforeEach(async ({ page }) => {
     bmPage = new BinMastersPage(page);
-    extraPages = [];
     // Leaving a refused form may raise a browser "leave page?" prompt: accept it.
     page.on("dialog", (dialog) => dialog.accept());
   });
 
   test.afterEach(async ({ page }) => {
     // The data cleanup runs after this hook, in the `data` fixture, by record number.
+    // Pages of other users (asUser) are closed by the fixture.
     await page.unrouteAll({ behavior: "ignoreErrors" });
-    for (const other of extraPages) await other.close();
   });
 
   // ---------- 9.2.1 List and Detail ----------
@@ -456,7 +466,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-019 A selected rack that is deleted before Save is refused", { tag: ["@negative", "@TC-MOM96-019"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-019 A selected rack that is deleted before Save is refused", { tag: ["@negative", "@TC-MOM96-019"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
     const bin = binInput(data, "DS-MOM96-32", { rack: rackOpt(data, "DS-MOM96-03", "DS-MOM96-12") });
 
     await test.step("Step 1", async () => {
@@ -464,7 +474,7 @@ test.describe("MOM-96 Bin Masters", () => {
       await bmPage.startCreate(bin);
     });
     await test.step("Step 2", async () => {
-      await data.remove("DS-MOM96-12", await anotherUser(page)); // another user, by record number
+      await data.remove("DS-MOM96-12", await asUser(OTHER_USER)); // another user (own login), by record number
     });
     await test.step("Step 3", async () => {
       await bmPage.trySave();
@@ -724,7 +734,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-035 Save a bin that another user deleted", { tag: ["@negative", "@TC-MOM96-035"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-035 Save a bin that another user deleted", { tag: ["@negative", "@TC-MOM96-035"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
     const name = nameOf(data, "DS-MOM96-25");
 
     await test.step("Step 1", async () => {
@@ -732,24 +742,28 @@ test.describe("MOM-96 Bin Masters", () => {
       await bmPage.startEdit(name, {});
     });
     await test.step("Step 2", async () => {
-      await data.remove("DS-MOM96-25", await anotherUser(page)); // another user
+      await data.remove("DS-MOM96-25", await asUser(OTHER_USER)); // another user (own login)
     });
     await test.step("Step 3", async () => {
       await bmPage.fill({ remark: "By tester" });
       await bmPage.trySave();
-      await bmPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
-      await attachScreenshot(page, testInfo, shot("TC-MOM96-035 Step 3 Detail view after Update refused"));
+      await bmPage.expectToastWithTitle(STD_TOASTS.deleted.title, STD_TOASTS.deleted.text);
+      await attachScreenshot(page, testInfo, shot("TC-MOM96-035 Step 3 Detail view after Update refused")); // right after the toast
     });
     await test.step("Step 4", async () => {
-      await bmPage.confirmDialog("Back to List");
-      await bmPage.expectTableLoaded();
+      await bmPage.expectFormStillOpen(); // toast: the page stays, no "Back to List"
+      await bmPage.open();
       await bmPage.expectNotInList(name);
 
       await attachScreenshot(page, testInfo, shot("TC-MOM96-035 Step 4 List view"));
     });
   });
 
-  test("TC-MOM96-036 Save a bin that another user changed after it was opened", { tag: ["@negative", "@TC-MOM96-036"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-036 Save a bin that another user changed after it was opened", { tag: ["@negative", "@TC-MOM96-036"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+    const otherName = fullNameOf(OTHER_USER);
+    if (!otherName) {
+      partial(`Step 3 ({User} is the other user) is not checked: ${OTHER_USER.toUpperCase()}_FULL_NAME is not set.`);
+    }
     const name = nameOf(data, "DS-MOM96-23");
 
     await test.step("Step 1", async () => {
@@ -757,7 +771,7 @@ test.describe("MOM-96 Bin Masters", () => {
       await bmPage.startEdit(name, {});
     });
     await test.step("Step 2", async () => {
-      const other = new BinMastersPage(await anotherUser(page));
+      const other = new BinMastersPage(await asUser(OTHER_USER)); // another user (own login)
       await other.open();
       await other.update(name, { description: "By B" });
     });
@@ -765,6 +779,10 @@ test.describe("MOM-96 Bin Masters", () => {
       await bmPage.fill({ remark: "By tester" });
       await bmPage.trySave();
       await bmPage.expectDialogWithTitle(STD_DIALOGS.outdated.title, STD_DIALOGS.outdated.text);
+      if (otherName) {
+        // "This record was changed by {User} on {Date Time} ..." — {User} = the other user.
+        await bmPage.expectDialogWithTitle(STD_DIALOGS.outdated.title, [`This record was changed by ${otherName} on`]);
+      }
       await attachScreenshot(page, testInfo, shot("TC-MOM96-036 Step 3 Detail view after Update refused"));
     });
     await test.step("Step 4", async () => {
@@ -816,8 +834,8 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-044 Delete from the list a bin that another user deleted", { tag: ["@negative", "@TC-MOM96-044"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
-    partial("The modal button that closes Record Deleted is not known: the list is reloaded by the script, so the automatic list refresh is not checked.");
+  test("TC-MOM96-044 Delete from the list a bin that another user deleted", { tag: ["@negative", "@TC-MOM96-044"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+    partial("Record Deleted is a toast and the page stays: the list is reloaded by the script, so an automatic list refresh is not checked.");
     const gone = nameOf(data, "DS-MOM96-25");
     const kept = nameOf(data, "DS-MOM96-26");
 
@@ -825,11 +843,11 @@ test.describe("MOM-96 Bin Masters", () => {
       await bmPage.open();
     });
     await test.step("Step 2", async () => {
-      await data.remove("DS-MOM96-25", await anotherUser(page)); // another user
+      await data.remove("DS-MOM96-25", await asUser(OTHER_USER)); // another user (own login)
     });
     await test.step("Step 3-4", async () => {
       await bmPage.tryDelete([gone, kept]);
-      await bmPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
+      await bmPage.expectToastWithTitle(STD_TOASTS.deleted.title, STD_TOASTS.deleted.text);
       await attachScreenshot(page, testInfo, shot("TC-MOM96-044 Step 4 List view after Delete refused"));
 
       await bmPage.open();
@@ -859,6 +877,64 @@ test.describe("MOM-96 Bin Masters", () => {
       await bmPage.expectInList(name); // nothing is deleted
 
       await attachScreenshot(page, testInfo, shot("TC-MOM96-045 List view"));
+    });
+  });
+
+  // ---------- 9.2.7 Authorization ----------
+  // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
+
+  test("TC-MOM96-047 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM96-047"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+    const home = homePathOf("noread");
+    requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
+
+    await test.step("Control: a user with Read sees the menu", async () => {
+      await bmPage.open();
+      await new AccessPage(page).expectMenuShown(bmMenu(), true);
+    });
+
+    await test.step("Step 1", async () => {
+      const noReadPage = await asUser("noread"); // no Read on Bin Masters
+      await noReadPage.goto(home);
+      await new AccessPage(noReadPage).expectMenuShown(bmMenu(), false);
+
+      await attachScreenshot(noReadPage, testInfo, shot("TC-MOM96-047 Step 1 Burger menu without Read"));
+    });
+  });
+
+  test("TC-MOM96-048 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM96-048"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
+    partial(LIST_DELETE_PARTIAL);
+    partial("Step 1 (Export not shown) is not automated: the Export button locator is not in BasePage / AccessPage yet.");
+    partial("Step 2 (Save not shown) is not checked separately: Save shows only in edit mode, which needs Edit (checked hidden).");
+    const name = nameOf(data, "DS-MOM96-19");
+    const admin = new AccessPage(page);
+
+    await test.step("Control: a user with every action sees the buttons", async () => {
+      await bmPage.open();
+      await admin.expectNewAction(true);
+      await admin.expectListDeleteAction(true, "Name", name);
+      await bmPage.openDetail(name);
+      await admin.expectEditAction(true);
+      await admin.expectDetailDeleteAction(true);
+    });
+
+    const readOnlyPage = await asUser("readonly");
+    const readOnlyBm = new BinMastersPage(readOnlyPage);
+    const readOnly = new AccessPage(readOnlyPage);
+
+    await test.step("Step 1", async () => {
+      await readOnlyBm.open();
+      await readOnly.expectNewAction(false);
+      await readOnly.expectListDeleteAction(false, "Name", name);
+
+      await attachScreenshot(readOnlyPage, testInfo, shot("TC-MOM96-048 Step 1 List view (Read only)"));
+    });
+
+    await test.step("Step 2", async () => {
+      await readOnlyBm.openDetail(name);
+      await readOnly.expectEditAction(false);
+      await readOnly.expectDetailDeleteAction(false);
+
+      await attachScreenshot(readOnlyPage, testInfo, shot("TC-MOM96-048 Step 2 Detail view (Read only)"));
     });
   });
 
@@ -946,7 +1022,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-056 An inactive bin set active again after its storage location stopped being bin managed cannot be saved", { tag: ["@negative", "@TC-MOM96-056"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-056 An inactive bin set active again after its storage location stopped being bin managed cannot be saved", { tag: ["@negative", "@TC-MOM96-056"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data, asUser }, testInfo) => {
     const bin = nameOf(data, "DS-MOM96-41");
     const sl = nameOf(data, "DS-MOM96-39");
 
@@ -956,8 +1032,8 @@ test.describe("MOM-96 Bin Masters", () => {
       await slPage.update(sl, { binManaged: false }); // allowed: MOM-113 FR-90 counts active bins only
     });
     await test.step("Step 2", async () => {
-      // Another user activates the bin of this run with the general active/inactive process.
-      const other = new BinMastersPage(await anotherUser(page));
+      // Another user (own login) activates the bin of this run with the general active/inactive process.
+      const other = new BinMastersPage(await asUser(OTHER_USER));
       await other.open();
       await other.showInactiveOnly();
       await other.activate("Name", [bin]);

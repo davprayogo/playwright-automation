@@ -60,7 +60,8 @@
  *  - Required: inline, STD_MESSAGES.required. FSD FR-20 message is still open.
  *  - Duplicate Code / Name: toast, duplicateRecordMessage. FSD FR-30 / FR-40 write their own texts
  *    and Section 9 the "Duplicate Record" modal: finding.
- *  - Data Outdated / Record Deleted: modal, STD_DIALOGS.
+ *  - Data Outdated: modal, STD_DIALOGS. Record Deleted: toast with a title, STD_TOASTS
+ *    (expectToastWithTitle, confirmed 21 Dec 2026; FSD: modal). The page stays, no "Back to List".
  *  - Import row errors: Import Status cell of the row in "Preview Import"; Start Import is
  *    disabled while a row fails (confirmed). Duplicate INSIDE the file (confirmed):
  *    "Duplicate 'Code' in file - same as row 2" (importDuplicateInFileMessage). Plant Name of
@@ -98,6 +99,7 @@ import {
   IMPORT_PREVIEW,
   STD_DIALOGS,
   STD_MESSAGES,
+  STD_TOASTS,
   importDuplicateInFileMessage,
   importRequiredMessage,
 } from "@core/constants";
@@ -556,12 +558,12 @@ test.describe("MOM-0001 Master Plants", () => {
     await test.step("Step 3", async () => {
       await mpPage.fill({ remark: "Changed" });
       await mpPage.trySave();
-      await mpPage.expectDialogWithTitle(STD_DIALOGS.deleted.title, STD_DIALOGS.deleted.text);
-      await attachScreenshot(page, testInfo, shot("TC-MOM0001-085 Step 3 Detail view after Update refused"));
+      await mpPage.expectToastWithTitle(STD_TOASTS.deleted.title, STD_TOASTS.deleted.text);
+      await attachScreenshot(page, testInfo, shot("TC-MOM0001-085 Step 3 Detail view after Update refused")); // right after the toast
     });
     await test.step("Step 4", async () => {
-      await mpPage.confirmDialog("Back to List");
-      await mpPage.expectTableLoaded();
+      await mpPage.expectFormStillOpen(); // toast: the page stays, no "Back to List"
+      await mpPage.open();
       await mpPage.expectNotInList(code);
 
       await attachScreenshot(page, testInfo, shot("TC-MOM0001-085 Step 4 List view"));
