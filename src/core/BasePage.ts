@@ -571,6 +571,19 @@ export abstract class BasePage {
   }
 
   /**
+   * A dialog found by its title. Not every Lumina modal has an accessible name: "Data Outdated"
+   * is <div role="dialog" aria-modal="true"> without aria-label / aria-labelledby (seen 21 Dec
+   * 2026), so getByRole("dialog", { name }) finds NOTHING there, and a "no dialog" check would
+   * always pass. So: the dialog with that accessible name, OR a dialog holding an element whose
+   * whole text is the title (exact, so "Data" never matches "Data Outdated").
+   */
+  protected dialogByTitle(title: string): Locator {
+    return this.page
+      .getByRole("dialog", { name: title })
+      .or(this.page.getByRole("dialog").filter({ has: this.page.getByText(title, { exact: true }) }));
+  }
+
+  /**
    * Click a button that makes the app process data (a confirmation button), then wait until
    * the app is done: every API request (fetch / XHR) started since the click has finished and
    * none has been open for PROCESSING_WAIT.quietMs. This covers the save / delete request and
@@ -629,10 +642,10 @@ export abstract class BasePage {
     await expect(this.dialog()).toContainText(text);
   }
 
-  /** Dialog with this title is shown and contains every text part. */
+  /** Dialog with this title is shown and contains every text part (dialogByTitle). */
   async expectDialogWithTitle(title: string, texts: readonly string[] = []) {
-    const dialog = this.page.getByRole("dialog", { name: title });
-    await expect(dialog).toBeVisible();
+    const dialog = this.dialogByTitle(title);
+    await expect(dialog, `Dialog "${title}"`).toBeVisible();
     for (const text of texts) await expect(dialog).toContainText(text);
   }
 
@@ -655,9 +668,9 @@ export abstract class BasePage {
     if ((await save.count()) > 0) await this.clickAndWaitForProcessing(save);
   }
 
-  /** No dialog with this title is shown (e.g. "Duplicate Record"). */
+  /** No dialog with this title is shown (e.g. "Duplicate Record"). Also finds modals without an accessible name. */
   async expectNoDialog(name: string) {
-    await expect(this.page.getByRole("dialog", { name })).toHaveCount(0);
+    await expect(this.dialogByTitle(name)).toHaveCount(0);
   }
 
   // =====================================================================
@@ -897,9 +910,9 @@ export abstract class BasePage {
     await this.confirmDialog("Cancel");
   }
 
-  /** The modal "Preview Import" (title from IMPORT_PREVIEW). */
+  /** The modal "Preview Import" (title from IMPORT_PREVIEW), named or not (dialogByTitle). */
   protected importPreview(): Locator {
-    return this.page.getByRole("dialog", { name: IMPORT_PREVIEW.title });
+    return this.dialogByTitle(IMPORT_PREVIEW.title);
   }
 
   /**
