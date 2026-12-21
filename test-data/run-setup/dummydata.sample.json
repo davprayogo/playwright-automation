@@ -4,6 +4,70 @@
   "browser": "chromium",
   "dataMode": "delete",
   "dataSets": {
+    "DS-MOM0001-01": {
+      "menu": "Master Plants",
+      "role": "setup",
+      "state": "active",
+      "identityKey": [
+        "Code",
+        "Name"
+      ]
+    },
+    "DS-MOM0001-03": {
+      "menu": "Master Plants",
+      "role": "setup",
+      "state": "active",
+      "identityKey": [
+        "Code",
+        "Name"
+      ]
+    },
+    "DS-MOM0001-07": {
+      "menu": "Master Plants",
+      "role": "input"
+    },
+    "DS-MOM0001-08": {
+      "menu": "Master Plants",
+      "role": "input"
+    },
+    "DS-MOM0001-02": {
+      "menu": "Master Plants",
+      "role": "setup",
+      "state": "inactive",
+      "identityKey": [
+        "Code",
+        "Name"
+      ]
+    },
+    "DS-MOM0001-05": {
+      "menu": "Master Business Partners",
+      "role": "setup",
+      "state": "active",
+      "identityKey": [
+        "BP No",
+        "BP Name"
+      ]
+    },
+    "DS-MOM0001-06": {
+      "menu": "Master Servers",
+      "role": "setup",
+      "identityKey": [
+        "Name"
+      ],
+      "dependsOn": {
+        "DS-MOM0001-02": "Plant",
+        "DS-MOM0001-05": "Business Partner"
+      }
+    },
+    "DS-MOM0001-04": {
+      "menu": "Master Plants",
+      "role": "setup",
+      "state": "active",
+      "identityKey": [
+        "Code",
+        "Name"
+      ]
+    },
     "DS-MOM0001-10": {
       "menu": "Master Plants",
       "role": "input"
@@ -27,18 +91,312 @@
     "DS-MOM0001-12": {
       "menu": "Master Plants",
       "role": "input"
-    },
-    "DS-MOM0001-01": {
-      "menu": "Master Plants",
-      "role": "setup",
-      "state": "active",
-      "identityKey": [
-        "Code",
-        "Name"
-      ]
     }
   },
   "testCases": {
+    "TC-MOM0001-067": {
+      "data": {
+        "DS-MOM0001-01": {
+          "source": "dummy",
+          "values": {
+            "Code": "PA4ZNHYB",
+            "Name": "PLANT A 4ZNHYB",
+            "Remark": "Main plant"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-068": {
+      "data": {
+        "DS-MOM0001-01": {
+          "source": "dummy",
+          "values": {
+            "Code": "PAVGW769",
+            "Name": "PLANT A VGW769",
+            "Remark": "Main plant"
+          }
+        },
+        "DS-MOM0001-03": {
+          "source": "dummy",
+          "values": {
+            "Code": "PEVGW769",
+            "Name": "PLANT EDIT VGW769",
+            "Remark": "Before edit"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-069": {
+      "data": {
+        "DS-MOM0001-01": {
+          "source": "dummy",
+          "values": {
+            "Code": "PAA6N28S",
+            "Name": "PLANT A A6N28S",
+            "Remark": "Main plant"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-070": {
+      "data": {
+        "DS-MOM0001-07": {
+          "source": "input",
+          "values": {
+            "Code": "PNXWRN75",
+            "Name": "PLANT NEW XWRN75",
+            "Remark": "New plant"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-071": {
+      "data": {
+        "DS-MOM0001-08": {
+          "source": "input",
+          "values": {
+            "Code": "PMRFUY15",
+            "Name": "PLANT MIN RFUY15"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-072": {
+      "data": {}
+    },
+    "TC-MOM0001-073": {
+      "data": {
+        "DS-MOM0001-01": {
+          "source": "dummy",
+          "values": {
+            "Code": "PAP9BYC3",
+            "Name": "PLANT A P9BYC3",
+            "Remark": "Main plant"
+          }
+        },
+        "DS-MOM0001-02": {
+          "source": "dummy",
+          "values": {
+            "Code": "PIP9BYC3",
+            "Name": "PLANT OLD P9BYC3",
+            "Remark": "Closed plant"
+          }
+        },
+        "DS-MOM0001-07": {
+          "source": "input",
+          "values": {
+            "Code": "PNP9BYC3",
+            "Name": "PLANT NEW P9BYC3",
+            "Remark": "New plant"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-074": {
+      "data": {
+        "DS-MOM0001-01": {
+          "source": "dummy",
+          "values": {
+            "Code": "PAJJRGR6",
+            "Name": "PLANT A JJRGR6",
+            "Remark": "Main plant"
+          }
+        },
+        "DS-MOM0001-02": {
+          "source": "dummy",
+          "values": {
+            "Code": "PIJJRGR6",
+            "Name": "PLANT OLD JJRGR6",
+            "Remark": "Closed plant"
+          }
+        },
+        "DS-MOM0001-07": {
+          "source": "input",
+          "values": {
+            "Code": "PNJJRGR6",
+            "Name": "PLANT NEW JJRGR6",
+            "Remark": "New plant"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-075": {
+      "data": {
+        "DS-MOM0001-07": {
+          "source": "input",
+          "values": {
+            "Code": "PN9EWO8U",
+            "Name": "PLANT NEW 9EWO8U",
+            "Remark": "New plant"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-076": {
+      "data": {
+        "DS-MOM0001-07": {
+          "source": "input",
+          "values": {
+            "Code": "PNH0GD29",
+            "Name": "PLANT NEW H0GD29",
+            "Remark": "New plant"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-077": {
+      "data": {
+        "DS-MOM0001-03": {
+          "source": "dummy",
+          "values": {
+            "Code": "PEEYPT8A",
+            "Name": "PLANT EDIT EYPT8A",
+            "Remark": "Before edit"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-078": {
+      "data": {
+        "DS-MOM0001-03": {
+          "source": "dummy",
+          "values": {
+            "Code": "PEZTQVCB",
+            "Name": "PLANT EDIT ZTQVCB",
+            "Remark": "Before edit"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-079": {
+      "data": {
+        "DS-MOM0001-01": {
+          "source": "dummy",
+          "values": {
+            "Code": "PA85QF5E",
+            "Name": "PLANT A 85QF5E",
+            "Remark": "Main plant"
+          }
+        },
+        "DS-MOM0001-03": {
+          "source": "dummy",
+          "values": {
+            "Code": "PE85QF5E",
+            "Name": "PLANT EDIT 85QF5E",
+            "Remark": "Before edit"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-080": {
+      "data": {
+        "DS-MOM0001-03": {
+          "source": "dummy",
+          "values": {
+            "Code": "PEPD0OQ3",
+            "Name": "PLANT EDIT PD0OQ3",
+            "Remark": "Before edit"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-081": {
+      "data": {
+        "DS-MOM0001-03": {
+          "source": "dummy",
+          "values": {
+            "Code": "PEF8O3CD",
+            "Name": "PLANT EDIT F8O3CD",
+            "Remark": "Before edit"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-082": {
+      "data": {
+        "DS-MOM0001-01": {
+          "source": "dummy",
+          "values": {
+            "Code": "PAYSTXE9",
+            "Name": "PLANT A YSTXE9",
+            "Remark": "Main plant"
+          }
+        },
+        "DS-MOM0001-02": {
+          "source": "dummy",
+          "values": {
+            "Code": "PIYSTXE9",
+            "Name": "PLANT OLD YSTXE9",
+            "Remark": "Closed plant"
+          }
+        },
+        "DS-MOM0001-05": {
+          "source": "dummy",
+          "values": {
+            "BP No": "BPYSTXE9",
+            "BP Name": "BP YSTXE9",
+            "Active": "Yes"
+          }
+        },
+        "DS-MOM0001-06": {
+          "source": "dummy",
+          "values": {
+            "Name": "SRV YSTXE9",
+            "Plant": "PLANT OLD YSTXE9",
+            "Business Partner": "BP YSTXE9",
+            "End Point": "https://srv-YSTXE9.satnusa.local"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-083": {
+      "data": {
+        "DS-MOM0001-04": {
+          "source": "dummy",
+          "values": {
+            "Code": "PDYX0LBZ",
+            "Name": "PLANT DEL YX0LBZ"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-084": {
+      "data": {
+        "DS-MOM0001-04": {
+          "source": "dummy",
+          "values": {
+            "Code": "PDD8S5Z0",
+            "Name": "PLANT DEL D8S5Z0"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-085": {
+      "data": {
+        "DS-MOM0001-04": {
+          "source": "dummy",
+          "values": {
+            "Code": "PDNAWQX2",
+            "Name": "PLANT DEL NAWQX2"
+          }
+        }
+      }
+    },
+    "TC-MOM0001-086": {
+      "data": {}
+    },
+    "TC-MOM0001-087": {
+      "data": {
+        "DS-MOM0001-07": {
+          "source": "input",
+          "values": {
+            "Code": "PNCO3TB8",
+            "Name": "PLANT NEW CO3TB8",
+            "Remark": "New plant"
+          }
+        }
+      }
+    },
     "TC-MOM0001-088": {
       "data": {}
     },
@@ -47,8 +405,8 @@
         "DS-MOM0001-10": {
           "source": "input",
           "values": {
-            "Plant Code": "PXL5UUNW",
-            "Plant Name": "PLANT IMP L5UUNW",
+            "Plant Code": "PXY94PGZ",
+            "Plant Name": "PLANT IMP Y94PGZ",
             "Remark": "Imported"
           }
         }
@@ -59,16 +417,16 @@
         "DS-MOM0001-09": {
           "source": "dummy",
           "values": {
-            "Code": "PU8GAQKU",
-            "Name": "PLANT UPD 8GAQKU",
+            "Code": "PU5KE0IY",
+            "Name": "PLANT UPD 5KE0IY",
             "Remark": "Before import"
           }
         },
         "DS-MOM0001-11": {
           "source": "input",
           "values": {
-            "Plant Code": "PU8GAQKU",
-            "Plant Name": "PLANT UPD NEW 8GAQKU",
+            "Plant Code": "PU5KE0IY",
+            "Plant Name": "PLANT UPD NEW 5KE0IY",
             "Remark": "Updated by import"
           }
         }
@@ -79,16 +437,16 @@
         "DS-MOM0001-10": {
           "source": "input",
           "values": {
-            "Plant Code": "PXHCYHRN",
-            "Plant Name": "PLANT IMP HCYHRN",
+            "Plant Code": "PXCQPG7H",
+            "Plant Name": "PLANT IMP CQPG7H",
             "Remark": "Imported"
           }
         },
         "DS-MOM0001-12": {
           "source": "input",
           "values": {
-            "Plant Code": "PYHCYHRN",
-            "Plant Name": "PLANT IMP2 HCYHRN",
+            "Plant Code": "PYCQPG7H",
+            "Plant Name": "PLANT IMP2 CQPG7H",
             "Remark": "Imported 2"
           }
         }
@@ -99,16 +457,16 @@
         "DS-MOM0001-01": {
           "source": "dummy",
           "values": {
-            "Code": "PA125VGT",
-            "Name": "PLANT A 125VGT",
+            "Code": "PAQA9XHF",
+            "Name": "PLANT A QA9XHF",
             "Remark": "Main plant"
           }
         },
         "DS-MOM0001-10": {
           "source": "input",
           "values": {
-            "Plant Code": "PX125VGT",
-            "Plant Name": "PLANT IMP 125VGT",
+            "Plant Code": "PXQA9XHF",
+            "Plant Name": "PLANT IMP QA9XHF",
             "Remark": "Imported"
           }
         }
@@ -119,16 +477,16 @@
         "DS-MOM0001-10": {
           "source": "input",
           "values": {
-            "Plant Code": "PXWDYFQ5",
-            "Plant Name": "PLANT IMP WDYFQ5",
+            "Plant Code": "PXLRQTDX",
+            "Plant Name": "PLANT IMP LRQTDX",
             "Remark": "Imported"
           }
         },
         "DS-MOM0001-12": {
           "source": "input",
           "values": {
-            "Plant Code": "PYWDYFQ5",
-            "Plant Name": "PLANT IMP2 WDYFQ5",
+            "Plant Code": "PYLRQTDX",
+            "Plant Name": "PLANT IMP2 LRQTDX",
             "Remark": "Imported 2"
           }
         }
@@ -139,8 +497,8 @@
         "DS-MOM0001-10": {
           "source": "input",
           "values": {
-            "Plant Code": "PXXZG56Q",
-            "Plant Name": "PLANT IMP XZG56Q",
+            "Plant Code": "PXTAZ8HP",
+            "Plant Name": "PLANT IMP TAZ8HP",
             "Remark": "Imported"
           }
         }
@@ -151,8 +509,8 @@
         "DS-MOM0001-10": {
           "source": "input",
           "values": {
-            "Plant Code": "PXIZ73BA",
-            "Plant Name": "PLANT IMP IZ73BA",
+            "Plant Code": "PXHUN8SY",
+            "Plant Name": "PLANT IMP HUN8SY",
             "Remark": "Imported"
           }
         }

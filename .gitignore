@@ -7,3 +7,4 @@ allure-results/
 allure-report/
 results.json
 playwright-results.json
+./tcms

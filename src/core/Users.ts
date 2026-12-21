@@ -1,9 +1,11 @@
 /**
  * Test users of the Lumina automation (multi login). Rules: AUTOMATION_RULES_TCMS Section 13.10.
  *
- * The LIST of users is configuration, not code: test-data/users.json (or the file in USERS_FILE).
- * Add, remove or change a user there; no TypeScript change is needed. Accounts to create in
- * Lumina: docs/TEST_USERS.md.
+ * The LIST of users is kept in TCMS (Test Users page, decision 21 Dec 2026), not in this repo.
+ * This module reads the users file TCMS makes:
+ *   - Jenkins: the pipeline writes it from the build parameter TCMS_USERS and sets USERS_FILE.
+ *   - Laptop: `node tools/pull-users.mjs` downloads it from TCMS into .tcms/users.json (git-ignored).
+ * Accounts to create in Lumina: docs/TEST_USERS.md.
  *
  *   { "default": "admin",
  *     "users": { "readonly": { "login": "sso", "env": "READONLY", "description": "Read only." } } }
@@ -12,7 +14,8 @@
  *  - login: "sso" or "key". The role (permissions) is set per user in Lumina, not by the login.
  *  - env: prefix of the env variables of this user. Upper case letters, digits and _. Unique.
  *  - description: what the account may do (free text).
- * Any other field is refused, so a credential can never be put in the file by mistake.
+ * Any other field of a user is refused, so a credential can never be put in the file by mistake.
+ * Other top-level keys made by TCMS ($comment, environment, env, accounts) are ignored.
  *
  * Credentials come ONLY from env (.env locally, Jenkins credentials in CI), never from the file:
  *   {ENV}_USER, {ENV}_PASS     SSO login
@@ -20,6 +23,7 @@
  *   {ENV}_FULL_NAME            optional: checked on "Welcome, {Full_Name}!" so a wrong account fails,
  *                              and used where a message names the user (e.g. Data Outdated)
  *   {ENV}_HOME_PATH            optional: the page the user opens first, e.g. NOREAD_HOME_PATH
+ * In Jenkins the pipeline binds them from the credential IDs set in TCMS (one per user and environment).
  *
  *  - SSO users: Lumina allows ONE SSO session per account ("Sign In and End Other Session"): two
  *    runs with the same SSO account (two Jenkins builds, Jenkins and a laptop) end each other's
@@ -27,11 +31,7 @@
  *  - Key users: several sessions at the same time are allowed, so parallel builds work.
  *  - SSO_DOWN=true: SSO users log in with {ENV}_LOGIN_KEY. Never automatic.
  *
- * Decision 10 Dec 2026 (temporary, option A): the default user `admin` is the operator account
- * that was given admin access, logged in with its Operator Login Key, so Jenkins builds can run
- * in parallel. To switch to an SSO admin: "login": "sso" in users.json and set ADMIN_USER / ADMIN_PASS.
- *
- * A broken users file stops the run at once with the reason (every spec imports this module).
+ * A broken or missing users file stops the run at once with the reason (every spec imports this module).
  * A user without its credentials is skipped by the login setup; its tests end Blocked.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -40,11 +40,11 @@ import { resolve } from "node:path";
 export type LoginKind = "sso" | "key";
 export type UserConfig = { login: LoginKind; env: string; description?: string };
 
-/** Name of a test user, as in users.json. Checked when the run starts, not by the compiler. */
+/** Name of a test user, as in TCMS > Test Users. Checked when the run starts, not by the compiler. */
 export type UserName = string;
 
-/** The users file: USERS_FILE, or test-data/users.json from the folder Playwright runs in. */
-export const USERS_FILE = resolve(process.env.USERS_FILE?.trim() || "test-data/users.json");
+/** The users file: USERS_FILE (set by Jenkins), or .tcms/users.json made by tools/pull-users.mjs. */
+export const USERS_FILE = resolve(process.env.USERS_FILE?.trim() || ".tcms/users.json");
 
 const NAME = /^[A-Za-z][A-Za-z0-9_-]*$/;
 const ENV_PREFIX = /^[A-Z][A-Z0-9_]*$/;
@@ -91,7 +91,10 @@ export function parseUsers(text: string, source = USERS_FILE): { defaultUser: Us
 
 function loadUsers() {
   if (!existsSync(USERS_FILE)) {
-    throw new Error(`Users file not found: ${USERS_FILE}. Run Playwright from the automation folder, or set USERS_FILE.`);
+    throw new Error(
+      `Users file not found: ${USERS_FILE}. The test users are kept in TCMS (Test Users): ` +
+        `run "node tools/pull-users.mjs" once (TCMS_URL in .env), or set USERS_FILE.`
+    );
   }
   return parseUsers(readFileSync(USERS_FILE, "utf8"));
 }
@@ -108,7 +111,7 @@ export const DEFAULT_USER: UserName = loaded.defaultUser;
 export const isUser = (name: string): name is UserName => Object.hasOwn(USERS, name);
 
 const configOf = (user: UserName): UserConfig => {
-  if (!isUser(user)) throw new Error(`Unknown test user "${user}": not in ${USERS_FILE} (${Object.keys(USERS).join(", ")}).`);
+  if (!isUser(user)) throw new Error(`Unknown test user "${user}": not in ${USERS_FILE} (${Object.keys(USERS).join(", ")}). Add it in TCMS > Test Users.`);
   return USERS[user];
 };
 
