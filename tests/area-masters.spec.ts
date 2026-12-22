@@ -849,7 +849,7 @@ test.describe("MOM-98 Area Masters", () => {
   ];
 
   for (const c of ONE_ACTION_CASES) {
-    test(`${c.id} ${c.title}`, { tag: ["@negative", `@${c.id}`], annotation: { type: "tc-version", description: "1" } }, async ({ data, asUser }, testInfo) => {
+    test(`${c.id} ${c.title}`, { tag: ["@negative", `@${c.id}`], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: c.user }] }, async ({ data, asUser }, testInfo) => {
       test.info().annotations.push({
         type: "classification",
         description: "Additional QA Recommendation (Section 8.2, Section 10.1). Not a test case in FSD MOM-98 Section 9.",
