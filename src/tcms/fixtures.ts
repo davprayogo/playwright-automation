@@ -2,8 +2,7 @@
  * Playwright `test` with the TCMS data-set provider (FSD ZSN_ETCMS001 Section 8.9).
  *
  *   import { test, expect } from "@tcms/fixtures";
- *   test("TC-MOM99-007 ...", { tag: ["@positive", "@TC-MOM99-007"],
- *     annotation: { type: "tc-version", description: "1" } }, async ({ page, data }) => {
+ *   test("TC-MOM99-007 ...", { tag: ["@positive", "@TC-MOM99-007"] }, async ({ page, data }) => {
  *     const line = data.get("DS-MOM99-29");
  *   });
  *
@@ -17,12 +16,12 @@
  * Data after the run (FR-165): `delete` cleans up, `keep` keeps everything, `prepare` runs
  * only the setup, keeps it, and skips the test body ("Prepare data only" -> Prepared).
  *
- * Users: `page` is the default user ("default" in test-data/users.json). The data provider
+ * Users: `page` is the default user (set in TCMS > Test Users). The data provider
  * (setup and cleanup) always works with `page`. Another user:
  *   const viewer = await asUser("readonly");   // a Page logged in as that user
  * The test must list that user in its `users` annotation, written literally in the spec
  * (AUTOMATION_RULES_TCMS 13.10.7):
- *   annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }]
+ *   annotation: { type: "users", description: "readonly" }
  * asUser() of a user that is not listed fails the test (a script error). tools/test-users.mjs
  * checks and writes the annotation from the asUser() calls.
  * Each call opens a new browser context with that user's saved session (tests/auth.setup.ts),
@@ -40,7 +39,6 @@ export { expect };
 
 /** Annotation types read by tcms/reporter.ts. */
 export const TCMS_ANNOTATION = {
-  version: "tc-version",
   /** Users the test logs in as with asUser(), besides the default user. Comma separated. */
   users: "users",
   setup: "tcms-setup",
@@ -86,7 +84,7 @@ type Fixtures = {
   /** The test data of this test case. Use `data.get("DS-...")`. */
   data: DataProvider;
   /**
-   * A page logged in as another test user (test-data/users.json), in its own browser context.
+   * A page logged in as another test user (TCMS > Test Users), in its own browser context.
    * The user must be in the test's `users` annotation. Video and screenshot-on-failure of the
    * config cover `page` only: take the evidence of this page with attachScreenshot().
    */
@@ -115,9 +113,9 @@ export const test = base.extend<Options & Fixtures>({
             `(declared: ${declared.join(", ") || "none"}). Run: node tools/test-users.mjs --fix (AUTOMATION_RULES_TCMS 13.10.7).`,
         );
       }
-      // The name is checked when the test runs (users.json is configuration, not code).
+      // The name is checked when the test runs (the user list comes from TCMS, not from code).
       if (!isUser(user)) {
-        throw new SetupError(`Test user "${user}" is not in ${USERS_FILE}: add it there, or fix the name in the spec.`);
+        throw new SetupError(`Test user "${user}" is not in ${USERS_FILE}: add it in TCMS > Test Users (laptop: then run node tools/pull-users.mjs), or fix the name in the spec.`);
       }
       const file = authFile(user);
       if (!existsSync(file)) {
@@ -148,10 +146,6 @@ export const test = base.extend<Options & Fixtures>({
         testInfo.annotations.push({ type: TCMS_ANNOTATION.notInRun, description: tcId });
         testInfo.skip(true, `${tcId} is not in run ${setup.runId}`);
         return;
-      }
-      const built = testInfo.annotations.find((a) => a.type === TCMS_ANNOTATION.version)?.description;
-      if (built !== String(tc.version)) {
-        console.warn(`${tcId}: script built from version ${built ?? "?"}, run setup sends version ${tc.version}.`);
       }
 
       const data = new DataProvider(page, setup, tcId);

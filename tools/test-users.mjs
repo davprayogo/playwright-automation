@@ -8,7 +8,7 @@
  * spec files as text, without running Playwright:
  *
  *   test("TC-MOM98-041 ...", { tag: ["@negative", "@TC-MOM98-041"],
- *     annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }] }, ...
+ *     annotation: { type: "users", description: "readonly" } }, ...
  *
  * Usage (from the automation folder):
  *   node tools/test-users.mjs --list  [files...]   TC -> users, as declared

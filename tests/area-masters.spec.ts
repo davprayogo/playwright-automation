@@ -128,7 +128,7 @@ test.describe("MOM-98 Area Masters", () => {
 
   // ---------- 9.2.1 List and Detail ----------
 
-  test("TC-MOM98-001 The list shows active areas only, sorted by Name", { tag: ["@positive", "@TC-MOM98-001"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-001 The list shows active areas only, sorted by Name", { tag: ["@positive", "@TC-MOM98-001"] }, async ({ page, data }, testInfo) => {
     partial("Step 1 (rows sorted by Name, ascending) is not automated: no BasePage function reads a whole list column. Check it manually.");
     const first = area(data, "DS-MOM98-01");
     const other = area(data, "DS-MOM98-04");
@@ -151,7 +151,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-002 Custom Filter Active = No shows inactive areas", { tag: ["@positive", "@TC-MOM98-002"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-002 Custom Filter Active = No shows inactive areas", { tag: ["@positive", "@TC-MOM98-002"] }, async ({ page, data }, testInfo) => {
     const active = area(data, "DS-MOM98-01").name;
     const inactive = area(data, "DS-MOM98-02").name;
 
@@ -167,7 +167,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-004 The list fails to load", { tag: ["@negative", "@TC-MOM98-004"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data: _noDataSets }, testInfo) => {
+  test("TC-MOM98-004 The list fails to load", { tag: ["@negative", "@TC-MOM98-004"] }, async ({ page, data: _noDataSets }, testInfo) => {
     await failApi(page, AM_API, ["GET"]);
 
     await test.step("Step 1", async () => {
@@ -178,7 +178,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-005 Open an area", { tag: ["@positive", "@TC-MOM98-005"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-005 Open an area", { tag: ["@positive", "@TC-MOM98-005"] }, async ({ page, data }, testInfo) => {
     partial("Step 2 (Active Yes on the area page) is not automated: Active has no detail label locator yet.");
     const value = area(data, "DS-MOM98-01");
 
@@ -190,7 +190,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-007 The area page fails to load", { tag: ["@negative", "@TC-MOM98-007"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-007 The area page fails to load", { tag: ["@negative", "@TC-MOM98-007"] }, async ({ page, data }, testInfo) => {
     const { name } = area(data, "DS-MOM98-01");
 
     await test.step("Step 1", async () => {
@@ -205,7 +205,7 @@ test.describe("MOM-98 Area Masters", () => {
 
   // ---------- 9.2.2 Create ----------
 
-  test("TC-MOM98-008 Create an area with all fields", { tag: ["@positive", "@TC-MOM98-008"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-008 Create an area with all fields", { tag: ["@positive", "@TC-MOM98-008"] }, async ({ page, data }, testInfo) => {
     const value = area(data, "DS-MOM98-15");
 
     await test.step("Step 1-3", async () => {
@@ -216,7 +216,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-009 Create an area with the mandatory fields only", { tag: ["@positive", "@TC-MOM98-009"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-009 Create an area with the mandatory fields only", { tag: ["@positive", "@TC-MOM98-009"] }, async ({ page, data }, testInfo) => {
     const { factory, name } = area(data, "DS-MOM98-15");
 
     await test.step("Step 1-3", async () => {
@@ -227,7 +227,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-010 Factory and Name with only spaces are refused", { tag: ["@negative", "@TC-MOM98-010"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
+  test("TC-MOM98-010 Factory and Name with only spaces are refused", { tag: ["@negative", "@TC-MOM98-010"] }, async ({ page, data: _noDataSets }, testInfo) => {
     await test.step("Step 1-2", async () => {
       await areaPage.open();
       await areaPage.startCreate({ factory: "  ", name: "   " }); // spaces only: from the FSD step
@@ -257,7 +257,7 @@ test.describe("MOM-98 Area Masters", () => {
   ];
 
   for (const c of REQUIRED_EMPTY_CASES) {
-    test(`${c.id} ${c.title} is refused`, { tag: ["@negative", `@${c.id}`], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+    test(`${c.id} ${c.title} is refused`, { tag: ["@negative", `@${c.id}`] }, async ({ page, data }, testInfo) => {
       test.info().annotations.push({
         type: "classification",
         description: "Additional QA Recommendation (FR-30, MOM-0029 FR-460). Not a test case in FSD MOM-98 Section 9.",
@@ -275,7 +275,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   }
 
-  test("TC-MOM98-011 Values of exactly the max length are saved", { tag: ["@positive", "@TC-MOM98-011"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-011 Values of exactly the max length are saved", { tag: ["@positive", "@TC-MOM98-011"] }, async ({ page, data }, testInfo) => {
     const value = area(data, "DS-MOM98-16");
     // DS-MOM98-16 must hit each limit exactly, or the test proves nothing: Blocked, not Fail.
     for (const field of FIELDS) {
@@ -291,7 +291,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-012 Values over the max length are refused on the form", { tag: ["@negative", "@TC-MOM98-012"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-012 Values over the max length are refused on the form", { tag: ["@negative", "@TC-MOM98-012"] }, async ({ page, data }, testInfo) => {
     const typed = area(data, "DS-MOM98-17");
     // DS-MOM98-17 must be exactly one character over each limit: Blocked, not Fail.
     for (const field of FIELDS) {
@@ -319,7 +319,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-014 Factory and Name are saved trimmed", { tag: ["@positive", "@TC-MOM98-014"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-014 Factory and Name are saved trimmed", { tag: ["@positive", "@TC-MOM98-014"] }, async ({ page, data }, testInfo) => {
     variation("Factory and Name of DS-MOM98-15 typed with one space before and after.");
     const value = area(data, "DS-MOM98-15");
 
@@ -331,7 +331,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-015 Factory is saved as typed, not aligned to other areas", { tag: ["@positive", "@TC-MOM98-015"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-015 Factory is saved as typed, not aligned to other areas", { tag: ["@positive", "@TC-MOM98-015"] }, async ({ page, data }, testInfo) => {
     variation("Factory of DS-MOM98-01 typed in lower case, with the Name of DS-MOM98-15.");
     const existing = area(data, "DS-MOM98-01");
     const { name } = area(data, "DS-MOM98-15");
@@ -352,7 +352,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-016 Duplicate name in the same factory, different case and spaces", { tag: ["@negative", "@TC-MOM98-016"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-016 Duplicate name in the same factory, different case and spaces", { tag: ["@negative", "@TC-MOM98-016"] }, async ({ page, data }, testInfo) => {
     variation("Factory and Name of DS-MOM98-01 in lower case, with one space before and after.");
     const existing = area(data, "DS-MOM98-01");
     const lowerFactory = existing.factory.toLowerCase();
@@ -373,7 +373,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-017 Duplicate of an inactive area is refused", { tag: ["@negative", "@TC-MOM98-017"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-017 Duplicate of an inactive area is refused", { tag: ["@negative", "@TC-MOM98-017"] }, async ({ page, data }, testInfo) => {
     const inactive = area(data, "DS-MOM98-02");
 
     await test.step("Step 1", async () => {
@@ -389,7 +389,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-018 Same name in another factory is allowed", { tag: ["@positive", "@TC-MOM98-018"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-018 Same name in another factory is allowed", { tag: ["@positive", "@TC-MOM98-018"] }, async ({ page, data }, testInfo) => {
     variation("Name of DS-MOM98-01 with the Factory of DS-MOM98-15.");
     const first = area(data, "DS-MOM98-01");
     const { factory } = area(data, "DS-MOM98-15");
@@ -407,7 +407,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-019 Saving fails", { tag: ["@negative", "@TC-MOM98-019"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-019 Saving fails", { tag: ["@negative", "@TC-MOM98-019"] }, async ({ page, data }, testInfo) => {
     const value = area(data, "DS-MOM98-15");
     await test.step("Step 1", async () => {
       await areaPage.open();
@@ -428,7 +428,7 @@ test.describe("MOM-98 Area Masters", () => {
 
   // ---------- 9.2.3 Edit ----------
 
-  test("TC-MOM98-020 Edit the name and the division", { tag: ["@positive", "@TC-MOM98-020"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-020 Edit the name and the division", { tag: ["@positive", "@TC-MOM98-020"] }, async ({ page, data }, testInfo) => {
     variation("\" X\" added to the Name of DS-MOM98-01 (FSD step 2).");
     const value = area(data, "DS-MOM98-01");
     const changes = { name: `${value.name} X`, division: "QA" };
@@ -446,7 +446,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-021 Edit without changing the name is not a duplicate", { tag: ["@positive", "@TC-MOM98-021"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-021 Edit without changing the name is not a duplicate", { tag: ["@positive", "@TC-MOM98-021"] }, async ({ page, data }, testInfo) => {
     const value = area(data, "DS-MOM98-01");
 
     await test.step("Step 1-3", async () => {
@@ -458,7 +458,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-022 Change only the case of the area's own name and factory", { tag: ["@positive", "@TC-MOM98-022"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-022 Change only the case of the area's own name and factory", { tag: ["@positive", "@TC-MOM98-022"] }, async ({ page, data }, testInfo) => {
     variation("Factory and Name of DS-MOM98-03 changed to lower case.");
     const value = area(data, "DS-MOM98-03"); // same Name as DS-MOM98-01, its own factory
     const lower = { factory: value.factory.toLowerCase(), name: value.name.toLowerCase() };
@@ -475,7 +475,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-023 Move an area to a factory where the name exists", { tag: ["@negative", "@TC-MOM98-023"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-023 Move an area to a factory where the name exists", { tag: ["@negative", "@TC-MOM98-023"] }, async ({ page, data }, testInfo) => {
     variation("Factory of DS-MOM98-03 typed in lower case.");
     const moved = area(data, "DS-MOM98-01");
     const other = area(data, "DS-MOM98-03"); // same Name, another factory
@@ -497,7 +497,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-024 Factory is saved as typed on edit", { tag: ["@positive", "@TC-MOM98-024"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-024 Factory is saved as typed on edit", { tag: ["@positive", "@TC-MOM98-024"] }, async ({ page, data }, testInfo) => {
     variation("Factory of DS-MOM98-04 typed in lower case.");
     const value = area(data, "DS-MOM98-01");
     const target = area(data, "DS-MOM98-04");
@@ -518,7 +518,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-025 Edit an area that another user deleted", { tag: ["@negative", "@TC-MOM98-025"], annotation: [{ type: "tc-version", description: "2" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM98-025 Edit an area that another user deleted", { tag: ["@negative", "@TC-MOM98-025"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const { name } = area(data, "DS-MOM98-01");
 
     await test.step("Precondition", async () => {
@@ -543,7 +543,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-026 Edit an area that another user changed", { tag: ["@negative", "@TC-MOM98-026"], annotation: [{ type: "tc-version", description: "2" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM98-026 Edit an area that another user changed", { tag: ["@negative", "@TC-MOM98-026"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     partial("Step 1 (\"No overwrite option is offered\") is not automated: no BasePage function checks that a dialog has no such button.");
     const otherName = fullNameOf(OTHER_USER);
     if (!otherName) {
@@ -582,7 +582,7 @@ test.describe("MOM-98 Area Masters", () => {
 
   // ---------- 9.2.4 Active and Child Records ----------
 
-  test("TC-MOM98-027 An inactive area cannot be selected in other menus", { tag: ["@negative", "@TC-MOM98-027"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-027 An inactive area cannot be selected in other menus", { tag: ["@negative", "@TC-MOM98-027"] }, async ({ page, data }, testInfo) => {
     const inactive = area(data, "DS-MOM98-02").name;
     // DS-MOM98-01 (active, Depends On of DS-MOM98-02) proves the combobox lists areas at all,
     // so "not offered" cannot pass on an empty or broken list.
@@ -618,7 +618,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-028 A child record that keeps an inactive area can still be saved", { tag: ["@positive", "@TC-MOM98-028"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-028 A child record that keeps an inactive area can still be saved", { tag: ["@positive", "@TC-MOM98-028"] }, async ({ page, data }, testInfo) => {
     const inactive = area(data, "DS-MOM98-02").name;
     const location = toStorageLocation(data.get("DS-MOM98-09").values);
     const slPage = new StorageLocationsPage(page);
@@ -632,7 +632,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-031 A reactivated area can be selected again", { tag: ["@positive", "@TC-MOM98-031"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-031 A reactivated area can be selected again", { tag: ["@positive", "@TC-MOM98-031"] }, async ({ page, data }, testInfo) => {
     const { name } = area(data, "DS-MOM98-02");
 
     await test.step("Step 1", async () => {
@@ -659,7 +659,7 @@ test.describe("MOM-98 Area Masters", () => {
 
   // ---------- 9.2.5 Delete ----------
 
-  test("TC-MOM98-032 Delete unused areas from the list", { tag: ["@positive", "@TC-MOM98-032"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-032 Delete unused areas from the list", { tag: ["@positive", "@TC-MOM98-032"] }, async ({ page, data }, testInfo) => {
     const sets = ["DS-MOM98-01", "DS-MOM98-03"]; // same Name: picked by Factory
     const factories = sets.map((ds) => area(data, ds).factory);
     const { name } = area(data, "DS-MOM98-01");
@@ -679,7 +679,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-033 Delete an unused area from the area page", { tag: ["@positive", "@TC-MOM98-033"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-033 Delete an unused area from the area page", { tag: ["@positive", "@TC-MOM98-033"] }, async ({ page, data }, testInfo) => {
     await test.step("Step 1-3", async () => {
       await areaPage.deleteFromDetail(area(data, "DS-MOM98-01").name); // checks "Delete 1 Record?"
       data.removedByTest("DS-MOM98-01");
@@ -688,7 +688,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-034 Cancel the delete confirmation", { tag: ["@positive", "@TC-MOM98-034"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-034 Cancel the delete confirmation", { tag: ["@positive", "@TC-MOM98-034"] }, async ({ page, data }, testInfo) => {
     await test.step("Step 1-2", async () => {
       await areaPage.open();
       await areaPage.cancelDelete([area(data, "DS-MOM98-01").name]); // checks "Delete 1 Record?"
@@ -697,7 +697,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-035 List delete is all-or-none when some areas are in use", { tag: ["@negative", "@TC-MOM98-035"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-035 List delete is all-or-none when some areas are in use", { tag: ["@negative", "@TC-MOM98-035"] }, async ({ page, data }, testInfo) => {
     const names = ["DS-MOM98-01", "DS-MOM98-05", "DS-MOM98-06"].map((ds) => area(data, ds).name);
 
     await test.step("Step 1-2", async () => {
@@ -711,7 +711,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-036 Delete an area in use from the area page", { tag: ["@negative", "@TC-MOM98-036"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-036 Delete an area in use from the area page", { tag: ["@negative", "@TC-MOM98-036"] }, async ({ page, data }, testInfo) => {
     const { name } = area(data, "DS-MOM98-06"); // used by digi tag DS-MOM98-12
 
     await test.step("Step 1-2", async () => {
@@ -724,7 +724,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-037 Inactive child records also block the delete", { tag: ["@negative", "@TC-MOM98-037"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-037 Inactive child records also block the delete", { tag: ["@negative", "@TC-MOM98-037"] }, async ({ page, data }, testInfo) => {
     const names = ["DS-MOM98-07", "DS-MOM98-08"].map((ds) => area(data, ds).name);
 
     await test.step("Step 1-2", async () => {
@@ -738,7 +738,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-038 Delete an area that another user deleted", { tag: ["@negative", "@TC-MOM98-038"], annotation: [{ type: "tc-version", description: "2" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM98-038 Delete an area that another user deleted", { tag: ["@negative", "@TC-MOM98-038"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     partial("Steps 1-2 (the list refreshes by itself after the message) are not automated: Record Deleted is a toast and the page stays, so the script opens the list again.");
     const gone = area(data, "DS-MOM98-01");
     const kept = area(data, "DS-MOM98-03"); // same Name: picked by Factory
@@ -759,7 +759,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-039 Delete fails", { tag: ["@negative", "@TC-MOM98-039"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM98-039 Delete fails", { tag: ["@negative", "@TC-MOM98-039"] }, async ({ page, data }, testInfo) => {
     const values = ["DS-MOM98-01", "DS-MOM98-03"].map((ds) => area(data, ds)); // same Name: by Factory
 
     await test.step("Step 1-2", async () => {
@@ -779,7 +779,7 @@ test.describe("MOM-98 Area Masters", () => {
   // ---------- 9.2.6 Authorization ----------
   // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
 
-  test("TC-MOM98-040 The menu is hidden without the Read action", { tag: ["@negative", "@TC-MOM98-040"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "noread" }] }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+  test("TC-MOM98-040 The menu is hidden without the Read action", { tag: ["@negative", "@TC-MOM98-040"], annotation: { type: "users", description: "noread" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
     const home = homePathOf("noread");
     requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
 
@@ -797,7 +797,7 @@ test.describe("MOM-98 Area Masters", () => {
     });
   });
 
-  test("TC-MOM98-041 Buttons are hidden with the Read action only", { tag: ["@negative", "@TC-MOM98-041"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM98-041 Buttons are hidden with the Read action only", { tag: ["@negative", "@TC-MOM98-041"], annotation: { type: "users", description: "readonly" } }, async ({ page, data, asUser }, testInfo) => {
     partial(LIST_DELETE_PARTIAL);
     const { name } = area(data, "DS-MOM98-01");
     const admin = new AccessPage(page);
@@ -849,7 +849,7 @@ test.describe("MOM-98 Area Masters", () => {
   ];
 
   for (const c of ONE_ACTION_CASES) {
-    test(`${c.id} ${c.title}`, { tag: ["@negative", `@${c.id}`], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: c.user }] }, async ({ data, asUser }, testInfo) => {
+    test(`${c.id} ${c.title}`, { tag: ["@negative", `@${c.id}`], annotation: { type: "users", description: c.user } }, async ({ data, asUser }, testInfo) => {
       test.info().annotations.push({
         type: "classification",
         description: "Additional QA Recommendation (Section 8.2, Section 10.1). Not a test case in FSD MOM-98 Section 9.",

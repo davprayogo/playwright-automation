@@ -6,7 +6,7 @@ Aturan lengkap: [`docs/AUTOMATION_RULES.md`](docs/AUTOMATION_RULES.md) (Page Obj
  
 > **Status migrasi (24 Nov 2026):** selesai di project. Di repository, `table-helper.ts` masih perlu dipindah manual ke `src/core/` (file itu tidak ada di project). Riwayat perpindahan: [Migrasi dari struktur lama](#migrasi-dari-struktur-lama).
 >
-> **Multi login (10 Des 2026):** login per user, lihat [Login dan multi user](#login-dan-multi-user). File baru: `src/core/users.ts`, `src/core/LoginPage.ts`, `tests/auth.setup.ts`; fixture `asUser` di `src/tcms/fixtures.ts`. Di repository: sesuaikan `playwright.config.ts`, `.env` dan Jenkinsfile (lihat bagian itu); `SessionPage.ts` ada di repository, tidak di project.
+> **Multi login:** login per user, lihat [Login dan multi user](#login-dan-multi-user). Sejak 21 Des 2026 daftar user disimpan di **TCMS › Test Users**, bukan di repository. `SessionPage.ts` ada di repository, tidak di project.
  
 ## Struktur folder
  
@@ -17,13 +17,15 @@ automations/
 ├── docs/                                  # semua dokumen, terpisah dari kode
 │   ├── AUTOMATION_RULES.md
 │   ├── AUTOMATION_RULES_TCMS.md
+│   ├── TEST_USERS.md                      # akun test yang harus dibuat di Lumina
 │   └── plan/                              # gap review (FSD TCMS: lihat catatan migrasi)
 ├── src/
 │   ├── core/                              # dipakai semua menu
 │   │   ├── BasePage.ts                    # aksi & assertion umum Lumina
 │   │   ├── constants.ts                   # STD_MESSAGES, STD_DIALOGS, deleteConfirmMessage, ...
 │   │   ├── table-helper.ts                # klik / centang baris berdasarkan nilai kolom
-│   │   ├── users.ts                       # daftar user test (role), kredensial dari env
+│   │   ├── users.ts                       # membaca file user dari TCMS, kredensial dari env
+│   │   ├── AccessPage.ts                  # menu & tombol tampil / tersembunyi per user (otorisasi)
 │   │   ├── LoginPage.ts                   # login SSO / Operator Login Key, sampai "All Modules"
 │   │   └── SessionPage.ts                 # pilih server / module
 │   ├── tcms/                              # integrasi TCMS (FSD ZSN_ETCMS001 Section 8.9)
@@ -37,8 +39,9 @@ automations/
 │   │   └── errors.ts                      # SetupError / requireData -> hasil Blocked
 │   ├── utils/
 │   │   ├── screenshot.ts                  # attachScreenshot(): evidence di akhir setiap test
-│   │   └── network.ts                     # failApi(): simulasi server error
-│   └── menus/                             # 1 folder = 1 menu
+│   │   ├── network.ts                     # failApi(): simulasi server error
+│   │   └── import-file.ts                 # file import dari template Lumina (SheetJS)
+│   └── menus/                             # 1 folder = 1 menu (contoh; daftar lengkap: src/tcms/registry.ts)
 │       ├── area-masters/
 │       │   ├── AreaMastersPage.ts         # Page Object, extend BasePage
 │       │   ├── area-master.data.ts        # tipe data input (FSD 7.5.2)
@@ -55,7 +58,7 @@ automations/
 │           ├── ProductionLineMastersPage.ts
 │           ├── production-line-master.data.ts
 │           └── production-line-master.tcms.ts
-├── tests/                                 # 1 menu = 1 spec (rules 1.1), datar
+├── tests/                                 # 1 menu = 1 spec (rules 1.1), datar (contoh)
 │   ├── auth.setup.ts                      # setup project: login setiap user sekali -> .auth/{user}.json
 │   ├── area-masters.spec.ts               # format TCMS (data.get, @TC-MOM98-xxx)
 │   └── production-line-masters.spec.ts    # format TCMS (data.get, @TC-MOM99-xxx)
@@ -66,7 +69,12 @@ automations/
 │       ├── mom98.sample.json
 │       └── mom99.sample.json
 ├── tools/
-│   └── generate-run-setup.mjs             # SEMENTARA: pengganti API test-data TCMS, nilai baru setiap generate
+│   ├── generate-run-setup.mjs             # SEMENTARA: pengganti API test-data TCMS, nilai baru setiap generate
+│   ├── pull-users.mjs                     # ambil daftar user dari TCMS ke .tcms/users.json (laptop)
+│   └── test-users.mjs                     # cek / tulis annotation `users` dari asUser()
+├── jenkins/
+│   └── tcms-pipeline.groovy               # pipeline job TCMS
+├── .tcms/                                 # users.json dari TCMS, WAJIB di .gitignore
 ├── .auth/                                 # sesi login per user (dibuat auth.setup), WAJIB di .gitignore
 ├── README.md
 ├── playwright.config.ts
@@ -127,7 +135,7 @@ Selalu import lewat alias, bukan path relatif (`../../`), agar memindahkan file 
 | `@positive` / `@negative` | Kolom Type di FSD Section 9 | `--grep @negative` |
 | `@TC-{JIRA}-{nnn}` | ID test case; TCMS menjalankan test berdasarkan tag ini | `--grep "@TC-MOM99-007\|@TC-MOM99-017"` |
 | `@QA-{JIRA}-{nnn}` | Additional QA Recommendation (bukan TC di FSD); hanya jalan dari run setup lokal | `--grep @QA-MOM98-010a` |
-| annotation `tc-version` | Versi test case asal script (status Automated / Script outdated di TCMS) | `{ type: "tc-version", description: "1" }` |
+| annotation `users` | User lain yang dipakai test lewat `asUser()` (rules TCMS 13.10.7) | `{ type: "users", description: "readonly" }` |
  
 Tidak ada tag `@crud` / `@sanity` / `@seed`. Pemilihan test memakai tag di atas, bukan folder.
  
@@ -136,7 +144,8 @@ Tidak ada tag `@crud` / `@sanity` / `@seed`. Pemilihan test memakai tag di atas,
 ```bash
 npm install
 npx playwright install chromium
-cp .env.example .env      # isi BASE_URL, SERVER_NAME dan kredensial user test (lihat Login dan multi user)
+cp .env.example .env      # isi BASE_URL, SERVER_NAME, TCMS_URL dan kredensial user test (lihat Login dan multi user)
+node tools/pull-users.mjs # daftar user dari TCMS -> .tcms/users.json; mencetak variabel .env yang belum diisi
 ```
  
 Login: setup project `tests/auth.setup.ts` login setiap user sekali dan menyimpan sesinya ke `.auth/{user}.json`. Spec tidak login sendiri.
@@ -147,21 +156,22 @@ Login: setup project `tests/auth.setup.ts` login setiap user sekali dan menyimpa
  
 - **Role (permission) diatur per user** di Lumina, bukan oleh cara login.
 - **Login SSO: satu sesi per akun** (dialog "Sign In and End Other Session"). Dua run dengan akun SSO yang sama (dua build Jenkins, atau Jenkins dan laptop) saling mengakhiri sesi, test gagal acak.
-- **Login Operator Login Key: boleh banyak sesi bersamaan**, jadi build paralel aman.
+- **Login Operator Login Key: boleh banyak sesi bersamaan.**
+- **Build Jenkins berjalan satu per satu** (`disableConcurrentBuilds()` di pipeline), karena sebagian user memakai SSO. Jenkins dan laptop tetap bisa bentrok jika memakai akun SSO yang sama.
 - **SSO down:** set `SSO_DOWN=true`. User SSO lalu login dengan Operator Login Key cadangannya (`{ENV}_LOGIN_KEY`). Tidak otomatis: fallback diam-diam menyembunyikan bahwa SSO mati dan mengubah jalur login tanpa diketahui.
 - **Kredensial hanya dari env** (`.env` lokal yang tidak di-commit, credential Jenkins di CI). Key atau password yang pernah tertulis di kode atau ter-commit harus diganti di Lumina.
 - Akun test SSO sebaiknya di-assign **minimal 2 server**, agar halaman "Welcome, {Full_Name}!" muncul dan nama user bisa dicek (user dengan 1 server kemungkinan langsung masuk tanpa halaman itu).
  
 ### Keputusan sementara: user default = akun operator dengan akses admin (10 Des 2026)
  
-User default (`admin`, dipakai `page` di semua spec) adalah **akun operator yang diberi akses admin**, login dengan **Operator Login Key**, supaya build Jenkins tetap bisa paralel.
+User default (`admin`, dipakai `page` di semua spec) adalah **akun operator yang diberi akses admin**, login dengan **Operator Login Key**. Alasan awalnya agar build Jenkins bisa paralel; pipeline sekarang menjalankan build satu per satu, jadi alasan itu tidak berlaku lagi dan keputusan ini bisa ditinjau ulang.
  
 Risiko yang diterima:
  
 - Operator Login Key adalah kredensial **tanpa password** yang sekarang punya **hak admin**. Simpan hanya di Jenkins credentials / `.env` lokal, dan ganti segera jika bocor (key lama yang sempat tertulis di `auth.setup.ts` harus diganti).
 - Test berjalan dengan kombinasi role yang tidak dimiliki user nyata: masalah konfigurasi permission role admin asli tidak tertangkap.
  
-Target berikutnya: user default SSO admin, dengan `disableConcurrentBuilds` atau pool beberapa akun SSO + `lock`. Pindah cukup 1 baris di `users.ts` (`admin: { kind: "sso", env: "ADMIN" }`) dan env `ADMIN_USER` / `ADMIN_PASS`.
+Target berikutnya: user default SSO admin. Caranya: ubah Login `admin` ke SSO di TCMS › Test Users dan ganti credential Jenkins-nya ke *Username with password*. Di laptop: jalankan lagi `node tools/pull-users.mjs`, lalu isi `ADMIN_USER` / `ADMIN_PASS` di `.env`.
  
 ### Alur login (`LoginPage.login`)
  
@@ -170,17 +180,17 @@ Target berikutnya: user default SSO admin, dengan `disableConcurrentBuilds` atau
 3. Jika muncul "Welcome, {Full_Name}!": cek nama = `{ENV}_FULL_NAME` (jika diisi), pilih server `SERVER_NAME`.
 4. Login selesai **hanya** jika "All Modules" tampil. Tidak ada error yang ditelan: login yang gagal berhenti di langkah yang tidak muncul.
  
-### User (`src/core/users.ts`)
+### Daftar user (TCMS › Test Users)
  
-| User | Login | Env | Dipakai untuk |
-|---|---|---|---|
-| `admin` (default) | Operator Login Key (sementara, lihat keputusan di atas) | `ADMIN_LOGIN_KEY`, `ADMIN_FULL_NAME` (opsional) | `page` di semua spec, setup & cleanup data |
-| `readonly` | SSO | `READONLY_USER`, `READONLY_PASS`, `READONLY_FULL_NAME`, `READONLY_LOGIN_KEY` (cadangan) | TC otorisasi (Read only) |
-| `operator` | Operator Login Key | `OPERATOR_LOGIN_KEY`, `OPERATOR_FULL_NAME` | Menu shop floor (role operator saja) |
+Daftar user, cara login, awalan env, dan ID credential Jenkins disimpan di **TCMS › Test Users**. `src/core/users.ts` hanya membaca dan memvalidasi file dari TCMS:
  
-`readonly` login lewat SSO: jika dua build paralel sama-sama menjalankan test yang memakai `asUser("readonly")`, sesinya bisa saling mengakhiri. Selama TC otorisasi sedikit, risikonya kecil; jika jadi masalah, beri `readonly` akun per runner.
+| Tempat | File user | Kredensial |
+|---|---|---|
+| Jenkins | Dikirim TCMS lewat parameter `TCMS_USERS`; pipeline menulis `.tcms/users.json` dan mengisi `USERS_FILE` | Credential Jenkins, diikat dari ID yang ditulis di TCMS |
+| Laptop | `node tools/pull-users.mjs [qa\|uat]` menulis `.tcms/users.json` | `.env` lokal |
  
-Menambah role: 1 baris di `USERS`, env-nya di `.env` / Jenkins.
+- Daftar akun, permission, dan langkah menambah atau mengubah user: [`docs/TEST_USERS.md`](docs/TEST_USERS.md). Tidak ada perubahan TypeScript atau pipeline.
+- Aturan pemakaian di spec: [`docs/AUTOMATION_RULES_TCMS.md`](docs/AUTOMATION_RULES_TCMS.md) Section 13.10.
  
 Hasil setup per user:
  
@@ -192,7 +202,8 @@ Hasil setup per user:
  
 ```typescript
 test("TC-MOM189-035 Buttons are hidden for a Read only user",
-  { tag: ["@negative", "@TC-MOM189-035"], annotation: { type: "tc-version", description: "1" } },
+  { tag: ["@negative", "@TC-MOM189-035"],
+    annotation: { type: "users", description: "readonly" } },
   async ({ data, asUser }, testInfo) => {
     const page = await asUser("readonly");           // context sendiri, sesi readonly
     const dtPage = new DigiTagMastersPage(page);
@@ -202,6 +213,7 @@ test("TC-MOM189-035 Buttons are hidden for a Read only user",
   });
 ```
  
+- User yang dipanggil `asUser()` wajib tercantum di annotation `users`; jika tidak, test gagal. Cek dengan `node tools/test-users.mjs --check`.
 - `page` tetap user default. Data provider (setup dan cleanup) selalu memakai `page`.
 - Video dan screenshot-on-failure dari config hanya untuk `page`: evidence page `asUser` ambil dengan `attachScreenshot`.
 - "Another user" yang memang harus user berbeda (mis. nama user di pesan "Data Outdated") memakai `asUser`, bukan `page.context().newPage()`.
@@ -240,11 +252,14 @@ export default defineConfig({
 - `--grep "@TC-..."` tidak menyaring project `setup` (dicek di Playwright 1.63): login tetap jalan lebih dulu. Reporter TCMS mengabaikan test login (tidak punya tag `@TC-`).
 - `dotenv` tidak menimpa variable yang sudah ada: di Jenkins, credentials menang atas `.env`.
  
-`.gitignore`: tambahkan `.auth/` dan `.env`.
+`.gitignore`: tambahkan `.auth/`, `.tcms/` dan `.env`.
  
 ## Menjalankan
  
 ```bash
+# 0. Daftar user dari TCMS (sekali, dan lagi setiap kali user diubah di TCMS)
+node tools/pull-users.mjs
+ 
 # Spec TCMS memakai data dari file run setup (PowerShell; Linux/macOS: RUN_SETUP_FILE=... npx ...).
 # 1. Buat data BARU untuk run ini (unique code baru setiap kali; pengganti TCMS sementara)
 node tools/generate-run-setup.mjs --source "test-data/data-sets/MOM-98 Area Masters - Data Set.md" `
@@ -276,7 +291,9 @@ npx playwright codegen <BASE_URL>    # cari locator; tetap ikuti aturan locator 
 |---|---|
 | `BASE_URL` | URL Lumina QA / UAT. Production tidak boleh dipakai (TCMS Section 5.3) |
 | `SERVER_NAME` | Server yang dipilih setelah login (halaman Welcome). Wajib, tidak ada nilai default |
-| `ADMIN_*`, `READONLY_*`, `OPERATOR_*` | Kredensial user test, lihat [Login dan multi user](#login-dan-multi-user) |
+| `{ENV}_USER`, `{ENV}_PASS`, `{ENV}_LOGIN_KEY`, `{ENV}_FULL_NAME`, `{ENV}_HOME_PATH` | Kredensial dan data user test; `{ENV}` = awalan env user di TCMS (contoh `ADMIN`, `READONLY`). Lihat [Login dan multi user](#login-dan-multi-user) |
+| `TCMS_URL`, `TCMS_ENV` | Dipakai `tools/pull-users.mjs` di laptop: alamat TCMS dan environment (`qa` default, atau `uat`) |
+| `USERS_FILE` | File user yang dibaca `users.ts`. Default `.tcms/users.json`; diisi pipeline di Jenkins |
 | `SSO_DOWN` | `true` hanya saat server SSO mati: user SSO login dengan Operator Login Key cadangan |
 | `RUN_SETUP_FILE` | File run setup TCMS. Wajib untuk spec TCMS |
 | `TCMS_RUN_ID` | Nomor run TCMS (dari Jenkins), ditulis ke `results.json` |
@@ -285,7 +302,7 @@ npx playwright codegen <BASE_URL>    # cari locator; tetap ikuti aturan locator 
 ## Laporan
  
 - HTML: `npx playwright show-report`, berisi screenshot evidence, trace, video.
-- `results.json` (dari `src/tcms/reporter.ts`): hasil per test case (pass / fail / blocked / skipped / prepared / setup_failed), status setup–test–cleanup, data snapshot, log, alamat evidence. Dikirim Jenkins ke TCMS.
+- `results.json` (dari `src/tcms/reporter.ts`): hasil per test case (pass / fail / blocked / skipped / prepared / setup_failed), status setup–test–cleanup, data snapshot, log, alamat evidence. Di Jenkins bernama `results-<RUN_ID>.json`, di-archive, lalu dibaca TCMS dari artifact.
 - Belum ditangani: jika login user default gagal, spec tidak jalan dan kemungkinan tercatat sebagai skipped, tanpa pesan bahwa penyebabnya login (perlu perbaikan di `reporter.ts`).
  
 ## Menambah menu baru
@@ -294,7 +311,7 @@ npx playwright codegen <BASE_URL>    # cari locator; tetap ikuti aturan locator 
 2. **Page Object:** `{MenuName}Page.ts`, extend `BasePage`. Cek `src/core/BasePage.ts` dulu sebelum menulis function baru; function yang dipakai >1 menu dipindah ke `BasePage` (rules Section 5).
 3. **Tipe data:** `{menu}.data.ts`, field dan Required dari FSD Section 7.5.2.
 4. **Adapter TCMS** (jika menu ini dipakai sebagai data set di Section 9.1 FSD mana pun): `{menu}.tcms.ts`, lalu tambahkan **1 baris** di `src/tcms/registry.ts`. Tanpa adapter, test yang butuh data set dari menu ini berakhir **Blocked** dengan note nama menunya.
-5. **Spec:** `tests/{menu}.spec.ts`, satu file, header komentar berisi TC automated / partial / tidak diotomasi + alasan. Jika feature FSD sudah format Section 9.1 / 9.2: import `test` dari `@tcms/fixtures`, tulis tag `@TC-...` dan annotation `tc-version` literal di setiap test.
+5. **Spec:** `tests/{menu}.spec.ts`, satu file, header komentar berisi TC automated / partial / tidak diotomasi + alasan. Jika feature FSD sudah format Section 9.1 / 9.2: import `test` dari `@tcms/fixtures`, tulis tag `@TC-...` literal di setiap test.
 6. Jalankan checklist rules Section 12 dan TCMS 13.8 sebelum commit.
  
 Menghapus menu: hapus folder `src/menus/{menu}/`, spec-nya, dan barisnya di `registry.ts`.
@@ -307,7 +324,7 @@ import { toProductionLine } from "@menus/production-line-masters/production-line
 import { attachScreenshot } from "@utils/screenshot";
  
 test("TC-MOM99-007 Create a line with all fields",
-  { tag: ["@positive", "@TC-MOM99-007"], annotation: { type: "tc-version", description: "1" } },
+  { tag: ["@positive", "@TC-MOM99-007"] },
   async ({ page, data }, testInfo) => {
     const line = toProductionLine(data.get("DS-MOM99-29").values);
     await plPage.open();
@@ -322,34 +339,18 @@ Seeding data untuk test manual **tidak** dibuat sebagai spec terpisah: pakai mod
  
 ## CI/CD (Jenkins, dipicu TCMS)
  
-> Langkah 1 dan 5 di bawah adalah alur lama. Menurut `app/context/TCMS - Nuxt Git Jenkins Project Context.md`, run setup sekarang dikirim sebagai parameter `RUN_SETUP_GZ_B64`, dan TCMS mengambil hasil lewat polling (tanpa POST balik). Bagian ini perlu diselaraskan dengan Jenkinsfile yang terpasang.
+Pipeline: `jenkins/tcms-pipeline.groovy`. TCMS memulai build dengan `buildWithParameters`; Jenkins **tidak** memanggil balik TCMS. Parameter utama: `TCMS_RUN_ID`, `TAG`, `BASE_URL`, `SERVER_NAME`, `RUN_SETUP_GZ_B64` (run setup, gzip + base64), `TCMS_USERS` (daftar user dan ID credential, tanpa rahasia), `SSO_DOWN`.
  
-TCMS memulai build dengan parameter `TCMS_RUN_ID` saja (FSD ZSN_ETCMS001 Section 8.5). Langkah job:
+Langkah job:
  
-1. `GET {TCMS_URL}/api/runs/{TCMS_RUN_ID}/setup` → `run-setup.json`.
-2. Set `BASE_URL`, `SERVER_NAME` dan kredensial user test dari Jenkins credentials sesuai environment (lihat potongan di bawah).
-3. `RUN_SETUP_FILE=run-setup.json npx playwright test --grep "@TC-...|@TC-..."` (tag dari TC yang dicentang). Setup project login berjalan otomatis lebih dulu; command tidak berubah.
-4. `archiveArtifacts`: `test-results/**`, `playwright-report/**`. Jangan arsipkan `.auth/` (berisi sesi login).
-5. `post { always { ... } }`: `POST {TCMS_URL}/api/runs/{TCMS_RUN_ID}/results` dengan isi `results.json` (atau `{"buildError": "..."}` jika file tidak ada). Retry 3x, jeda 1 menit, jika TCMS tidak menjawab / 5xx.
+1. Checkout repository automation (branch `dev`), lalu `npm ci`.
+2. `node tools/test-users.mjs --check`: annotation `users` yang salah menandai build UNSTABLE, tidak menghentikan run.
+3. Decode `RUN_SETUP_GZ_B64` ke `test-data/run-setup/<RUN_ID>.json`.
+4. Tulis `TCMS_USERS` ke `.tcms/users.json`, isi `USERS_FILE`, dan ikat credential Jenkins setiap user. `TCMS_USERS` kosong menghentikan build.
+5. `npx playwright test --grep "$TAG" --retries=0` dengan `RUN_SETUP_FILE`. Login setup project berjalan otomatis lebih dulu. Test gagal = build UNSTABLE; FAILURE hanya untuk pipeline yang rusak.
+6. Archive `results-<RUN_ID>.json` (berisi `buildError` jika hasil tidak terbentuk), run setup, evidence dan `playwright-report/**`, lalu hapus `.auth` dan `.tcms`.
  
-Login di Jenkinsfile:
- 
-```groovy
-environment {
-  SERVER_NAME     = 'dev2'              // per environment, bukan rahasia
-  ADMIN_FULL_NAME = '<nama lengkap>'    // opsional, bukan rahasia
-}
-// di stage test, membungkus command playwright yang sudah ada:
-withCredentials([
-  string(credentialsId: 'lumina-qa-admin-key', variable: 'ADMIN_LOGIN_KEY'),
-  usernamePassword(credentialsId: 'lumina-qa-readonly', usernameVariable: 'READONLY_USER', passwordVariable: 'READONLY_PASS'), // jika sudah ada akunnya
-]) {
-  // npx playwright test ... (tidak berubah)
-}
-// post { always { sh 'rm -rf .auth' } }
-```
- 
-Build paralel tetap boleh selama user default login lewat Operator Login Key. Saat user default pindah ke SSO: tambahkan `options { disableConcurrentBuilds() }` atau `lock(...)` per set akun.
+TCMS memantau status build lewat Jenkins API, lalu membaca `results-<RUN_ID>.json` dari artifact. Build berjalan satu per satu (`disableConcurrentBuilds()`), dengan timeout 60 menit; build dan artifact disimpan 90 hari.
  
 Secret (token Git, Jenkins, TCMS, password dan Operator Login Key user Lumina) hanya di credential store Jenkins / server TCMS, tidak di repo atau `.env` yang di-commit.
  

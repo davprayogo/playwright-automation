@@ -147,7 +147,7 @@ test.describe("MOM-99 Production Line Masters", () => {
 
   // ---------- 9.2.1 List and Detail ----------
 
-  test("TC-MOM99-001 The list shows active lines with the default columns and sort", { tag: ["@positive", "@TC-MOM99-001"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-001 The list shows active lines with the default columns and sort", { tag: ["@positive", "@TC-MOM99-001"] }, async ({ page, data }, testInfo) => {
     partial("Default sort Code ascending is not checked: the test has one active line of its own, and the order of other lines depends on the database collation.");
     const line = data.get("DS-MOM99-14");
     const area = data.get("DS-MOM99-01");
@@ -178,7 +178,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-004 The list fails to load", { tag: ["@negative", "@TC-MOM99-004"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
+  test("TC-MOM99-004 The list fails to load", { tag: ["@negative", "@TC-MOM99-004"] }, async ({ page, data: _noDataSets }, testInfo) => {
     await failApi(page, PL_API, ["GET"]);
 
     await test.step("Step 1", async () => {
@@ -189,7 +189,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-005 The line page shows every field, and the derived fields, Code and Active are read only", { tag: ["@positive", "@TC-MOM99-005"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-005 The line page shows every field, and the derived fields, Code and Active are read only", { tag: ["@positive", "@TC-MOM99-005"] }, async ({ page, data }, testInfo) => {
     partial("Step 3: only Code is checked read only. Area, Factory, Floor, Division and Active have no input locator.");
     const line = data.get("DS-MOM99-14");
 
@@ -209,7 +209,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-006 The line page fails to load", { tag: ["@negative", "@TC-MOM99-006"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-006 The line page fails to load", { tag: ["@negative", "@TC-MOM99-006"] }, async ({ page, data }, testInfo) => {
     const code = data.get("DS-MOM99-14").value("Code");
 
     await test.step("Step 1", async () => {
@@ -222,7 +222,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-045 Inactive lines show with the Custom Filter Active = FALSE", { tag: ["@positive", "@TC-MOM99-045"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-045 Inactive lines show with the Custom Filter Active = FALSE", { tag: ["@positive", "@TC-MOM99-045"] }, async ({ page, data }, testInfo) => {
     const active = data.get("DS-MOM99-14").value("Code");
     const inactive = data.get("DS-MOM99-15").value("Code");
 
@@ -243,7 +243,7 @@ test.describe("MOM-99 Production Line Masters", () => {
 
   // ---------- 9.2.2 Create ----------
 
-  test("TC-MOM99-007 Create a line with all fields", { tag: ["@positive", "@TC-MOM99-007"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-007 Create a line with all fields", { tag: ["@positive", "@TC-MOM99-007"] }, async ({ page, data }, testInfo) => {
     const line = lineInput(data, "DS-MOM99-31");
     const area = areaOf(data.get("DS-MOM99-02"));
 
@@ -266,7 +266,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-008 Mandatory fields empty or spaces only", { tag: ["@negative", "@TC-MOM99-008"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
+  test("TC-MOM99-008 Mandatory fields empty or spaces only", { tag: ["@negative", "@TC-MOM99-008"] }, async ({ page, data: _noDataSets }, testInfo) => {
     await test.step("Step 1", async () => {
       await plPage.open();
       await plPage.startCreate({ code: "   ", name: "   " }); // Line No, Process Master, Storage Location empty
@@ -281,7 +281,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-012 Code, Name and Line No are saved trimmed", { tag: ["@positive", "@TC-MOM99-012"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-012 Code, Name and Line No are saved trimmed", { tag: ["@positive", "@TC-MOM99-012"] }, async ({ page, data }, testInfo) => {
     variation("Code, Name and Line No of DS-MOM99-31 typed with one space before and after.");
     const line = lineInput(data, "DS-MOM99-31");
     requireData(line.lineNo.length <= PLM_MAX_LENGTH.lineNo - 2, "DS-MOM99-31 Line No must leave room for 2 spaces within 10 characters.");
@@ -301,7 +301,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-013 Duplicate code is refused, ignoring case, also against an inactive line", { tag: ["@negative", "@TC-MOM99-013"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-013 Duplicate code is refused, ignoring case, also against an inactive line", { tag: ["@negative", "@TC-MOM99-013"] }, async ({ page, data }, testInfo) => {
     variation("Codes of DS-MOM99-14 and DS-MOM99-15 typed in lower case.");
     const active = data.get("DS-MOM99-14").value("Code");
     const inactive = data.get("DS-MOM99-15").value("Code");
@@ -328,7 +328,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-014 The same name is allowed", { tag: ["@positive", "@TC-MOM99-014"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-014 The same name is allowed", { tag: ["@positive", "@TC-MOM99-014"] }, async ({ page, data }, testInfo) => {
     variation("Name of DS-MOM99-31 taken from DS-MOM99-14.");
     const first = data.get("DS-MOM99-14");
     const line = lineInput(data, "DS-MOM99-31", { name: first.value("Name") });
@@ -346,7 +346,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-015 The same line no is allowed", { tag: ["@positive", "@TC-MOM99-015"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-015 The same line no is allowed", { tag: ["@positive", "@TC-MOM99-015"] }, async ({ page, data }, testInfo) => {
     variation("Line No of DS-MOM99-31 taken from DS-MOM99-14.");
     const first = data.get("DS-MOM99-14");
     const line = lineInput(data, "DS-MOM99-31", { lineNo: first.value("Line No") });
@@ -364,7 +364,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-025 External Code is optional and not unique", { tag: ["@positive", "@TC-MOM99-025"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-025 External Code is optional and not unique", { tag: ["@positive", "@TC-MOM99-025"] }, async ({ page, data }, testInfo) => {
     variation("External Code of DS-MOM99-31 taken from DS-MOM99-14.");
     const external = data.get("DS-MOM99-14").value("External Code");
 
@@ -383,7 +383,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-026 Create an alternate-purpose line", { tag: ["@positive", "@TC-MOM99-026"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-026 Create an alternate-purpose line", { tag: ["@positive", "@TC-MOM99-026"] }, async ({ page, data }, testInfo) => {
     const line = lineInput(data, "DS-MOM99-31", { productionLine: false });
     await test.step("Step 1-2", async () => {
       await createLine(data, "DS-MOM99-31", line);
@@ -397,7 +397,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-039 Saving fails", { tag: ["@negative", "@TC-MOM99-039"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-039 Saving fails", { tag: ["@negative", "@TC-MOM99-039"] }, async ({ page, data }, testInfo) => {
     const line = lineInput(data, "DS-MOM99-31");
     await test.step("Step 1", async () => {
       await plPage.open();
@@ -418,7 +418,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-047 Text over the maximum length is refused under the field", { tag: ["@negative", "@TC-MOM99-047"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-047 Text over the maximum length is refused under the field", { tag: ["@negative", "@TC-MOM99-047"] }, async ({ page, data }, testInfo) => {
     const typed = lineInput(data, "DS-MOM99-32");
     const externalCode = typed.externalCode ?? "";
     const length = { code: typed.code.length, name: typed.name.length, lineNo: typed.lineNo.length, externalCode: externalCode.length };
@@ -446,7 +446,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-052 Text at the maximum length is saved", { tag: ["@positive", "@TC-MOM99-052"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-052 Text at the maximum length is saved", { tag: ["@positive", "@TC-MOM99-052"] }, async ({ page, data }, testInfo) => {
     const line = lineInput(data, "DS-MOM99-34");
     const externalCode = line.externalCode ?? "";
     const length = { code: line.code.length, name: line.name.length, lineNo: line.lineNo.length, externalCode: externalCode.length };
@@ -470,7 +470,7 @@ test.describe("MOM-99 Production Line Masters", () => {
 
   // ---------- 9.2.3 Process Master, Storage Location and Repair Storage Location ----------
 
-  test("TC-MOM99-010 Repair Storage Location is optional, but required for Auto Transfer to Repair", { tag: ["@negative", "@TC-MOM99-010"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-010 Repair Storage Location is optional, but required for Auto Transfer to Repair", { tag: ["@negative", "@TC-MOM99-010"] }, async ({ page, data }, testInfo) => {
     partial("Steps 4 and 5 (clear Repair Storage Location) are not automated: no BasePage function to clear a combobox.");
     const { repairStorageLocation: _r, ...line } = lineInput(data, "DS-MOM99-31");
     const repair = data.get("DS-MOM99-09").value("Name");
@@ -500,7 +500,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-016 An inactive process master cannot be used on a new line", { tag: ["@negative", "@TC-MOM99-016"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-016 An inactive process master cannot be used on a new line", { tag: ["@negative", "@TC-MOM99-016"] }, async ({ page, data }, testInfo) => {
     partial("Step 2 (create request through the API) is not automated: no API client yet.");
     await test.step("Step 1", async () => {
       await plPage.open();
@@ -515,7 +515,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-017 A line whose process master became inactive cannot be saved until another one is selected", { tag: ["@negative", "@TC-MOM99-017"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-017 A line whose process master became inactive cannot be saved until another one is selected", { tag: ["@negative", "@TC-MOM99-017"] }, async ({ page, data }, testInfo) => {
     const code = data.get("DS-MOM99-16").value("Code");
     const newPm = data.get("DS-MOM99-05").value("Name");
 
@@ -542,7 +542,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-018 An inactive storage location cannot be used on a new line", { tag: ["@negative", "@TC-MOM99-018"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-018 An inactive storage location cannot be used on a new line", { tag: ["@negative", "@TC-MOM99-018"] }, async ({ page, data }, testInfo) => {
     partial("Step 2 (create request through the API) is not automated: no API client yet.");
     await test.step("Step 1", async () => {
       await plPage.open();
@@ -557,7 +557,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-019 A line whose storage location became inactive cannot be saved until another one is selected", { tag: ["@negative", "@TC-MOM99-019"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-019 A line whose storage location became inactive cannot be saved until another one is selected", { tag: ["@negative", "@TC-MOM99-019"] }, async ({ page, data }, testInfo) => {
     const code = data.get("DS-MOM99-17").value("Code");
     const newSloc = data.get("DS-MOM99-07").value("Name");
 
@@ -584,7 +584,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-020 One storage location serves many lines, and the storage location of a line in use can be changed", { tag: ["@positive", "@TC-MOM99-020"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-020 One storage location serves many lines, and the storage location of a line in use can be changed", { tag: ["@positive", "@TC-MOM99-020"] }, async ({ page, data }, testInfo) => {
     // Setup needs DS-MOM99-25 and 26 (Workstation Masters): Blocked until that adapter exists.
     const sloc = data.get("DS-MOM99-07").value("Name");
     const inUse = data.get("DS-MOM99-19").value("Code");
@@ -608,7 +608,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-021 A storage location whose area is inactive can be used", { tag: ["@positive", "@TC-MOM99-021"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-021 A storage location whose area is inactive can be used", { tag: ["@positive", "@TC-MOM99-021"] }, async ({ page, data }, testInfo) => {
     const sloc = data.get("DS-MOM99-13").value("Name");
     const line = lineInput(data, "DS-MOM99-31", { storageLocation: sloc });
 
@@ -620,7 +620,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-022 An inactive repair storage location cannot be used on a new line", { tag: ["@negative", "@TC-MOM99-022"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-022 An inactive repair storage location cannot be used on a new line", { tag: ["@negative", "@TC-MOM99-022"] }, async ({ page, data }, testInfo) => {
     partial("Step 2 (create request through the API) is not automated: no API client yet.");
     await test.step("Step 1", async () => {
       await plPage.open();
@@ -635,7 +635,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-023 A line whose repair storage location became inactive cannot be saved until it is changed or cleared", { tag: ["@negative", "@TC-MOM99-023"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-023 A line whose repair storage location became inactive cannot be saved until it is changed or cleared", { tag: ["@negative", "@TC-MOM99-023"] }, async ({ page, data }, testInfo) => {
     partial("Step 4 (clear Repair Storage Location) is not automated: no BasePage function to clear a combobox.");
     const code = data.get("DS-MOM99-18").value("Code");
     const newRepair = data.get("DS-MOM99-10").value("Name");
@@ -663,7 +663,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-024 Repair Storage Location the same as Storage Location is refused", { tag: ["@negative", "@TC-MOM99-024"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-024 Repair Storage Location the same as Storage Location is refused", { tag: ["@negative", "@TC-MOM99-024"] }, async ({ page, data }, testInfo) => {
     const sloc = data.get("DS-MOM99-08").value("Name");
     const line = lineInput(data, "DS-MOM99-31", { storageLocation: sloc, repairStorageLocation: sloc });
     const existing = data.get("DS-MOM99-14").value("Code");
@@ -690,7 +690,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-048 A selected storage location deleted before Save is refused", { tag: ["@negative", "@TC-MOM99-048"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM99-048 A selected storage location deleted before Save is refused", { tag: ["@negative", "@TC-MOM99-048"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const line = lineInput(data, "DS-MOM99-31", { storageLocation: data.get("DS-MOM99-10").value("Name") });
     await test.step("Step 1", async () => {
       await plPage.open();
@@ -712,7 +712,7 @@ test.describe("MOM-99 Production Line Masters", () => {
 
   // ---------- 9.2.4 Edit ----------
 
-  test("TC-MOM99-027 Two Step Transfer is off by default and can be set on", { tag: ["@positive", "@TC-MOM99-027"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-027 Two Step Transfer is off by default and can be set on", { tag: ["@positive", "@TC-MOM99-027"] }, async ({ page, data }, testInfo) => {
     const line = lineInput(data, "DS-MOM99-31");
 
     await test.step("Step 1-2", async () => {
@@ -738,7 +738,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-028 Auto Transfer to Repair is off by default and can be set on", { tag: ["@positive", "@TC-MOM99-028"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-028 Auto Transfer to Repair is off by default and can be set on", { tag: ["@positive", "@TC-MOM99-028"] }, async ({ page, data }, testInfo) => {
     const line = lineInput(data, "DS-MOM99-31"); // has a repair storage location
 
     await test.step("Step 1-2", async () => {
@@ -764,7 +764,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-029 Edit name and line no", { tag: ["@positive", "@TC-MOM99-029"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-029 Edit name and line no", { tag: ["@positive", "@TC-MOM99-029"] }, async ({ page, data }, testInfo) => {
     variation("\" A\" added to Name and \"A\" added to Line No of DS-MOM99-21 (FSD step 2).");
     const line = data.get("DS-MOM99-21");
     const code = line.value("Code");
@@ -783,7 +783,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-031 Save a line that another user deleted", { tag: ["@negative", "@TC-MOM99-031"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM99-031 Save a line that another user deleted", { tag: ["@negative", "@TC-MOM99-031"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const code = data.get("DS-MOM99-21").value("Code");
 
     await test.step("Step 1", async () => {
@@ -811,7 +811,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-032 Save a line that another user changed after it was opened", { tag: ["@negative", "@TC-MOM99-032"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM99-032 Save a line that another user changed after it was opened", { tag: ["@negative", "@TC-MOM99-032"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     variation("Another user changes Name to the Name of DS-MOM99-21 with \" B\" added.");
     const otherName = fullNameOf(OTHER_USER);
     if (!otherName) {
@@ -854,7 +854,7 @@ test.describe("MOM-99 Production Line Masters", () => {
 
   // ---------- 9.2.6 Delete ----------
 
-  test("TC-MOM99-034 A line that an SMT configuration uses cannot be deleted", { tag: ["@negative", "@TC-MOM99-034"], annotation: { type: "tc-version", description: "2" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-034 A line that an SMT configuration uses cannot be deleted", { tag: ["@negative", "@TC-MOM99-034"] }, async ({ page, data }, testInfo) => {
     // Setup needs DS-MOM99-28 (SMT Prod. Line Configurations): Blocked until that adapter exists.
     partial("Step 4 (the SMT configuration still shows the line) is not automated: no SMT Prod. Line Configurations Page Object.");
     const code = data.get("DS-MOM99-20").value("Code");
@@ -869,7 +869,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-035 Delete several unused lines from the list", { tag: ["@positive", "@TC-MOM99-035"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-035 Delete several unused lines from the list", { tag: ["@positive", "@TC-MOM99-035"] }, async ({ page, data }, testInfo) => {
     partial("Step 1 (Delete not enabled with no row ticked) is not automated: its disabled state is not confirmed with FE.");
     const sets = ["DS-MOM99-20", "DS-MOM99-21"];
 
@@ -882,7 +882,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-036 A line used by workstations cannot be deleted, from the list or from its page", { tag: ["@negative", "@TC-MOM99-036"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-036 A line used by workstations cannot be deleted, from the list or from its page", { tag: ["@negative", "@TC-MOM99-036"] }, async ({ page, data }, testInfo) => {
     // Setup needs DS-MOM99-25..27 (Workstation Masters): Blocked until that adapter exists.
     const inUse = data.get("DS-MOM99-19").value("Code");
     const unused = data.get("DS-MOM99-21").value("Code");
@@ -905,7 +905,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-037 Delete from the list a line that another user deleted", { tag: ["@negative", "@TC-MOM99-037"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM99-037 Delete from the list a line that another user deleted", { tag: ["@negative", "@TC-MOM99-037"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     partial("Record Deleted is a toast and the page stays: the list is reloaded by the script, so an automatic list refresh is not checked.");
     const gone = data.get("DS-MOM99-21").value("Code");
     const kept = data.get("DS-MOM99-20").value("Code");
@@ -930,7 +930,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-049 Cancel the delete confirmation", { tag: ["@positive", "@TC-MOM99-049"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-049 Cancel the delete confirmation", { tag: ["@positive", "@TC-MOM99-049"] }, async ({ page, data }, testInfo) => {
     const codes = ["DS-MOM99-20", "DS-MOM99-21"].map((ds) => data.get(ds).value("Code"));
 
     await test.step("Step 1-3", async () => {
@@ -941,7 +941,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-050 Delete fails", { tag: ["@negative", "@TC-MOM99-050"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-050 Delete fails", { tag: ["@negative", "@TC-MOM99-050"] }, async ({ page, data }, testInfo) => {
     const code = data.get("DS-MOM99-21").value("Code");
 
     await test.step("Step 1", async () => {
@@ -963,7 +963,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-051 A line used by a work order schedule or a material allocation line cannot be deleted", { tag: ["@negative", "@TC-MOM99-051"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM99-051 A line used by a work order schedule or a material allocation line cannot be deleted", { tag: ["@negative", "@TC-MOM99-051"] }, async ({ page, data }, testInfo) => {
     // Setup needs DS-MOM99-29 (Work Order Schedules) and DS-MOM99-30 (Material Allocations):
     // Blocked until those adapters exist.
     for (const [i, ds] of ["DS-MOM99-22", "DS-MOM99-23"].entries()) {
@@ -981,7 +981,7 @@ test.describe("MOM-99 Production Line Masters", () => {
   // ---------- 9.2.8 Authorization ----------
   // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
 
-  test("TC-MOM99-003 A user without the Read action cannot open the menu", { tag: ["@negative", "@TC-MOM99-003"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "noread" }] }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+  test("TC-MOM99-003 A user without the Read action cannot open the menu", { tag: ["@negative", "@TC-MOM99-003"], annotation: { type: "users", description: "noread" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
     const home = homePathOf("noread");
     requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
 
@@ -999,7 +999,7 @@ test.describe("MOM-99 Production Line Masters", () => {
     });
   });
 
-  test("TC-MOM99-040 Buttons and row checkboxes are hidden for a Read only user", { tag: ["@negative", "@TC-MOM99-040"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM99-040 Buttons and row checkboxes are hidden for a Read only user", { tag: ["@negative", "@TC-MOM99-040"], annotation: { type: "users", description: "readonly" } }, async ({ page, data, asUser }, testInfo) => {
     partial(LIST_DELETE_PARTIAL);
     partial("Step 1 (Export and the row checkboxes not shown) is not automated: the Export button and row checkbox locators are not in BasePage / AccessPage yet.");
     partial("Step 2 (Save not shown) is not checked separately: Save shows only in edit mode, which needs Edit (checked hidden).");

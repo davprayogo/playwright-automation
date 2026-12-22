@@ -147,7 +147,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
 
   // ---------- 9.2.1 List and Detail ----------
 
-  test("TC-MOM189-001 The list shows active digi tags with every column", { tag: ["@positive", "@TC-MOM189-001"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-001 The list shows active digi tags with every column", { tag: ["@positive", "@TC-MOM189-001"] }, async ({ page, data }, testInfo) => {
     partial("Step 1: Equipment Digi Tag Template is not checked in the list: the UI has no such column (FSD 7.5 lists it, finding).");
     const dt = data.get("DS-MOM189-04");
 
@@ -167,7 +167,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-002 Inactive digi tags show with the Custom Filter Active = No", { tag: ["@positive", "@TC-MOM189-002"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-002 Inactive digi tags show with the Custom Filter Active = No", { tag: ["@positive", "@TC-MOM189-002"] }, async ({ page, data }, testInfo) => {
     const active = shelfOf(data, "DS-MOM189-04");
     const inactive = shelfOf(data, "DS-MOM189-05");
 
@@ -183,7 +183,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-003 The detail page shows every field, and Active is read only", { tag: ["@positive", "@TC-MOM189-003"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-003 The detail page shows every field, and Active is read only", { tag: ["@positive", "@TC-MOM189-003"] }, async ({ page, data }, testInfo) => {
     partial("Step 3 (Active read only) is not automated: Active has no input locator. Active Yes on the detail view is not text and is not checked.");
     const dt = dtInput(data, "DS-MOM189-04");
 
@@ -200,7 +200,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-004 The list fails to load", { tag: ["@negative", "@TC-MOM189-004"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
+  test("TC-MOM189-004 The list fails to load", { tag: ["@negative", "@TC-MOM189-004"] }, async ({ page, data: _noDataSets }, testInfo) => {
     await failApi(page, DTM_API, ["GET"]);
 
     await test.step("Step 1", async () => {
@@ -211,7 +211,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-005 The detail page fails to load", { tag: ["@negative", "@TC-MOM189-005"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-005 The detail page fails to load", { tag: ["@negative", "@TC-MOM189-005"] }, async ({ page, data }, testInfo) => {
     await test.step("Step 1", async () => {
       await dtPage.open();
       await failApi(page, DTM_API, ["GET"]);
@@ -224,7 +224,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
 
   // ---------- 9.2.2 Create ----------
 
-  test("TC-MOM189-006 Create a digi tag with all fields", { tag: ["@positive", "@TC-MOM189-006"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-006 Create a digi tag with all fields", { tag: ["@positive", "@TC-MOM189-006"] }, async ({ page, data }, testInfo) => {
     partial("Step 1 (Active Yes and read only on New) is not automated: Active has no input locator. Step 4: Equipment Digi Tag Template is not checked in the list: the UI has no such column (finding).");
     const dt = dtInput(data, "DS-MOM189-17");
 
@@ -255,7 +255,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-007 Create a digi tag with the mandatory fields only", { tag: ["@positive", "@TC-MOM189-007"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-007 Create a digi tag with the mandatory fields only", { tag: ["@positive", "@TC-MOM189-007"] }, async ({ page, data }, testInfo) => {
     const dt = dtInput(data, "DS-MOM189-18");
 
     await test.step("Step 1-2", async () => {
@@ -270,7 +270,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-008 Text at the exact maximum length is saved", { tag: ["@positive", "@TC-MOM189-008"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-008 Text at the exact maximum length is saved", { tag: ["@positive", "@TC-MOM189-008"] }, async ({ page, data }, testInfo) => {
     const dt = dtInput(data, "DS-MOM189-19");
     const length = lengths(dt);
     // DS-MOM189-19 must be exactly at each limit, or the test proves nothing: Blocked, not Fail.
@@ -294,7 +294,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-009 Mandatory fields empty or spaces only", { tag: ["@negative", "@TC-MOM189-009"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
+  test("TC-MOM189-009 Mandatory fields empty or spaces only", { tag: ["@negative", "@TC-MOM189-009"] }, async ({ page, data: _noDataSets }, testInfo) => {
     await test.step("Step 1", async () => {
       await dtPage.open();
       await dtPage.startCreate({ shelfId: "   ", name: "   " }); // Area and template empty
@@ -309,7 +309,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-010 Text over the maximum length is refused under the field", { tag: ["@negative", "@TC-MOM189-010"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-010 Text over the maximum length is refused under the field", { tag: ["@negative", "@TC-MOM189-010"] }, async ({ page, data }, testInfo) => {
     const typed = dtInput(data, "DS-MOM189-20");
     const length = lengths(typed);
     // DS-MOM189-20 must be longer than each limit, or the test proves nothing: Blocked, not Fail.
@@ -336,7 +336,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-012 Shelf ID and Name are saved trimmed", { tag: ["@positive", "@TC-MOM189-012"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-012 Shelf ID and Name are saved trimmed", { tag: ["@positive", "@TC-MOM189-012"] }, async ({ page, data }, testInfo) => {
     variation("Shelf ID and Name of DS-MOM189-18 typed with one space before and after.");
     const dt = dtInput(data, "DS-MOM189-18");
 
@@ -349,7 +349,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-013 Duplicate Shelf ID in any area is refused, ignoring case, also against an inactive digi tag", { tag: ["@negative", "@TC-MOM189-013"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-013 Duplicate Shelf ID in any area is refused, ignoring case, also against an inactive digi tag", { tag: ["@negative", "@TC-MOM189-013"] }, async ({ page, data }, testInfo) => {
     variation("Shelf IDs of DS-MOM189-04 and DS-MOM189-05 typed in lower case; step 1 also with one space before and after. Area of DS-MOM189-18 replaced by DS-MOM189-02.");
     const active = shelfOf(data, "DS-MOM189-04");
     const inactive = shelfOf(data, "DS-MOM189-05");
@@ -376,7 +376,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-014 Two digi tags can have the same name", { tag: ["@positive", "@TC-MOM189-014"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-014 Two digi tags can have the same name", { tag: ["@positive", "@TC-MOM189-014"] }, async ({ page, data }, testInfo) => {
     variation("Name of DS-MOM189-18 replaced by the Name of DS-MOM189-04.");
     const name = nameOf(data, "DS-MOM189-04");
     const dt = dtInput(data, "DS-MOM189-18", { name });
@@ -398,7 +398,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-015 The Area combobox offers active areas only, and the template list offers Equipment Template only", { tag: ["@positive", "@TC-MOM189-015"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-015 The Area combobox offers active areas only, and the template list offers Equipment Template only", { tag: ["@positive", "@TC-MOM189-015"] }, async ({ page, data }, testInfo) => {
     await test.step("Step 1", async () => {
       await dtPage.open();
       await dtPage.openCreatePage();
@@ -411,7 +411,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-017 Saving fails", { tag: ["@negative", "@TC-MOM189-017"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-017 Saving fails", { tag: ["@negative", "@TC-MOM189-017"] }, async ({ page, data }, testInfo) => {
     const dt = dtInput(data, "DS-MOM189-18");
 
     await test.step("Step 1", async () => {
@@ -435,7 +435,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
 
   // ---------- 9.2.3 Edit ----------
 
-  test("TC-MOM189-018 Edit every editable field", { tag: ["@positive", "@TC-MOM189-018"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-018 Edit every editable field", { tag: ["@positive", "@TC-MOM189-018"] }, async ({ page, data }, testInfo) => {
     variation("\"-X\" added to the Shelf ID and \" X\" to the Name of DS-MOM189-07 (FSD step 2).");
     const old = dtInput(data, "DS-MOM189-07");
     const changes: Partial<DigiTagMaster> = {
@@ -458,7 +458,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-019 Change only the case of the digi tag's own Shelf ID", { tag: ["@positive", "@TC-MOM189-019"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-019 Change only the case of the digi tag's own Shelf ID", { tag: ["@positive", "@TC-MOM189-019"] }, async ({ page, data }, testInfo) => {
     variation("Shelf ID of DS-MOM189-07 typed in lower case.");
     const shelf = shelfOf(data, "DS-MOM189-07");
     const lower = shelf.toLowerCase();
@@ -475,7 +475,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-020 Change the Shelf ID to one that another digi tag has", { tag: ["@negative", "@TC-MOM189-020"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-020 Change the Shelf ID to one that another digi tag has", { tag: ["@negative", "@TC-MOM189-020"] }, async ({ page, data }, testInfo) => {
     variation("Shelf ID of DS-MOM189-04 typed in lower case.");
     const shelf = shelfOf(data, "DS-MOM189-07");
     const taken = shelfOf(data, "DS-MOM189-04");
@@ -494,7 +494,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-021 A digi tag whose area became inactive can be saved when the area is not changed", { tag: ["@positive", "@TC-MOM189-021"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-021 A digi tag whose area became inactive can be saved when the area is not changed", { tag: ["@positive", "@TC-MOM189-021"] }, async ({ page, data }, testInfo) => {
     const shelf = shelfOf(data, "DS-MOM189-06");
     const area = nameOf(data, "DS-MOM189-03");
 
@@ -517,7 +517,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-023 Save a digi tag that another user deleted", { tag: ["@negative", "@TC-MOM189-023"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM189-023 Save a digi tag that another user deleted", { tag: ["@negative", "@TC-MOM189-023"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const shelf = shelfOf(data, "DS-MOM189-08");
 
     await test.step("Step 1", async () => {
@@ -542,7 +542,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-024 Save a digi tag that another user changed after it was opened", { tag: ["@negative", "@TC-MOM189-024"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM189-024 Save a digi tag that another user changed after it was opened", { tag: ["@negative", "@TC-MOM189-024"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const otherName = fullNameOf(OTHER_USER);
     if (!otherName) {
       partial(`Step 3 ({User} is the other user) is not checked: ${OTHER_USER.toUpperCase()}_FULL_NAME is not set.`);
@@ -577,7 +577,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-025 A changed Shelf ID shows in the bin that uses the digi tag", { tag: ["@positive", "@TC-MOM189-025"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-025 A changed Shelf ID shows in the bin that uses the digi tag", { tag: ["@positive", "@TC-MOM189-025"] }, async ({ page, data }, testInfo) => {
     variation("\"-N\" added to the Shelf ID of DS-MOM189-11 (FSD step 1).");
     const shelf = shelfOf(data, "DS-MOM189-11");
     const newShelf = `${shelf}-N`;
@@ -600,7 +600,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
 
   // ---------- 9.2.4 Active ----------
 
-  test("TC-MOM189-026 An inactive digi tag cannot be selected in Bin Masters, and the bin that uses it keeps it", { tag: ["@positive", "@TC-MOM189-026"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-026 An inactive digi tag cannot be selected in Bin Masters, and the bin that uses it keeps it", { tag: ["@positive", "@TC-MOM189-026"] }, async ({ page, data }, testInfo) => {
     const bmPage = new BinMastersPage(page);
 
     await test.step("Step 1", async () => {
@@ -628,7 +628,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
 
   // ---------- 9.2.5 Delete ----------
 
-  test("TC-MOM189-027 Delete an unused digi tag from its page", { tag: ["@positive", "@TC-MOM189-027"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-027 Delete an unused digi tag from its page", { tag: ["@positive", "@TC-MOM189-027"] }, async ({ page, data }, testInfo) => {
     const shelf = shelfOf(data, "DS-MOM189-08");
 
     await test.step("Step 1", async () => {
@@ -652,7 +652,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-028 Delete an unused digi tag from the list", { tag: ["@positive", "@TC-MOM189-028"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-028 Delete an unused digi tag from the list", { tag: ["@positive", "@TC-MOM189-028"] }, async ({ page, data }, testInfo) => {
     const shelf = shelfOf(data, "DS-MOM189-08");
 
     await test.step("Step 1-2", async () => {
@@ -664,7 +664,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-029 Cancel the delete confirmation", { tag: ["@positive", "@TC-MOM189-029"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-029 Cancel the delete confirmation", { tag: ["@positive", "@TC-MOM189-029"] }, async ({ page, data }, testInfo) => {
     const shelf = shelfOf(data, "DS-MOM189-08");
 
     await test.step("Step 1", async () => {
@@ -682,7 +682,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-031 A digi tag used by an inactive bin cannot be deleted", { tag: ["@negative", "@TC-MOM189-031"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-031 A digi tag used by an inactive bin cannot be deleted", { tag: ["@negative", "@TC-MOM189-031"] }, async ({ page, data }, testInfo) => {
     const shelf = shelfOf(data, "DS-MOM189-10");
 
     await test.step("Step 1", async () => {
@@ -699,7 +699,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-032 Delete a digi tag that another user deleted", { tag: ["@negative", "@TC-MOM189-032"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM189-032 Delete a digi tag that another user deleted", { tag: ["@negative", "@TC-MOM189-032"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const shelf = shelfOf(data, "DS-MOM189-08");
 
     await test.step("Step 1", async () => {
@@ -723,7 +723,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-033 Delete fails", { tag: ["@negative", "@TC-MOM189-033"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-033 Delete fails", { tag: ["@negative", "@TC-MOM189-033"] }, async ({ page, data }, testInfo) => {
     const shelf = shelfOf(data, "DS-MOM189-08");
 
     await test.step("Step 1", async () => {
@@ -748,7 +748,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
   // ---------- 9.2.6 Authorization ----------
   // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
 
-  test("TC-MOM189-034 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM189-034"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "noread" }] }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+  test("TC-MOM189-034 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM189-034"], annotation: { type: "users", description: "noread" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
     const home = homePathOf("noread");
     requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
 
@@ -766,7 +766,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
     });
   });
 
-  test("TC-MOM189-035 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM189-035"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM189-035 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM189-035"], annotation: { type: "users", description: "readonly" } }, async ({ page, data, asUser }, testInfo) => {
     partial(LIST_DELETE_PARTIAL);
     partial("Step 2 (Save not shown) is not checked separately: Save shows only in edit mode, which needs Edit (checked hidden).");
     const shelf = shelfOf(data, "DS-MOM189-04");
@@ -804,7 +804,7 @@ test.describe("MOM-189 Digi Tag Masters", () => {
 
   // ---------- 9.2.7 Changes Seen by Other Menus ----------
 
-  test("TC-MOM189-039 Change the area of a digi tag that a bin uses", { tag: ["@positive", "@TC-MOM189-039"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM189-039 Change the area of a digi tag that a bin uses", { tag: ["@positive", "@TC-MOM189-039"] }, async ({ page, data }, testInfo) => {
     const shelf = shelfOf(data, "DS-MOM189-11");
     const newArea = nameOf(data, "DS-MOM189-02");
     const bmPage = new BinMastersPage(page);

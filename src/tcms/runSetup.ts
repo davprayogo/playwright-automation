@@ -38,7 +38,6 @@ export type TestDataEntry =
   | { source: "dependency"; follows: string };
 
 export interface TestCaseSetup {
-  version: number;
   data: Record<string, TestDataEntry>;
 }
 

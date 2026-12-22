@@ -197,7 +197,7 @@ for (const tc of wanted) {
     if (Object.keys(def.dependsOn).length) entry.dependsOn = def.dependsOn;
     out.dataSets[ds] = entry;
   }
-  out.testCases[tc] = { version: 1, data };
+  out.testCases[tc] = { data };
 }
 
 mkdirSync(dirname(args.out), { recursive: true });

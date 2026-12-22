@@ -135,7 +135,7 @@ test.describe("MOM-95 Rack Masters", () => {
 
   // ---------- 9.2.1 List and Detail ----------
 
-  test("TC-MOM95-001 The list shows active racks with the default columns", { tag: ["@positive", "@TC-MOM95-001"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-001 The list shows active racks with the default columns", { tag: ["@positive", "@TC-MOM95-001"] }, async ({ page, data }, testInfo) => {
     const rack = data.get("DS-MOM95-08");
 
     await test.step("Step 1", async () => {
@@ -154,7 +154,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-002 Inactive racks show with the Custom Filter Active = No", { tag: ["@positive", "@TC-MOM95-002"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-002 Inactive racks show with the Custom Filter Active = No", { tag: ["@positive", "@TC-MOM95-002"] }, async ({ page, data }, testInfo) => {
     const active = nameOf(data, "DS-MOM95-08");
     const inactive = nameOf(data, "DS-MOM95-09");
 
@@ -170,7 +170,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-005 The rack page shows every field, and Area and Active are read only", { tag: ["@positive", "@TC-MOM95-005"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-005 The rack page shows every field, and Area and Active are read only", { tag: ["@positive", "@TC-MOM95-005"] }, async ({ page, data }, testInfo) => {
     partial("Step 3 (Area and Active read only on Edit) is not automated: they have no input locator.");
     const rack = data.get("DS-MOM95-08");
 
@@ -188,7 +188,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-006 Area follows the area of the storage location", { tag: ["@positive", "@TC-MOM95-006"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-006 Area follows the area of the storage location", { tag: ["@positive", "@TC-MOM95-006"] }, async ({ page, data }, testInfo) => {
     const rack = nameOf(data, "DS-MOM95-13");
     const sloc = nameOf(data, "DS-MOM95-05");
     const newArea = nameOf(data, "DS-MOM95-02");
@@ -214,7 +214,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-007 The list fails to load", { tag: ["@negative", "@TC-MOM95-007"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
+  test("TC-MOM95-007 The list fails to load", { tag: ["@negative", "@TC-MOM95-007"] }, async ({ page, data: _noDataSets }, testInfo) => {
     await failApi(page, RM_API, ["GET"]);
 
     await test.step("Step 1", async () => {
@@ -225,7 +225,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-008 The rack page fails to load", { tag: ["@negative", "@TC-MOM95-008"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-008 The rack page fails to load", { tag: ["@negative", "@TC-MOM95-008"] }, async ({ page, data }, testInfo) => {
     await test.step("Step 1", async () => {
       await rmPage.open();
       await failApi(page, RM_API, ["GET"]);
@@ -238,7 +238,7 @@ test.describe("MOM-95 Rack Masters", () => {
 
   // ---------- 9.2.2 Create ----------
 
-  test("TC-MOM95-009 Create a rack with all fields", { tag: ["@positive", "@TC-MOM95-009"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-009 Create a rack with all fields", { tag: ["@positive", "@TC-MOM95-009"] }, async ({ page, data }, testInfo) => {
     partial("Steps 1 and 2 (Active Yes read only, Area filled on the form) are not automated: read-only form fields have no locator.");
     const rack = rackInput(data, "DS-MOM95-20", { storageLocation: option(data, "DS-MOM95-03", "DS-MOM95-01") });
 
@@ -262,7 +262,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-010 The Storage Location combobox shows active storage locations as name and area", { tag: ["@positive", "@TC-MOM95-010"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-010 The Storage Location combobox shows active storage locations as name and area", { tag: ["@positive", "@TC-MOM95-010"] }, async ({ page, data }, testInfo) => {
     await test.step("Step 1-2", async () => {
       await rmPage.open();
       await rmPage.openCreatePage();
@@ -276,7 +276,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-011 Mandatory fields empty or spaces only", { tag: ["@negative", "@TC-MOM95-011"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
+  test("TC-MOM95-011 Mandatory fields empty or spaces only", { tag: ["@negative", "@TC-MOM95-011"] }, async ({ page, data: _noDataSets }, testInfo) => {
     await test.step("Step 1", async () => {
       await rmPage.open();
       await rmPage.startCreate({ name: "   " }); // Storage Location empty
@@ -291,7 +291,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-012 Text over the maximum length is refused under the field", { tag: ["@negative", "@TC-MOM95-012"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-012 Text over the maximum length is refused under the field", { tag: ["@negative", "@TC-MOM95-012"] }, async ({ page, data }, testInfo) => {
     const typed = rackInput(data, "DS-MOM95-21");
     const length = {
       name: typed.name.length,
@@ -321,7 +321,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-014 The name is saved trimmed", { tag: ["@positive", "@TC-MOM95-014"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-014 The name is saved trimmed", { tag: ["@positive", "@TC-MOM95-014"] }, async ({ page, data }, testInfo) => {
     variation("Name of DS-MOM95-20 typed with one space before and after.");
     const rack = rackInput(data, "DS-MOM95-20");
 
@@ -334,7 +334,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-015 Duplicate name in the same storage location is refused, ignoring case, also against an inactive rack", { tag: ["@negative", "@TC-MOM95-015"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-015 Duplicate name in the same storage location is refused, ignoring case, also against an inactive rack", { tag: ["@negative", "@TC-MOM95-015"] }, async ({ page, data }, testInfo) => {
     variation("Names of DS-MOM95-08 and DS-MOM95-09 typed in lower case; step 1 also with one space before and after.");
     const sl = option(data, "DS-MOM95-03", "DS-MOM95-01");
     const slName = nameOf(data, "DS-MOM95-03");
@@ -361,7 +361,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-016 The same name is allowed in another storage location, also one with the same name in another area", { tag: ["@positive", "@TC-MOM95-016"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-016 The same name is allowed in another storage location, also one with the same name in another area", { tag: ["@positive", "@TC-MOM95-016"] }, async ({ page, data }, testInfo) => {
     variation("Name of DS-MOM95-20 and DS-MOM95-22 taken from DS-MOM95-08 (lower case for DS-MOM95-22); DS-MOM95-20 moved to DS-MOM95-05.");
     const name = nameOf(data, "DS-MOM95-08");
     const first = rackInput(data, "DS-MOM95-20", { storageLocation: option(data, "DS-MOM95-05", "DS-MOM95-01"), name });
@@ -384,7 +384,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-017 A selected storage location that becomes inactive before Save is refused", { tag: ["@negative", "@TC-MOM95-017"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-017 A selected storage location that becomes inactive before Save is refused", { tag: ["@negative", "@TC-MOM95-017"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const rack = rackInput(data, "DS-MOM95-20", { storageLocation: option(data, "DS-MOM95-07", "DS-MOM95-01") });
 
     await test.step("Step 1", async () => {
@@ -404,7 +404,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-018 A selected storage location that is deleted before Save is refused", { tag: ["@negative", "@TC-MOM95-018"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-018 A selected storage location that is deleted before Save is refused", { tag: ["@negative", "@TC-MOM95-018"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const rack = rackInput(data, "DS-MOM95-20", { storageLocation: option(data, "DS-MOM95-07", "DS-MOM95-01") });
 
     await test.step("Step 1", async () => {
@@ -424,7 +424,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-019 Saving fails", { tag: ["@negative", "@TC-MOM95-019"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-019 Saving fails", { tag: ["@negative", "@TC-MOM95-019"] }, async ({ page, data }, testInfo) => {
     const rack = rackInput(data, "DS-MOM95-20");
     await test.step("Step 1", async () => {
       await rmPage.open();
@@ -447,7 +447,7 @@ test.describe("MOM-95 Rack Masters", () => {
 
   // ---------- 9.2.3 Edit ----------
 
-  test("TC-MOM95-020 Edit name, description and remark", { tag: ["@positive", "@TC-MOM95-020"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-020 Edit name, description and remark", { tag: ["@positive", "@TC-MOM95-020"] }, async ({ page, data }, testInfo) => {
     variation("\" X\" added to the Name of DS-MOM95-11 (FSD step 2).");
     const old = nameOf(data, "DS-MOM95-11");
     const changes = { name: `${old} X`, description: "Light rack", remark: "Moved" };
@@ -465,7 +465,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-021 Mandatory fields cleared on Edit", { tag: ["@negative", "@TC-MOM95-021"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-021 Mandatory fields cleared on Edit", { tag: ["@negative", "@TC-MOM95-021"] }, async ({ page, data }, testInfo) => {
     partial("Clearing Storage Location is not automated (no BasePage function to clear a combobox): only Name is checked.");
     const name = nameOf(data, "DS-MOM95-11");
 
@@ -483,7 +483,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-022 Rename to a name that exists in the same storage location", { tag: ["@negative", "@TC-MOM95-022"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-022 Rename to a name that exists in the same storage location", { tag: ["@negative", "@TC-MOM95-022"] }, async ({ page, data }, testInfo) => {
     variation("Name of DS-MOM95-08 typed in lower case.");
     const name = nameOf(data, "DS-MOM95-11");
     const taken = nameOf(data, "DS-MOM95-08").toLowerCase();
@@ -503,7 +503,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-023 A rack whose storage location became inactive can be saved when the storage location is not changed", { tag: ["@positive", "@TC-MOM95-023"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-023 A rack whose storage location became inactive can be saved when the storage location is not changed", { tag: ["@positive", "@TC-MOM95-023"] }, async ({ page, data }, testInfo) => {
     const name = nameOf(data, "DS-MOM95-10");
     const sl = option(data, "DS-MOM95-06", "DS-MOM95-01");
 
@@ -528,7 +528,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-024 A changed storage location that becomes inactive before Save is refused", { tag: ["@negative", "@TC-MOM95-024"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-024 A changed storage location that becomes inactive before Save is refused", { tag: ["@negative", "@TC-MOM95-024"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const name = nameOf(data, "DS-MOM95-11");
 
     await test.step("Step 1", async () => {
@@ -550,7 +550,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-025 Change the storage location of a rack in use", { tag: ["@positive", "@TC-MOM95-025"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-025 Change the storage location of a rack in use", { tag: ["@positive", "@TC-MOM95-025"] }, async ({ page, data }, testInfo) => {
     const name = nameOf(data, "DS-MOM95-08");
     const newSlName = nameOf(data, "DS-MOM95-05");
     const newSl = option(data, "DS-MOM95-05", "DS-MOM95-01");
@@ -573,7 +573,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-026 Change the storage location to one where the name exists", { tag: ["@negative", "@TC-MOM95-026"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-026 Change the storage location to one where the name exists", { tag: ["@negative", "@TC-MOM95-026"] }, async ({ page, data }, testInfo) => {
     const name = nameOf(data, "DS-MOM95-08"); // DS-MOM95-13 has the same name in DS-MOM95-05
     const oldSl = nameOf(data, "DS-MOM95-03");
     const newSl = option(data, "DS-MOM95-05", "DS-MOM95-01");
@@ -592,7 +592,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-027 Save a rack that another user deleted", { tag: ["@negative", "@TC-MOM95-027"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-027 Save a rack that another user deleted", { tag: ["@negative", "@TC-MOM95-027"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const name = nameOf(data, "DS-MOM95-11");
 
     await test.step("Step 1", async () => {
@@ -619,7 +619,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-028 Save a rack that another user changed after it was opened", { tag: ["@negative", "@TC-MOM95-028"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-028 Save a rack that another user changed after it was opened", { tag: ["@negative", "@TC-MOM95-028"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const otherName = fullNameOf(OTHER_USER);
     if (!otherName) {
       partial(`Step 3 ({User} is the other user) is not checked: ${OTHER_USER.toUpperCase()}_FULL_NAME is not set.`);
@@ -659,7 +659,7 @@ test.describe("MOM-95 Rack Masters", () => {
 
   // ---------- 9.2.4 Active and Child Records ----------
 
-  test("TC-MOM95-029 An inactive rack cannot be selected in other menus, and existing records keep it", { tag: ["@positive", "@TC-MOM95-029"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-029 An inactive rack cannot be selected in other menus, and existing records keep it", { tag: ["@positive", "@TC-MOM95-029"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const rack = nameOf(data, "DS-MOM95-09");
     const rackText = rackOption(nameOf(data, "DS-MOM95-03"), rack); // Bin Masters option "{Storage Location} - {Rack}"
     const bmPage = new BinMastersPage(page);
@@ -696,7 +696,7 @@ test.describe("MOM-95 Rack Masters", () => {
 
   // ---------- 9.2.5 Delete ----------
 
-  test("TC-MOM95-030 Delete an unused rack from its page", { tag: ["@positive", "@TC-MOM95-030"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-030 Delete an unused rack from its page", { tag: ["@positive", "@TC-MOM95-030"] }, async ({ page, data }, testInfo) => {
     const name = nameOf(data, "DS-MOM95-12");
 
     await test.step("Step 1-3", async () => {
@@ -713,7 +713,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-031 Delete several unused racks from the list", { tag: ["@positive", "@TC-MOM95-031"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-031 Delete several unused racks from the list", { tag: ["@positive", "@TC-MOM95-031"] }, async ({ page, data }, testInfo) => {
     partial("Step 1 (Delete not enabled with no row ticked) is not automated: its disabled state is not confirmed with FE.");
     const sets = ["DS-MOM95-11", "DS-MOM95-12"];
 
@@ -726,7 +726,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-032 Cancel the delete confirmation", { tag: ["@positive", "@TC-MOM95-032"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-032 Cancel the delete confirmation", { tag: ["@positive", "@TC-MOM95-032"] }, async ({ page, data }, testInfo) => {
     await test.step("Step 1-3", async () => {
       await rmPage.open();
       await rmPage.cancelDelete(["DS-MOM95-11", "DS-MOM95-12"].map((ds) => nameOf(data, ds)));
@@ -735,7 +735,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-033 A rack used by an active or an inactive bin cannot be deleted from its page", { tag: ["@negative", "@TC-MOM95-033"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-033 A rack used by an active or an inactive bin cannot be deleted from its page", { tag: ["@negative", "@TC-MOM95-033"] }, async ({ page, data }, testInfo) => {
     // DS-MOM95-16 (active bin) and DS-MOM95-17 (inactive bin) are created by the Bin Masters adapter.
     for (const [i, ds] of ["DS-MOM95-14", "DS-MOM95-15"].entries()) {
       await test.step(`Step ${i + 1}`, async () => {
@@ -749,7 +749,7 @@ test.describe("MOM-95 Rack Masters", () => {
     }
   });
 
-  test("TC-MOM95-034 Delete from the list is all or none", { tag: ["@negative", "@TC-MOM95-034"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-034 Delete from the list is all or none", { tag: ["@negative", "@TC-MOM95-034"] }, async ({ page, data }, testInfo) => {
     const names = ["DS-MOM95-11", "DS-MOM95-14"].map((ds) => nameOf(data, ds));
 
     await test.step("Step 1-2", async () => {
@@ -763,7 +763,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-035 Delete from the list a rack that another user deleted", { tag: ["@negative", "@TC-MOM95-035"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-035 Delete from the list a rack that another user deleted", { tag: ["@negative", "@TC-MOM95-035"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     partial("Record Deleted is a toast and the page stays: the list is reloaded by the script, so an automatic list refresh is not checked.");
     const gone = nameOf(data, "DS-MOM95-11");
     const kept = nameOf(data, "DS-MOM95-12");
@@ -788,7 +788,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-036 Delete fails", { tag: ["@negative", "@TC-MOM95-036"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM95-036 Delete fails", { tag: ["@negative", "@TC-MOM95-036"] }, async ({ page, data }, testInfo) => {
     const name = nameOf(data, "DS-MOM95-12");
 
     await test.step("Step 1", async () => {
@@ -813,7 +813,7 @@ test.describe("MOM-95 Rack Masters", () => {
   // ---------- 9.2.7 Authorization ----------
   // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
 
-  test("TC-MOM95-038 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM95-038"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "noread" }] }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+  test("TC-MOM95-038 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM95-038"], annotation: { type: "users", description: "noread" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
     const home = homePathOf("noread");
     requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
 
@@ -831,7 +831,7 @@ test.describe("MOM-95 Rack Masters", () => {
     });
   });
 
-  test("TC-MOM95-039 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM95-039"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM95-039 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM95-039"], annotation: { type: "users", description: "readonly" } }, async ({ page, data, asUser }, testInfo) => {
     partial(LIST_DELETE_PARTIAL);
     partial("Step 1 (Export not shown) is not automated: the Export button locator is not known yet (no BasePage function).");
     partial("Step 2 (Save not shown) is not checked separately: Save shows only in edit mode, which needs Edit (checked hidden).");

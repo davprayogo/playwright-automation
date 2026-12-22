@@ -16,6 +16,7 @@ Struktur folder lengkap: `README.md`. Aturan TCMS (data set, tag TC, fase, **mul
 | `src/utils/` | `screenshot.ts`, `network.ts`, `import-file.ts` (file import dari template Lumina, SheetJS) |
 | `tests/` | `{menu}.spec.ts`, satu file per menu; `auth.setup.ts` (login semua user sekali, setup project) |
 | `.auth/` | Sesi login per user, dibuat `auth.setup.ts`. **Wajib** di `.gitignore`, tidak di-archive Jenkins |
+| `.tcms/` | `users.json`: daftar user dari TCMS › Test Users (`tools/pull-users.mjs` di laptop, pipeline di Jenkins). **Wajib** di `.gitignore` |
 | `test-data/run-setup/` | Contoh run setup manual |
 | `docs/` | Rules, `TEST_USERS.md` (akun test yang harus dibuat di Lumina) dan dokumen plan |
  
@@ -253,8 +254,9 @@ Aturan:
 | `confirmDialog(buttonName = "Save")` | Tunggu dialog terlihat → klik button → **tunggu proses selesai** (semua request API selesai dan tenang) → tunggu dialog tertutup (Section 7.1) |
 | `clickAndWaitForProcessing(button)` *(protected)* | Klik button yang memproses data, lalu tunggu sampai request API (fetch/XHR) yang dimulai sejak klik selesai dan tidak ada request terbuka selama `PROCESSING_WAIT.quietMs` (Section 7.1) |
 | `expectDialogText(text)` | Cek teks konfirmasi sebelum klik button dialog (contoh `deleteConfirmMessage(n)`) |
-| `expectNoDialog(name)` | Pastikan dialog dengan title tsb tidak muncul (contoh: `"Duplicate Record"`) |
+| `expectNoDialog(name)` | Pastikan dialog dengan title tsb tidak muncul (contoh: `"Duplicate Record"`). Memakai `dialogByTitle` |
 | `dialog()` *(protected)* | Locator dialog |
+| `dialogByTitle(title)` *(protected)* | Dialog dengan nama aksesibel = `title`, **atau** dialog yang memuat elemen dengan teks persis `title`. Dipakai `expectDialogWithTitle`, `expectNoDialog`, preview import. Lihat Section 13.9 |
  
 **Detail view**
  
@@ -288,6 +290,7 @@ Aturan:
 | `expectFormStillOpen()` | Save ditolak: form masih terbuka (Save masih tampil) |
 | `expectFieldError(fieldId, message)` | Error **inline** di bawah field (di dalam wrapper `{fieldId}`) |
 | `expectToast(message)` | **Toast** berisi pesan: teks persis (`string`) atau pola persis (`RegExp`) |
+| `expectToastWithTitle(title, texts)` | **Toast dengan judul** (contoh `STD_TOASTS.deleted`): judul dan setiap teks tampil, sebagai elemen terpisah atau satu elemen berisi semuanya (urut). Aturan waktu sama dengan `expectToast` (Section 10.2) |
 | `toastScope()` *(protected)* | Wadah toast. Sementara seluruh halaman, dipersempit setelah DOM toast dikonfirmasi |
 | `expectDialogWithTitle(title, texts[])` | **Modal** dengan judul dan potongan teks |
 | `expectMessage(message)` | Teks persis (`string`) atau pola persis (`RegExp`) ada di halaman, lokasi tidak dicek. Hanya jika lokasi pesan belum diketahui |
@@ -373,7 +376,8 @@ Aturan import:
 | `escapeRegExp(text)` | Escape teks untuk dipakai di `RegExp` |
 | `CF_INACTIVE_ONLY` | `{ field: "Active", operator: "=", value: "FALSE" }`: kondisi Custom Filter untuk record tidak aktif |
 | `STD_MESSAGES` | Pesan standar: `required`, `inactiveRecord`, `recordNotExist` (inline), `deleteInUse`, `deleteInUseList` (toast) |
-| `STD_DIALOGS` | Modal standar: `outdated` (Data Outdated), `deleted` (Record Deleted) |
+| `STD_DIALOGS` | Modal standar: `outdated` (Data Outdated) |
+| `STD_TOASTS` | Toast standar dengan judul: `deleted` (Record Deleted, dikonfirmasi toast 21 Des 2026) |
  
 ### 5.3 AccessPage: Menu dan Tombol per User (Otorisasi)
  
@@ -1002,7 +1006,8 @@ Aturan:
 |---|---|---|
 | **Inline** di bawah field | `This field is required`, `The selected record is inactive. Select another one` | `expectFieldError(fieldId, message)` (via wrapper Page, contoh `expectFieldErrors`) |
 | **Toast / notice** (muncul lalu hilang sendiri) | Kode duplikat, hapus record yang dipakai | `expectToast(message)` |
-| **Modal** dengan judul | `Data Outdated`, `Record Deleted` | `expectDialogWithTitle(title, texts)` |
+| **Toast dengan judul** | `Record Deleted` | `expectToastWithTitle(STD_TOASTS.deleted.title, STD_TOASTS.deleted.text)` |
+| **Modal** dengan judul | `Data Outdated` | `expectDialogWithTitle(title, texts)` (judul dicari lewat `dialogByTitle`, Section 13.9) |
 | Halaman **gagal load** (server error 5xx) | `We couldn't load the data due to a system issue.` / `Please try again.` | `expectLoadFailed()` (Section 10.3) |
 | Belum diketahui | Pesan yang lokasinya tidak disebut FSD | `expectMessage(message)`, lalu konfirmasi lokasi di UI dan ganti ke assertion yang tepat |
  
@@ -1020,6 +1025,7 @@ Pesan yang **dikonfirmasi tampil sebagai toast**:
 | Nilai unik duplikat, **2 field atau lebih** | `Another record already has the same {Field 1}: {Value 1}, {Field 2}: {Value 2}. It may be inactive. Please use different values.` | `duplicateRecordMessage([["Factory", f], ["Name", n]])` |
 | Hapus record yang **dipakai** record lain (halaman record) | `This record cannot be deleted because it is already used by other records. If it is no longer needed, set it to inactive instead.` | `STD_MESSAGES.deleteInUse` |
 | Hapus dari **list**, satu atau lebih record dipakai | `One or more selected records cannot be deleted because they are already used by other records. If they are no longer needed, set them to inactive instead.` (lokasi toast belum dikonfirmasi) | `STD_MESSAGES.deleteInUseList` |
+| **Save atau Delete** record yang sudah dihapus user lain (halaman record **dan** list) | Judul `Record Deleted` + `This record was deleted by another user after you opened it. Your changes have not been saved.` | `STD_TOASTS.deleted` lewat `expectToastWithTitle` |
  
 ```typescript
 await plPage.trySave();
@@ -1037,6 +1043,19 @@ Aturan:
 - Pesan "hapus record yang dipakai" **tidak menyebut kode/nama record**. Untuk membuktikan record mana yang tidak terhapus, cek list setelah screenshot (`expectInList`).
 - `toastScope()` saat ini mencari di seluruh halaman, karena DOM toast belum dikonfirmasi. Setelah HTML toast didapat (Inspect dari snapshot trace Playwright), ganti `toastScope()` di `BasePage` ke wadah toast (contoh `getByRole("alert")` atau id-nya) agar toast tidak tertukar dengan teks yang sama di tempat lain, dan tambahkan pengecekan jenis toast (error/sukses) jika DOM-nya membedakan.
 - Toast yang menumpuk (contoh: toast sukses dari aksi sebelumnya masih tampil) tidak mengganggu, karena pencocokan teks persis.
+- **Record Deleted** (dikonfirmasi 21 Des 2026): toast, bukan modal, sehingga **tidak ada button `Back to List`** dan halaman **tetap** di tempatnya. Pola di spec:
+ 
+  ```typescript
+  await xPage.trySave(); // atau confirmDialog("Delete")
+  await xPage.expectToastWithTitle(STD_TOASTS.deleted.title, STD_TOASTS.deleted.text);
+  await attachScreenshot(page, testInfo, shot("TC-xxx Step 3 Detail view after Update refused")); // langsung
+  await xPage.expectFormStillOpen(); // Save: form tetap terbuka. Delete dari halaman record: expectDetailOpened(...)
+  await xPage.open();                // list dibuka oleh script
+  await xPage.expectNotInList(name);
+  ```
+ 
+  - Jangan panggil `confirmDialog("Back to List")` atau `expectTableLoaded()` sebagai pengganti `open()`: tidak ada modal, dan list tidak terbuka sendiri.
+  - FSD (FR-xx, Section 8.3) masih menulis **modal** "Record Deleted" dan "setelah modal, list refresh": catat sebagai temuan; test list memberi annotation `partial` karena refresh otomatis tidak dicek.
  
 ### 10.3 Halaman Gagal Load (Server Error 5xx)
  
@@ -1162,7 +1181,7 @@ Aturan:
 - [ ] Nilai detail dicek lewat `expectDetail` / `expectDetailValue` tanpa membedakan teks atau hyperlink; `expectDetailLink` hanya jika test harus membuktikan nilai itu link (Section 9.3)
 - [ ] Deactivate / Activate memakai fungsi `BasePage` (konfirmasi `Deactivate` / `Activate`); test yang men-deactivate record menangani cleanup record tidak aktif (Section 6.7)
 - [ ] Record tidak aktif ditampilkan lewat `showInactiveOnly()`; tidak ada id `cf-row-{angka}` lengkap di script (Section 8.5)
-- [ ] Pesan error dicek sesuai lokasinya di UI: inline → `expectFieldError`, toast → `expectToast`, modal → `expectDialogWithTitle`, load gagal → `expectLoadFailed`; `expectMessage` hanya jika lokasi belum diketahui (Section 10)
+- [ ] Pesan error dicek sesuai lokasinya di UI: inline → `expectFieldError`, toast → `expectToast` (toast dengan judul, contoh Record Deleted → `expectToastWithTitle`), modal → `expectDialogWithTitle`, load gagal → `expectLoadFailed`; `expectMessage` hanya jika lokasi belum diketahui (Section 10)
 - [ ] `expectToast` dipanggil langsung setelah aksi, dan screenshot evidence diambil langsung setelahnya (Section 10.2)
 - [ ] Pesan duplikat dibuat lewat `duplicateRecordMessage`, pesan hapus record yang dipakai lewat `STD_MESSAGES.deleteInUse` / `deleteInUseList`
 - [ ] Setiap test diakhiri `attachScreenshot(page, testInfo, "{Menu} - {TC ID} ...")` setelah semua assertion; test user lain memakai page user itu (Section 11)
@@ -1173,7 +1192,8 @@ Aturan:
 - [ ] File import dibuat dari template Lumina lewat `fillImportTemplate`; TC download template mengecek header **dan** `countImportRows(template) === 0` (Section 5.2 Aturan import)
 - [ ] `xlsx` dipasang dari CDN SheetJS dengan versi dikunci, bukan npm 0.18.5 (Section 5.2 Aturan import)
 - [ ] Tidak ada kode yang menganggap id record di URL selalu angka (Section 13.4)
-- [ ] Setiap run memakai run setup yang **baru dibuat** dari FSD terbaru; peringatan `version undefined` tidak muncul (Section 13.5)
+- [ ] Modal dicari lewat `expectDialogWithTitle` / `expectNoDialog` (`dialogByTitle`), tidak ada `getByRole("dialog", { name })` langsung di Page menu atau spec (Section 13.9)
+- [ ] Setiap run lokal memakai run setup yang **baru dibuat** dari FSD terbaru (Section 13.5)
  
 ---
  
@@ -1222,7 +1242,7 @@ Daftar kesalahan nyata saat membuat automation, agar tidak terulang. Setiap buti
 | Yang terjadi | Penyebab | Aturan |
 |---|---|---|
 | `SetupError: field "Remarks" has no mapping` | Label di FSD sudah diganti (`Remark`), run setup masih file lama | Setelah label data set di FSD berubah: ubah adapter (`{menu}.tcms.ts`), lalu **buat ulang** run setup (`tools/generate-run-setup.mjs`). Jangan menambah alias label lama di adapter |
-| Nilai `{uid:6}` sama di setiap run → bentrok dengan data run sebelumnya | Run setup tidak dibuat ulang | Buat run setup **baru untuk setiap run** lokal. Peringatan `run setup sends version undefined` = file lama / bukan dari generator: buat ulang dulu |
+| Nilai `{uid:6}` sama di setiap run → bentrok dengan data run sebelumnya | Run setup tidak dibuat ulang | Buat run setup **baru untuk setiap run** lokal. Tidak ada peringatan otomatis untuk file lama (pengecekan `version` dihapus 22 Des 2026) |
 | Data set Master Servers tanpa State dianggap salah | Menu tanpa status aktif/nonaktif | State boleh kosong untuk menu yang memang tidak punya status aktif/nonaktif (contoh Master Servers, dikonfirmasi 16 Des 2026). Tulis alasannya di catatan bawah tabel 9.1 FSD |
  
 ### 13.6 Header List Tanpa Button Sort
@@ -1243,3 +1263,17 @@ Daftar kesalahan nyata saat membuat automation, agar tidak terulang. Setiap buti
  
 - Setiap kesalahan yang membuat test gagal padahal aplikasinya benar (atau sebaliknya) ditambahkan ke section ini: **yang terjadi**, **penyebab**, **aturan**, dan tanggal/menu pertama.
 - Aturan yang berlaku umum juga dimasukkan ke section terkait (contoh Section 5.2 Import) dan ke checklist Section 12.
+ 
+### 13.9 Modal Tanpa Nama Aksesibel
+ 
+| Yang terjadi | Penyebab | Aturan |
+|---|---|---|
+| (Ditemukan saat review, 21 Des 2026) `expectDialogWithTitle("Data Outdated", ...)` tidak menemukan modal yang jelas tampil; `expectNoDialog(...)` selalu lolos | Modal Lumina `Data Outdated` adalah `<div role="dialog" aria-modal="true">` **tanpa** `aria-label` / `aria-labelledby`. Judulnya hanya teks `<div>`, jadi `getByRole("dialog", { name })` menemukan 0 elemen. Akibatnya cek "modal tampil" gagal, dan cek "modal tidak tampil" (`expectNoDialog("Duplicate Record")` di `save()`) **selalu lolos** walaupun modal itu muncul | Cari modal lewat `dialogByTitle(title)` di `BasePage`: nama aksesibel **atau** teks judul persis di dalam dialog. **Jangan** menulis `getByRole("dialog", { name })` langsung di Page menu atau spec. Usulan ke tim FE: tambahkan `aria-labelledby` yang menunjuk ke judul modal |
+ 
+DOM `Data Outdated` (dikonfirmasi 21 Des 2026): judul `Data Outdated`, isi `This record was changed by {USER} on {YYYY-MM-DD HH:mm:ss} after you opened it. Your changes have not been saved. Reload to continue editing with the latest data, or Discard to cancel your changes.`, button `Discard` dan `Reload`. Nama user tampil **huruf kapital** (contoh `RATNAWATI`): `{ENV}_FULL_NAME` harus sama persis dengan yang tampil di sini.
+ 
+### 13.10 Record Deleted: Toast, Bukan Modal
+ 
+| Yang terjadi | Penyebab | Aturan |
+|---|---|---|
+| (21 Des 2026, semua menu) Test "Save / Delete record yang dihapus user lain" mencari modal `Record Deleted` lalu klik `Back to List`, padahal UI menampilkan **toast** dan halaman tetap di tempatnya | Lokasi pesan diambil dari FSD / MOM-0029 (modal), bukan dari UI | Pakai `expectToastWithTitle(STD_TOASTS.deleted...)`, lalu `expectFormStillOpen()` (Save) atau `expectDetailOpened()` (Delete dari halaman record), lalu `open()` + `expectNotInList`. Lihat Section 10.2. `STD_DIALOGS.deleted` sudah dihapus |

@@ -166,7 +166,7 @@ test.describe("MOM-96 Bin Masters", () => {
 
   // ---------- 9.2.1 List and Detail ----------
 
-  test("TC-MOM96-001 The list shows active bins with the default columns", { tag: ["@positive", "@TC-MOM96-001"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-001 The list shows active bins with the default columns", { tag: ["@positive", "@TC-MOM96-001"] }, async ({ page, data }, testInfo) => {
     const bin = data.get("DS-MOM96-19");
 
     await test.step("Step 1", async () => {
@@ -189,7 +189,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-002 Inactive bins show with the Custom Filter Active = No", { tag: ["@positive", "@TC-MOM96-002"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-002 Inactive bins show with the Custom Filter Active = No", { tag: ["@positive", "@TC-MOM96-002"] }, async ({ page, data }, testInfo) => {
     const active = nameOf(data, "DS-MOM96-19");
     const inactive = nameOf(data, "DS-MOM96-20");
 
@@ -205,7 +205,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-005 The bin page shows every field, and Active is read only", { tag: ["@positive", "@TC-MOM96-005"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-005 The bin page shows every field, and Active is read only", { tag: ["@positive", "@TC-MOM96-005"] }, async ({ page, data }, testInfo) => {
     partial("Step 3 (Active read only) is not automated: Active has no input locator.");
     const bin = data.get("DS-MOM96-19");
 
@@ -234,7 +234,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-006 The list fails to load", { tag: ["@negative", "@TC-MOM96-006"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
+  test("TC-MOM96-006 The list fails to load", { tag: ["@negative", "@TC-MOM96-006"] }, async ({ page, data: _noDataSets }, testInfo) => {
     await failApi(page, BM_API, ["GET"]);
 
     await test.step("Step 1", async () => {
@@ -245,7 +245,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-007 The bin page fails to load", { tag: ["@negative", "@TC-MOM96-007"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-007 The bin page fails to load", { tag: ["@negative", "@TC-MOM96-007"] }, async ({ page, data }, testInfo) => {
     await test.step("Step 1", async () => {
       await bmPage.open();
       await failApi(page, BM_API, ["GET"]);
@@ -258,7 +258,7 @@ test.describe("MOM-96 Bin Masters", () => {
 
   // ---------- 9.2.2 Create ----------
 
-  test("TC-MOM96-008 Create a bin with all fields", { tag: ["@positive", "@TC-MOM96-008"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-008 Create a bin with all fields", { tag: ["@positive", "@TC-MOM96-008"] }, async ({ page, data }, testInfo) => {
     partial("Step 1 (Active Yes and read only on New) is not automated: Active has no input locator. High Value and High Volume are checked.");
     const bin = binInput(data, "DS-MOM96-31", {
       rack: rackOpt(data, "DS-MOM96-03", "DS-MOM96-07"),
@@ -302,7 +302,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-009 Create a bin with the mandatory fields only", { tag: ["@positive", "@TC-MOM96-009"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-009 Create a bin with the mandatory fields only", { tag: ["@positive", "@TC-MOM96-009"] }, async ({ page, data }, testInfo) => {
     const bin = binInput(data, "DS-MOM96-32");
 
     await test.step("Step 1-2", async () => {
@@ -324,7 +324,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-010 Text at the exact maximum length is saved", { tag: ["@positive", "@TC-MOM96-010"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-010 Text at the exact maximum length is saved", { tag: ["@positive", "@TC-MOM96-010"] }, async ({ page, data }, testInfo) => {
     const bin = binInput(data, "DS-MOM96-34");
     const length = lengths(bin);
     // DS-MOM96-34 must be exactly at each limit, or the test proves nothing: Blocked, not Fail.
@@ -350,7 +350,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-011 The Rack and Digi Tag comboboxes offer active records only", { tag: ["@positive", "@TC-MOM96-011"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-011 The Rack and Digi Tag comboboxes offer active records only", { tag: ["@positive", "@TC-MOM96-011"] }, async ({ page, data }, testInfo) => {
     await test.step("Step 1", async () => {
       await bmPage.open();
       await bmPage.openCreatePage();
@@ -370,7 +370,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-012 Bin Type offers the fixed list, and the API refuses any other value", { tag: ["@negative", "@TC-MOM96-012"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _input }, testInfo) => {
+  test("TC-MOM96-012 Bin Type offers the fixed list, and the API refuses any other value", { tag: ["@negative", "@TC-MOM96-012"] }, async ({ page, data: _input }, testInfo) => {
     partial("Step 2 (create request through the API with Bin Type Tooling) is not automated: no API client yet.");
 
     await test.step("Step 1", async () => {
@@ -382,7 +382,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-013 Mandatory fields empty or spaces only", { tag: ["@negative", "@TC-MOM96-013"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
+  test("TC-MOM96-013 Mandatory fields empty or spaces only", { tag: ["@negative", "@TC-MOM96-013"] }, async ({ page, data: _noDataSets }, testInfo) => {
     await test.step("Step 1", async () => {
       await bmPage.open();
       await bmPage.startCreate({ name: "   " }); // Rack and Bin Type empty
@@ -397,7 +397,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-014 Text over the maximum length is refused under the field", { tag: ["@negative", "@TC-MOM96-014"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-014 Text over the maximum length is refused under the field", { tag: ["@negative", "@TC-MOM96-014"] }, async ({ page, data }, testInfo) => {
     const typed = binInput(data, "DS-MOM96-33");
     const length = lengths(typed);
     // DS-MOM96-33 must be longer than each limit, or the test proves nothing: Blocked, not Fail.
@@ -425,7 +425,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-016 The name is saved trimmed", { tag: ["@positive", "@TC-MOM96-016"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-016 The name is saved trimmed", { tag: ["@positive", "@TC-MOM96-016"] }, async ({ page, data }, testInfo) => {
     variation("Name of DS-MOM96-32 typed with one space before and after.");
     const bin = binInput(data, "DS-MOM96-32");
 
@@ -438,7 +438,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-017 Duplicate name on any rack is refused, ignoring case, also against an inactive bin", { tag: ["@negative", "@TC-MOM96-017"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-017 Duplicate name on any rack is refused, ignoring case, also against an inactive bin", { tag: ["@negative", "@TC-MOM96-017"] }, async ({ page, data }, testInfo) => {
     variation("Names of DS-MOM96-19 and DS-MOM96-20 typed in lower case; step 1 also with one space before and after. Rack of DS-MOM96-32 replaced by DS-MOM96-09.");
     const active = nameOf(data, "DS-MOM96-19");
     const inactive = nameOf(data, "DS-MOM96-20");
@@ -466,7 +466,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-019 A selected rack that is deleted before Save is refused", { tag: ["@negative", "@TC-MOM96-019"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM96-019 A selected rack that is deleted before Save is refused", { tag: ["@negative", "@TC-MOM96-019"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const bin = binInput(data, "DS-MOM96-32", { rack: rackOpt(data, "DS-MOM96-03", "DS-MOM96-12") });
 
     await test.step("Step 1", async () => {
@@ -486,7 +486,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-020 A rack in a storage location that is not bin managed is refused", { tag: ["@negative", "@TC-MOM96-020"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-020 A rack in a storage location that is not bin managed is refused", { tag: ["@negative", "@TC-MOM96-020"] }, async ({ page, data }, testInfo) => {
     const bin = binInput(data, "DS-MOM96-32", { rack: rackOpt(data, "DS-MOM96-06", "DS-MOM96-10") });
 
     await test.step("Step 1", async () => {
@@ -503,7 +503,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-022 A digi tag linked to another bin, active or inactive, is refused", { tag: ["@negative", "@TC-MOM96-022"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-022 A digi tag linked to another bin, active or inactive, is refused", { tag: ["@negative", "@TC-MOM96-022"] }, async ({ page, data }, testInfo) => {
     const bin = binInput(data, "DS-MOM96-32", { digiTag: dtOpt(data, "DS-MOM96-14") });
 
     await test.step("Step 1", async () => {
@@ -525,7 +525,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-023 A digi tag in another area is not offered, and the API refuses it", { tag: ["@negative", "@TC-MOM96-023"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-023 A digi tag in another area is not offered, and the API refuses it", { tag: ["@negative", "@TC-MOM96-023"] }, async ({ page, data }, testInfo) => {
     partial("Step 3 (create request through the API with Digi Tag DS-MOM96-15, FR-100 message) is not automated: no API client yet.");
     const bin = binInput(data, "DS-MOM96-32"); // Rack DS-MOM96-07, area DS-MOM96-01
 
@@ -541,7 +541,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-024 Saving fails", { tag: ["@negative", "@TC-MOM96-024"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-024 Saving fails", { tag: ["@negative", "@TC-MOM96-024"] }, async ({ page, data }, testInfo) => {
     const bin = binInput(data, "DS-MOM96-32");
 
     await test.step("Step 1", async () => {
@@ -565,7 +565,7 @@ test.describe("MOM-96 Bin Masters", () => {
 
   // ---------- 9.2.3 Edit ----------
 
-  test("TC-MOM96-025 Edit every editable field", { tag: ["@positive", "@TC-MOM96-025"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-025 Edit every editable field", { tag: ["@positive", "@TC-MOM96-025"] }, async ({ page, data }, testInfo) => {
     variation("\" X\" added to the Name of DS-MOM96-23 (FSD step 2).");
     const old = nameOf(data, "DS-MOM96-23");
     const changes: Partial<BinMaster> = {
@@ -595,7 +595,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-027 Rename to a name that another bin has", { tag: ["@negative", "@TC-MOM96-027"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-027 Rename to a name that another bin has", { tag: ["@negative", "@TC-MOM96-027"] }, async ({ page, data }, testInfo) => {
     variation("Name of DS-MOM96-19 typed in lower case.");
     const name = nameOf(data, "DS-MOM96-23");
     const taken = nameOf(data, "DS-MOM96-19");
@@ -614,7 +614,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-028 A bin whose rack became inactive can be saved when the rack is not changed", { tag: ["@positive", "@TC-MOM96-028"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-028 A bin whose rack became inactive can be saved when the rack is not changed", { tag: ["@positive", "@TC-MOM96-028"] }, async ({ page, data }, testInfo) => {
     const name = nameOf(data, "DS-MOM96-21");
     const rack = rackOpt(data, "DS-MOM96-03", "DS-MOM96-11");
 
@@ -637,7 +637,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-029 A bin whose digi tag became inactive can be saved, but not changed to another inactive digi tag", { tag: ["@negative", "@TC-MOM96-029"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-029 A bin whose digi tag became inactive can be saved, but not changed to another inactive digi tag", { tag: ["@negative", "@TC-MOM96-029"] }, async ({ page, data }, testInfo) => {
     partial("Step 4 (update request through the API with digi tag DS-MOM96-16) is not automated: no API client yet.");
     const name = nameOf(data, "DS-MOM96-22");
     const digiTag = dtOpt(data, "DS-MOM96-17");
@@ -658,7 +658,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-031 Change the rack to another storage location", { tag: ["@positive", "@TC-MOM96-031"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-031 Change the rack to another storage location", { tag: ["@positive", "@TC-MOM96-031"] }, async ({ page, data }, testInfo) => {
     const name = nameOf(data, "DS-MOM96-23");
     const rack = rackOpt(data, "DS-MOM96-04", "DS-MOM96-08");
 
@@ -677,7 +677,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-032 Move a bin to another area together with a digi tag of that area", { tag: ["@positive", "@TC-MOM96-032"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-032 Move a bin to another area together with a digi tag of that area", { tag: ["@positive", "@TC-MOM96-032"] }, async ({ page, data }, testInfo) => {
     const name = nameOf(data, "DS-MOM96-19");
     const changes = { rack: rackOpt(data, "DS-MOM96-05", "DS-MOM96-09"), digiTag: dtOpt(data, "DS-MOM96-15") };
 
@@ -693,7 +693,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-033 Change the rack to a storage location that is not bin managed", { tag: ["@negative", "@TC-MOM96-033"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-033 Change the rack to a storage location that is not bin managed", { tag: ["@negative", "@TC-MOM96-033"] }, async ({ page, data }, testInfo) => {
     const name = nameOf(data, "DS-MOM96-23");
 
     await test.step("Step 1", async () => {
@@ -711,7 +711,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-034 Move a bin with a digi tag to another area without changing the digi tag", { tag: ["@negative", "@TC-MOM96-034"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-034 Move a bin with a digi tag to another area without changing the digi tag", { tag: ["@negative", "@TC-MOM96-034"] }, async ({ page, data }, testInfo) => {
     const name = nameOf(data, "DS-MOM96-19");
 
     await test.step("Step 1", async () => {
@@ -734,7 +734,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-035 Save a bin that another user deleted", { tag: ["@negative", "@TC-MOM96-035"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM96-035 Save a bin that another user deleted", { tag: ["@negative", "@TC-MOM96-035"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const name = nameOf(data, "DS-MOM96-25");
 
     await test.step("Step 1", async () => {
@@ -759,7 +759,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-036 Save a bin that another user changed after it was opened", { tag: ["@negative", "@TC-MOM96-036"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM96-036 Save a bin that another user changed after it was opened", { tag: ["@negative", "@TC-MOM96-036"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const otherName = fullNameOf(OTHER_USER);
     if (!otherName) {
       partial(`Step 3 ({User} is the other user) is not checked: ${OTHER_USER.toUpperCase()}_FULL_NAME is not set.`);
@@ -796,7 +796,7 @@ test.describe("MOM-96 Bin Masters", () => {
 
   // ---------- 9.2.5 Delete ----------
 
-  test("TC-MOM96-038 Delete an unused bin from its page", { tag: ["@positive", "@TC-MOM96-038"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-038 Delete an unused bin from its page", { tag: ["@positive", "@TC-MOM96-038"] }, async ({ page, data }, testInfo) => {
     const name = nameOf(data, "DS-MOM96-25");
 
     await test.step("Step 1-3", async () => {
@@ -812,7 +812,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-039 Delete several unused bins from the list", { tag: ["@positive", "@TC-MOM96-039"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-039 Delete several unused bins from the list", { tag: ["@positive", "@TC-MOM96-039"] }, async ({ page, data }, testInfo) => {
     partial("Step 1 (Delete not enabled with no row ticked) is not automated: its disabled state is not confirmed with FE.");
     const sets = ["DS-MOM96-25", "DS-MOM96-26"];
 
@@ -825,7 +825,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-040 Cancel the delete confirmation", { tag: ["@positive", "@TC-MOM96-040"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-040 Cancel the delete confirmation", { tag: ["@positive", "@TC-MOM96-040"] }, async ({ page, data }, testInfo) => {
     await test.step("Step 1-3", async () => {
       await bmPage.open();
       await bmPage.cancelDelete(["DS-MOM96-25", "DS-MOM96-26"].map((ds) => nameOf(data, ds)));
@@ -834,7 +834,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-044 Delete from the list a bin that another user deleted", { tag: ["@negative", "@TC-MOM96-044"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM96-044 Delete from the list a bin that another user deleted", { tag: ["@negative", "@TC-MOM96-044"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     partial("Record Deleted is a toast and the page stays: the list is reloaded by the script, so an automatic list refresh is not checked.");
     const gone = nameOf(data, "DS-MOM96-25");
     const kept = nameOf(data, "DS-MOM96-26");
@@ -858,7 +858,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-045 Delete fails", { tag: ["@negative", "@TC-MOM96-045"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-045 Delete fails", { tag: ["@negative", "@TC-MOM96-045"] }, async ({ page, data }, testInfo) => {
     const name = nameOf(data, "DS-MOM96-26");
 
     await test.step("Step 1", async () => {
@@ -883,7 +883,7 @@ test.describe("MOM-96 Bin Masters", () => {
   // ---------- 9.2.7 Authorization ----------
   // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
 
-  test("TC-MOM96-047 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM96-047"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "noread" }] }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+  test("TC-MOM96-047 A user without the Read action cannot see the menu", { tag: ["@negative", "@TC-MOM96-047"], annotation: { type: "users", description: "noread" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
     const home = homePathOf("noread");
     requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
 
@@ -901,7 +901,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-048 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM96-048"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM96-048 Buttons are hidden for a Read only user", { tag: ["@negative", "@TC-MOM96-048"], annotation: { type: "users", description: "readonly" } }, async ({ page, data, asUser }, testInfo) => {
     partial(LIST_DELETE_PARTIAL);
     partial("Step 1 (Export not shown) is not automated: the Export button locator is not in BasePage / AccessPage yet.");
     partial("Step 2 (Save not shown) is not checked separately: Save shows only in edit mode, which needs Edit (checked hidden).");
@@ -940,7 +940,7 @@ test.describe("MOM-96 Bin Masters", () => {
 
   // ---------- 9.2.8 Changes from Other Menus (expected results pending SA confirmation) ----------
 
-  test("TC-MOM96-053 A bin whose rack moved to a storage location that is not bin managed cannot be saved", { tag: ["@negative", "@TC-MOM96-053"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-053 A bin whose rack moved to a storage location that is not bin managed cannot be saved", { tag: ["@negative", "@TC-MOM96-053"] }, async ({ page, data }, testInfo) => {
     const bin = nameOf(data, "DS-MOM96-38");
     const rack = nameOf(data, "DS-MOM96-36");
     const sl = nameOf(data, "DS-MOM96-06");
@@ -965,7 +965,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-054 A bin whose rack moved to another area cannot be saved with its digi tag", { tag: ["@negative", "@TC-MOM96-054"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-054 A bin whose rack moved to another area cannot be saved with its digi tag", { tag: ["@negative", "@TC-MOM96-054"] }, async ({ page, data }, testInfo) => {
     const bin = nameOf(data, "DS-MOM96-38");
     const rack = nameOf(data, "DS-MOM96-36");
 
@@ -995,7 +995,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-055 A bin whose storage location moved to another area cannot be saved with its digi tag", { tag: ["@negative", "@TC-MOM96-055"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM96-055 A bin whose storage location moved to another area cannot be saved with its digi tag", { tag: ["@negative", "@TC-MOM96-055"] }, async ({ page, data }, testInfo) => {
     const bin = nameOf(data, "DS-MOM96-38");
 
     await test.step("Step 1", async () => {
@@ -1022,7 +1022,7 @@ test.describe("MOM-96 Bin Masters", () => {
     });
   });
 
-  test("TC-MOM96-056 An inactive bin set active again after its storage location stopped being bin managed cannot be saved", { tag: ["@negative", "@TC-MOM96-056"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM96-056 An inactive bin set active again after its storage location stopped being bin managed cannot be saved", { tag: ["@negative", "@TC-MOM96-056"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const bin = nameOf(data, "DS-MOM96-41");
     const sl = nameOf(data, "DS-MOM96-39");
 

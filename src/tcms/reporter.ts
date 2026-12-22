@@ -45,7 +45,6 @@ interface TcmsStep {
 interface TcmsTestResult {
   testCase: string;
   title: string;
-  version: string | null;
   result: TcmsResult;
   setup: { status: "ok" | "failed" | "none"; note: string };
   test: { status: "passed" | "failed" | "not_run"; note: string };
@@ -201,7 +200,6 @@ export default class TcmsReporter implements Reporter {
     this.results.push({
       testCase: tcId,
       title: test.title,
-      version: runAnn("tc-version") ?? null,
       result: res,
       setup: { status: setupFailed ? "failed" : setupAnn === "ok" ? "ok" : "none", note: setupNote },
       test: {

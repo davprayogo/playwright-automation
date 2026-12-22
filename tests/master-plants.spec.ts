@@ -215,7 +215,7 @@ test.describe("MOM-0001 Master Plants", () => {
 
   // ---------- 9.2.1 List and Detail ----------
 
-  test("TC-MOM0001-067 The list shows plants with every column", { tag: ["@positive", "@TC-MOM0001-067"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-067 The list shows plants with every column", { tag: ["@positive", "@TC-MOM0001-067"] }, async ({ page, data }, testInfo) => {
     const value = plant(data, "DS-MOM0001-01");
 
     await test.step("Step 1", async () => {
@@ -227,7 +227,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-069 The detail page shows every field", { tag: ["@positive", "@TC-MOM0001-069"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-069 The detail page shows every field", { tag: ["@positive", "@TC-MOM0001-069"] }, async ({ page, data }, testInfo) => {
     partial(`Step 1 (Active Yes): ${ACTIVE_ON_DETAIL}`);
     const value = plant(data, "DS-MOM0001-01");
 
@@ -243,7 +243,7 @@ test.describe("MOM-0001 Master Plants", () => {
 
   // ---------- 9.2.2 Create ----------
 
-  test("TC-MOM0001-070 Create a plant with all fields", { tag: ["@positive", "@TC-MOM0001-070"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-070 Create a plant with all fields", { tag: ["@positive", "@TC-MOM0001-070"] }, async ({ page, data }, testInfo) => {
     partial(`Step 2 (Active Yes on the plant page): ${ACTIVE_ON_DETAIL}`);
     const value = plant(data, "DS-MOM0001-07");
 
@@ -261,7 +261,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-071 Create a plant with the mandatory fields only", { tag: ["@positive", "@TC-MOM0001-071"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-071 Create a plant with the mandatory fields only", { tag: ["@positive", "@TC-MOM0001-071"] }, async ({ page, data }, testInfo) => {
     partial(`Step 2 (Active Yes on the plant page): ${ACTIVE_ON_DETAIL}`);
     const value = plant(data, "DS-MOM0001-08"); // no Remark in the data set
 
@@ -275,7 +275,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-072 Code and Name empty or spaces only", { tag: ["@negative", "@TC-MOM0001-072"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
+  test("TC-MOM0001-072 Code and Name empty or spaces only", { tag: ["@negative", "@TC-MOM0001-072"] }, async ({ page, data: _noDataSets }, testInfo) => {
     await test.step("Step 1", async () => {
       await mpPage.open();
       await mpPage.startCreate({ name: "   " }); // Code left empty, Name spaces only: from the FSD step
@@ -289,7 +289,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-073 Duplicate Code is refused, ignoring case, also against an inactive plant", { tag: ["@negative", "@TC-MOM0001-073"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-073 Duplicate Code is refused, ignoring case, also against an inactive plant", { tag: ["@negative", "@TC-MOM0001-073"] }, async ({ page, data }, testInfo) => {
     variation("Code of DS-MOM0001-01 and of DS-MOM0001-02 typed in lower case.");
     const input = plant(data, "DS-MOM0001-07");
     const active = plant(data, "DS-MOM0001-01");
@@ -315,7 +315,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-074 Duplicate Name is refused, ignoring case, also against an inactive plant", { tag: ["@negative", "@TC-MOM0001-074"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-074 Duplicate Name is refused, ignoring case, also against an inactive plant", { tag: ["@negative", "@TC-MOM0001-074"] }, async ({ page, data }, testInfo) => {
     variation("Name of DS-MOM0001-01 and of DS-MOM0001-02 typed in lower case.");
     const input = plant(data, "DS-MOM0001-07");
     const active = plant(data, "DS-MOM0001-01");
@@ -341,7 +341,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-075 Two users save the same Code at the same time", { tag: ["@negative", "@TC-MOM0001-075"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM0001-075 Two users save the same Code at the same time", { tag: ["@negative", "@TC-MOM0001-075"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     partial("Step 2 (\"at the same time\"): both saves are started together (Promise.all), but the browser cannot promise they reach the server at the same moment. If both arrive one after the other, the test still checks the same result (one saved, one refused).");
     const value = plant(data, "DS-MOM0001-07");
     const otherPage = await asUser(OTHER_USER);
@@ -370,7 +370,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-076 Cancel the save confirmation", { tag: ["@positive", "@TC-MOM0001-076"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-076 Cancel the save confirmation", { tag: ["@positive", "@TC-MOM0001-076"] }, async ({ page, data }, testInfo) => {
     const value = plant(data, "DS-MOM0001-07");
 
     await test.step("Step 1", async () => {
@@ -389,7 +389,7 @@ test.describe("MOM-0001 Master Plants", () => {
 
   // ---------- 9.2.3 Edit ----------
 
-  test("TC-MOM0001-077 Edit Name and Remark", { tag: ["@positive", "@TC-MOM0001-077"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-077 Edit Name and Remark", { tag: ["@positive", "@TC-MOM0001-077"] }, async ({ page, data }, testInfo) => {
     variation("\" X\" added to the Name of DS-MOM0001-03 (FSD step 2).");
     const value = plant(data, "DS-MOM0001-03");
     const changes = { name: `${value.name} X`, remark: "After edit" }; // Remark: literal in the FSD step
@@ -406,7 +406,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-078 Change only the case of the plant's own Name", { tag: ["@positive", "@TC-MOM0001-078"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-078 Change only the case of the plant's own Name", { tag: ["@positive", "@TC-MOM0001-078"] }, async ({ page, data }, testInfo) => {
     variation("Name of DS-MOM0001-03 changed to lower case.");
     const value = plant(data, "DS-MOM0001-03");
     const lower = value.name.toLowerCase();
@@ -420,7 +420,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-079 Change the Name to one that another plant has", { tag: ["@negative", "@TC-MOM0001-079"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-079 Change the Name to one that another plant has", { tag: ["@negative", "@TC-MOM0001-079"] }, async ({ page, data }, testInfo) => {
     const value = plant(data, "DS-MOM0001-03");
     const existing = plant(data, "DS-MOM0001-01");
 
@@ -438,7 +438,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-080 Save a plant that another user changed after it was opened", { tag: ["@negative", "@TC-MOM0001-080"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM0001-080 Save a plant that another user changed after it was opened", { tag: ["@negative", "@TC-MOM0001-080"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const otherName = fullNameOf(OTHER_USER);
     if (!otherName) {
       partial(`Step 3 ({User} is the other user) is not checked: ${OTHER_USER.toUpperCase()}_FULL_NAME is not set.`);
@@ -477,7 +477,7 @@ test.describe("MOM-0001 Master Plants", () => {
 
   // ---------- 9.2.4 Active and References ----------
 
-  test("TC-MOM0001-081 Set a plant to inactive", { tag: ["@positive", "@TC-MOM0001-081"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-081 Set a plant to inactive", { tag: ["@positive", "@TC-MOM0001-081"] }, async ({ page, data }, testInfo) => {
     const { code } = plant(data, "DS-MOM0001-03");
 
     await test.step("Step 1", async () => {
@@ -496,7 +496,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-082 An inactive plant cannot be selected on a new server, and the server that uses it keeps it", { tag: ["@positive", "@TC-MOM0001-082"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-082 An inactive plant cannot be selected on a new server, and the server that uses it keeps it", { tag: ["@positive", "@TC-MOM0001-082"] }, async ({ page, data }, testInfo) => {
     const active = plant(data, "DS-MOM0001-01").name;
     const inactive = plant(data, "DS-MOM0001-02").name;
     const server = toMasterServer(data.get("DS-MOM0001-06").values);
@@ -523,7 +523,7 @@ test.describe("MOM-0001 Master Plants", () => {
 
   // ---------- 9.2.5 Delete ----------
 
-  test("TC-MOM0001-083 Delete an unused plant from the list", { tag: ["@positive", "@TC-MOM0001-083"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-083 Delete an unused plant from the list", { tag: ["@positive", "@TC-MOM0001-083"] }, async ({ page, data }, testInfo) => {
     const { code } = plant(data, "DS-MOM0001-04");
 
     await test.step("Step 1-2", async () => {
@@ -535,7 +535,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-084 Cancel the delete confirmation", { tag: ["@positive", "@TC-MOM0001-084"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-084 Cancel the delete confirmation", { tag: ["@positive", "@TC-MOM0001-084"] }, async ({ page, data }, testInfo) => {
     const { code } = plant(data, "DS-MOM0001-04");
 
     await test.step("Step 1-3", async () => {
@@ -545,7 +545,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-085 Save a plant that another user deleted", { tag: ["@negative", "@TC-MOM0001-085"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "admin2" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM0001-085 Save a plant that another user deleted", { tag: ["@negative", "@TC-MOM0001-085"], annotation: { type: "users", description: "admin2" } }, async ({ page, data, asUser }, testInfo) => {
     const { code } = plant(data, "DS-MOM0001-04");
 
     await test.step("Step 1", async () => {
@@ -573,7 +573,7 @@ test.describe("MOM-0001 Master Plants", () => {
   // ---------- 9.2.6 Authorization ----------
   // AUTOMATION_RULES_TCMS 13.10: control step as the default user first, then the user under test.
 
-  test("TC-MOM0001-086 A user outside the Superuser group cannot see the menu", { tag: ["@negative", "@TC-MOM0001-086"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "noread" }] }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
+  test("TC-MOM0001-086 A user outside the Superuser group cannot see the menu", { tag: ["@negative", "@TC-MOM0001-086"], annotation: { type: "users", description: "noread" } }, async ({ page, data: _noDataSets, asUser }, testInfo) => {
     const home = homePathOf("noread");
     requireData(home, "NOREAD_HOME_PATH is not set: the one page user noread can open (docs/TEST_USERS.md).");
 
@@ -593,7 +593,7 @@ test.describe("MOM-0001 Master Plants", () => {
 
   // ---------- 9.2.7 Import ----------
 
-  test("TC-MOM0001-088 Download the import template", { tag: ["@positive", "@TC-MOM0001-088"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data: _noDataSets }, testInfo) => {
+  test("TC-MOM0001-088 Download the import template", { tag: ["@positive", "@TC-MOM0001-088"] }, async ({ page, data: _noDataSets }, testInfo) => {
     let template = "";
 
     await test.step("Step 1", async () => {
@@ -614,7 +614,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-089 Import adds a new plant", { tag: ["@positive", "@TC-MOM0001-089"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-089 Import adds a new plant", { tag: ["@positive", "@TC-MOM0001-089"] }, async ({ page, data }, testInfo) => {
     const row = importRow(data, "DS-MOM0001-10");
     let file = "";
 
@@ -639,7 +639,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-090 Import updates Name and Remark of a plant matched by Plant Code, ignoring case", { tag: ["@positive", "@TC-MOM0001-090"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-090 Import updates Name and Remark of a plant matched by Plant Code, ignoring case", { tag: ["@positive", "@TC-MOM0001-090"] }, async ({ page, data }, testInfo) => {
     variation("Plant Code of DS-MOM0001-11 (= Code of DS-MOM0001-09) written in lower case in the file.");
     const target = plant(data, "DS-MOM0001-09");
     const row = importRow(data, "DS-MOM0001-11", { code: target.code.toLowerCase() });
@@ -667,7 +667,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-091 One failed row stops the whole import, and the fixed file imports", { tag: ["@negative", "@TC-MOM0001-091"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-091 One failed row stops the whole import, and the fixed file imports", { tag: ["@negative", "@TC-MOM0001-091"] }, async ({ page, data }, testInfo) => {
     variation("Row 2 = DS-MOM0001-12 with Plant Name left empty (FSD step 1).");
     const first = importRow(data, "DS-MOM0001-10");
     const second = importRow(data, "DS-MOM0001-12");
@@ -706,7 +706,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-092 A row with the Plant Name of another plant fails", { tag: ["@negative", "@TC-MOM0001-092"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-092 A row with the Plant Name of another plant fails", { tag: ["@negative", "@TC-MOM0001-092"] }, async ({ page, data }, testInfo) => {
     variation("Plant Name of the row = Name of DS-MOM0001-01 in lower case.");
     const existing = plant(data, "DS-MOM0001-01");
     const typed = existing.name.toLowerCase();
@@ -731,7 +731,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-093 The same Plant Code or Plant Name twice in one file fails", { tag: ["@negative", "@TC-MOM0001-093"], annotation: { type: "tc-version", description: "1" } }, async ({ page, data }, testInfo) => {
+  test("TC-MOM0001-093 The same Plant Code or Plant Name twice in one file fails", { tag: ["@negative", "@TC-MOM0001-093"] }, async ({ page, data }, testInfo) => {
     variation("Row 2 = DS-MOM0001-12 with the Plant Code (step 1, lower case) or the Plant Name (step 2) of DS-MOM0001-10.");
     const first = importRow(data, "DS-MOM0001-10");
     const second = importRow(data, "DS-MOM0001-12");
@@ -764,7 +764,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-094 A user outside the Superuser group with the Import action can import", { tag: ["@positive", "@TC-MOM0001-094"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "importOnly" }] }, async ({ page, data, asUser }, testInfo) => {
+  test("TC-MOM0001-094 A user outside the Superuser group with the Import action can import", { tag: ["@positive", "@TC-MOM0001-094"], annotation: { type: "users", description: "importOnly" } }, async ({ page, data, asUser }, testInfo) => {
     const row = importRow(data, "DS-MOM0001-10");
     const importPage = await asUser(IMPORT_USER);
     const importer = new MasterPlantsPage(importPage);
@@ -787,7 +787,7 @@ test.describe("MOM-0001 Master Plants", () => {
     });
   });
 
-  test("TC-MOM0001-095 A user without the Import action cannot import", { tag: ["@negative", "@TC-MOM0001-095"], annotation: [{ type: "tc-version", description: "1" }, { type: "users", description: "readonly" }] }, async ({ page, data: _dataSetOfStep2, asUser }, testInfo) => {
+  test("TC-MOM0001-095 A user without the Import action cannot import", { tag: ["@negative", "@TC-MOM0001-095"], annotation: { type: "users", description: "readonly" } }, async ({ page, data: _dataSetOfStep2, asUser }, testInfo) => {
     partial("Step 2 (import request through the API is refused) is not automated: no API client yet (AUTOMATION_RULES_TCMS 13.10.5). Check it manually.");
 
     await test.step("Control: a user with the Import action sees Import", async () => {
